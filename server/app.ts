@@ -3,6 +3,7 @@ import express from 'express'
 import { authRouter, wajibLogin } from './routes/auth.ts'
 import { errorHandler } from './lib/http.ts'
 import { cashInRouter } from './routes/cashin.ts'
+import { imporRouter } from './routes/impor.ts'
 import { kemitraanRouter } from './routes/kemitraan.ts'
 import { masterRouter } from './routes/master.ts'
 import { rekapRouter } from './routes/rekap.ts'
@@ -21,6 +22,7 @@ export function buatApp() {
   api.use(templateRouter)
   api.use(cashInRouter)
   api.use(rekapRouter)
+  api.use(imporRouter)
   app.use('/api', api)
 
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Endpoint tidak ditemukan' }))

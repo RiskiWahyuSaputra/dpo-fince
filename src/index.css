@@ -252,3 +252,7 @@ h1, h2, h3 { line-height: 1.2; margin: 0; }
 .rekap-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; align-items: start; }
 .page-head > a.btn-kedua { grid-row: 1 / span 2; grid-column: 2; }
 @media (max-width: 760px) { .rekap-grid { grid-template-columns: 1fr; } }
+.peringatan { background: #fff8e1; border: 1px solid #f0d58a; border-radius: 8px; padding: 10px 14px; font-size: 0.9rem; }
+.peringatan ul { margin: 6px 0 0; padding-left: 18px; max-height: 200px; overflow-y: auto; }
+.label-abu { display: inline-block; font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; background: #ece9e1; color: var(--muted); }
+.form-aksi .btn-utama { text-decoration: none; }

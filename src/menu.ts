@@ -11,4 +11,5 @@ export const menu: MenuItem[] = [
   { grup: 'Pengaturan' },
   { path: '/template', label: 'Template Dokumen' },
   { path: '/master', label: 'Master Data' },
+  { path: '/impor', label: 'Impor Excel' },
 ]

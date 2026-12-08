@@ -3,6 +3,7 @@ import Layout from './components/Layout'
 import { useAuth } from './lib/auth'
 import CashInPage from './pages/CashInPage'
 import DokumenPage from './pages/DokumenPage'
+import ImporPage from './pages/ImporPage'
 import KemitraanDetail from './pages/KemitraanDetail'
 import KemitraanForm from './pages/KemitraanForm'
 import KemitraanPage from './pages/KemitraanPage'
@@ -28,6 +29,7 @@ export default function App() {
         <Route path="/cash-in" element={<CashInPage />} />
         <Route path="/rekap" element={<RekapPage />} />
         <Route path="/template" element={<TemplatePage />} />
+        <Route path="/impor" element={<ImporPage />} />
         <Route path="/master" element={<MasterPage />} />
         <Route path="/surat" element={<SuratPage />} />
         <Route path="*" element={<Navigate to="/kemitraan" replace />} />
