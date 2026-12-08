@@ -1,12 +1,14 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import { useAuth } from './lib/auth'
+import DokumenPage from './pages/DokumenPage'
 import KemitraanDetail from './pages/KemitraanDetail'
 import KemitraanForm from './pages/KemitraanForm'
 import KemitraanPage from './pages/KemitraanPage'
 import LoginPage from './pages/LoginPage'
 import MasterPage from './pages/MasterPage'
 import SuratPage from './pages/SuratPage'
+import TemplatePage from './pages/TemplatePage'
 
 export default function App() {
   const { pengguna, memuat } = useAuth()
@@ -20,6 +22,8 @@ export default function App() {
         <Route path="/kemitraan/baru" element={<KemitraanForm />} />
         <Route path="/kemitraan/:id" element={<KemitraanDetail />} />
         <Route path="/kemitraan/:id/ubah" element={<KemitraanForm />} />
+        <Route path="/kemitraan/:id/dokumen/:jenis" element={<DokumenPage />} />
+        <Route path="/template" element={<TemplatePage />} />
         <Route path="/master" element={<MasterPage />} />
         <Route path="/surat" element={<SuratPage />} />
         <Route path="*" element={<Navigate to="/kemitraan" replace />} />

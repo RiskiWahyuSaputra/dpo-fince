@@ -41,7 +41,7 @@ function ambilMitra(src: Partial<Mitra>): Mitra {
 }
 
 const FIELD_MITRA: [keyof Mitra, string][] = [
-  ['nama', 'Nama lengkap'], ['nik', 'NIK'], ['ttl', 'Tanggal lahir (TTL)'], ['pekerjaan', 'Pekerjaan'],
+  ['nama', 'Nama lengkap'], ['nik', 'NIK'], ['ttl', 'Tempat, tanggal lahir'], ['pekerjaan', 'Pekerjaan'],
   ['alamat', 'Alamat'], ['rt_rw', 'RT/RW'], ['desa', 'Desa/Kelurahan'], ['kecamatan', 'Kecamatan'],
   ['kab_kota', 'Kabupaten/Kota'], ['provinsi', 'Provinsi'],
 ]
@@ -142,7 +142,7 @@ export default function KemitraanForm() {
             <Field key={k} label={label} lebar={k === 'alamat'}>
               <input value={f.mitra[k]} onChange={(e) => setMitra(k, e.target.value)} required={k === 'nama'}
                 onBlur={k === 'nik' ? cekNik : undefined} inputMode={k === 'nik' ? 'numeric' : undefined}
-                placeholder={k === 'ttl' ? '21 Januari 1990' : k === 'rt_rw' ? '001/002' : undefined} />
+                placeholder={k === 'ttl' ? 'Bandung, 21 Januari 1990' : k === 'rt_rw' ? '001/002' : undefined} />
             </Field>
           ))}
           {infoNik && <p className="pesan-sukses field-lebar">{infoNik}</p>}

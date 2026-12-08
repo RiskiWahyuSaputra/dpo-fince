@@ -7,5 +7,6 @@ export const menu: MenuItem[] = [
   { grup: 'Lainnya' },
   { path: '/surat', label: 'Generate Surat' },
   { grup: 'Pengaturan' },
+  { path: '/template', label: 'Template Dokumen' },
   { path: '/master', label: 'Master Data' },
 ]

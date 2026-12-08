@@ -4,6 +4,7 @@ import { authRouter, wajibLogin } from './routes/auth.ts'
 import { errorHandler } from './lib/http.ts'
 import { kemitraanRouter } from './routes/kemitraan.ts'
 import { masterRouter } from './routes/master.ts'
+import { templateRouter } from './routes/template.ts'
 
 export function buatApp() {
   const app = express()
@@ -15,6 +16,7 @@ export function buatApp() {
   api.use(wajibLogin)
   api.use(masterRouter)
   api.use(kemitraanRouter)
+  api.use(templateRouter)
   app.use('/api', api)
 
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Endpoint tidak ditemukan' }))

@@ -43,6 +43,15 @@ export default function KemitraanDetail() {
       </header>
       <Pesan error={aksi.error} />
 
+      <div className="panel dok-panel">
+        <h2 className="judul-panel">Generate dokumen</h2>
+        <div className="form-baris">
+          <Link to={`/kemitraan/${k.id}/dokumen/FPPK`} className="btn-utama">FPPK</Link>
+          <Link to={`/kemitraan/${k.id}/dokumen/MOU`} className="btn-utama">MOU</Link>
+          <Link to={`/kemitraan/${k.id}/dokumen/PEMBERITAHUAN`} className="btn-utama">Surat Pemberitahuan</Link>
+        </div>
+      </div>
+
       <div className="detail-grid">
         <dl className="panel">
           <h2 className="judul-panel">Kemitraan</h2>

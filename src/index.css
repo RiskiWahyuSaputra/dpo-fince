@@ -106,7 +106,7 @@ h1, h2, h3 { line-height: 1.2; margin: 0; }
 .surat-penerima { margin-bottom: 16px; }
 .surat-isi p { margin: 0 0 10px; text-align: justify; }
 .surat-ttd { margin: 28px 0 0 auto; width: 70mm; text-align: center; }
-.ttd-ruang { height: 22mm; }
+.ttd-ruang { height: 20mm; }
 .ttd-nama { font-weight: 700; text-decoration: underline; }
 
 @media (max-width: 1100px) {
@@ -124,14 +124,17 @@ h1, h2, h3 { line-height: 1.2; margin: 0; }
 .btn-utama:hover { background: #0b2f27; }
 
 /* Saat dicetak, hanya kertas surat yang tampil */
-@page { size: A4; margin: 0; }
+@page { size: A4; margin: 15mm 20mm 15mm 25mm; }
 @media print {
-  body { background: #fff; }
+  html, body, .shell, .content { background: #fff !important; }
   .sidebar, .page-head, .jenis, .form { display: none !important; }
   .shell, .surat-grid { display: block; }
   .content { padding: 0; }
   .preview-wrap { position: static; overflow: visible; }
-  .kertas { box-shadow: none; margin: 0; }
+  .kertas { box-shadow: none; margin: 0; padding: 0; width: auto; min-height: 0; line-height: 1.4; }
+  .surat-tabel td { line-height: 1.35; }
+  .ttd-dua { margin-top: 16px; }
+  .dok-sub { margin-top: 10px; }
 }
 
 /* Pratinjau di layar diperkecil agar muat; ukuran cetak tetap A4 */
@@ -203,3 +206,37 @@ h1, h2, h3 { line-height: 1.2; margin: 0; }
 .baris-info dt { color: var(--muted); }
 .baris-info dd { margin: 0; overflow-wrap: anywhere; }
 .page-head > h1, .page-head > p { grid-column: 1; }
+
+/* ---------- Dokumen & template ---------- */
+.chip { text-decoration: none; display: inline-block; }
+.chip-garis { border-style: dashed; color: var(--muted); }
+.dok-panel { margin-top: 16px; }
+.dok-panel .btn-utama { text-decoration: none; }
+.dok-judul { text-align: center; font-size: 13pt; font-weight: 700; text-decoration: underline; margin: 4px 0 2px; }
+.dok-judul + .dok-p { text-align: center; margin-bottom: 16px; }
+.dok-sub { font-size: 12pt; font-weight: 700; margin: 14px 0 6px; }
+.dok-p { white-space: pre-line; }
+.surat-isi > .surat-tabel { margin: 0 0 10px; }
+.ttd-dua { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; text-align: center; margin-top: 28px; break-inside: avoid; }
+.ttd-dua .ttd-nama, .surat-ttd .ttd-nama { font-weight: 700; text-decoration: underline; }
+.surat-ttd { break-inside: avoid; }
+.ganti-halaman { border-top: 1px dashed #bbb; margin: 20px -20mm 20px -25mm; }
+.var-kosong { background: #fff3bf; color: inherit; }
+.var-salah { background: #ffd7d5; color: var(--danger); }
+.template-grid { grid-template-columns: minmax(340px, 460px) 1fr; }
+.editor { font-family: ui-monospace, Menlo, monospace !important; font-size: 0.85rem !important; line-height: 1.5; }
+.bantuan { font-size: 0.88rem; color: var(--muted); }
+.bantuan summary { cursor: pointer; color: var(--brand); }
+.bantuan ul { margin: 8px 0 0; padding-left: 18px; }
+.daftar-var { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.var-chip { font: inherit; font-family: ui-monospace, Menlo, monospace; font-size: 0.75rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--line); background: #faf9f6; cursor: pointer; color: var(--ink); }
+.var-chip:hover { border-color: var(--brand); }
+@media print {
+  .layar-saja { display: none !important; }
+  .var-kosong, .var-salah { background: none; }
+  .ganti-halaman { border: 0; margin: 0; break-after: page; }
+  .kertas { min-height: auto; zoom: 1 !important; }
+}
+@media (max-width: 1100px) { .template-grid { grid-template-columns: 1fr; } }
+.surat-isi > .surat-tabel td:first-child { min-width: 48mm; }
+@media screen { .template-grid .kertas { zoom: 0.72; } }
