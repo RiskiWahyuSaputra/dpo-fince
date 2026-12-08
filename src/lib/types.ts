@@ -1,42 +1,34 @@
-export type Cabang = { id: number; kode_drm: string; nama: string }
-export type Paket = { id: number; kode: string; harga_penuh: number; biaya_sewa_ruko: number; biaya_renovasi: number }
+export type Pengaturan = Record<string, string>
 
-export type Mitra = {
-  nama: string; nik: string; ttl: string; alamat: string; rt_rw: string; desa: string; kecamatan: string
-  kab_kota: string; provinsi: string; pekerjaan: string; norek: string; bank: string; atas_nama: string
-}
+export type InvoiceItem = { deskripsi: string; jumlah: number; keterangan: string }
 
-export type Kemitraan = Mitra & {
+export type Invoice = {
   id: number
   nomor_urut: number
+  nomor: string
   tanggal: string
-  no_fppk: string
-  no_mou: string
-  no_pemberitahuan: string
-  mitra_id: number
-  paket_id: number | null
-  cabang_id: number | null
-  persen: number
-  nilai_kepemilikan: number
-  biaya_sewa_ruko: number
-  biaya_renovasi: number
-  link_fppk: string
-  link_mou: string
-  paket: string | null
-  harga_penuh: number | null
-  kode_drm: string | null
-  cabang: string | null
+  jatuh_tempo: string | null
+  sapaan: string
+  nama: string
+  alamat: string
+  lokasi: string
+  ttd_digital: boolean
+  total: number
+  dibayar: number
+  item: InvoiceItem[]
+  kuitansi?: { id: number; nomor: string; tanggal: string; jumlah: number }[]
 }
 
-export type CashIn = {
+export type Kuitansi = {
   id: number
+  nomor_urut: number
+  nomor: string
   tanggal: string
   nama: string
-  cabang_id: number | null
-  kemitraan_id: number | null
-  nominal: number
-  keterangan: string
-  kode_drm: string | null
-  cabang: string | null
-  no_fppk: string | null
+  jumlah: number
+  untuk_pembayaran: string
+  catatan: string
+  invoice_id: number | null
+  nomor_invoice: string | null
+  ttd_digital: boolean
 }

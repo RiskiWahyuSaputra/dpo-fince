@@ -5,7 +5,7 @@ import { h, HttpError } from '../lib/http.ts'
 
 export const berkasRouter = Router()
 
-const KUNCI = ['kop', 'ttd']
+const KUNCI = ['kop', 'ttd', 'stempel']
 const MIME = ['image/png', 'image/jpeg', 'image/webp']
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024 } })
 

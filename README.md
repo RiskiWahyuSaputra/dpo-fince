@@ -1,7 +1,7 @@
 # DPO Fince
 
-Sistem administrasi bizdev: data kemitraan, generate dokumen (FPPK, MOU, surat pemberitahuan),
-cash in, dan rekap bulanan. Menggantikan spreadsheet **ADM BIZDEV SISTEM**.
+Aplikasi keuangan untuk membuat **invoice** dan **kuitansi** dengan format resmi perusahaan,
+nomor otomatis, dan cetak / simpan PDF langsung dari browser.
 
 Stack: React + Vite (frontend), Express (API), MySQL/MariaDB.
 
@@ -23,13 +23,18 @@ Produksi: `npm run build && npm start` (satu server di `PORT`, menyajikan API da
 
 | Menu | Isi |
 | --- | --- |
-| Data Kemitraan | Data mitra + kemitraan, nomor FPPK/MOU otomatis, cetak FPPK + Surat Pemberitahuan dan MOU |
-| Cash In | Pembayaran masuk, bisa dikaitkan ke kemitraan |
-| Rekap Bulanan | Rekap penjualan & cash in per bulan, per cabang, unduh Excel |
-| Pengaturan | Perusahaan & kop (gambar kop, tanda tangan), cabang (kode DRM), paket, template dokumen, impor Excel |
+| Invoice | Tagihan ke mitra, nomor `036/DR-FAT/INV/X/2026`, rincian beberapa baris, status bayar dari kuitansi terkait |
+| Kuitansi | Bukti terima uang, nomor `192/DR-FAT/CRC/X/2026`, bisa diisi otomatis dari invoice |
+| Pengaturan | Data perusahaan, rekening, penanda tangan, penomoran, gambar kop / tanda tangan / stempel |
+
+Cetak: buka invoice/kuitansi, klik **Cetak / Simpan PDF**, pilih "Simpan sebagai PDF". Nama file mengikuti pola
+`036_DR-FAT_INV_X_2026 - Nama- Lokasi` dan `261030_KW192_Nama`.
+
+Kop surat adalah satu gambar A4 penuh (header + footer) yang diunggah di Pengaturan; isi dokumen diberi
+ruang 34,9 mm di atas dan 20,6 mm di bawah.
 
 ## Struktur
 
-- `server/` API Express: `schema.sql`, `migrate.ts`, `routes/*.ts`
+- `server/` API Express: `schema.sql`, `migrate.ts`, `routes/dokumen.ts` (invoice + kuitansi)
+- `src/dokumen/` tampilan cetak invoice dan kuitansi
 - `src/pages/` halaman per menu, `src/menu.ts` daftar menu sidebar
-- `src/dokumen/` render template dokumen

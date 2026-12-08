@@ -1,0 +1,122 @@
+import { useEffect, useState, type FormEvent } from 'react'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import KuitansiDok, { nomorKuitansi } from '../dokumen/KuitansiDok'
+import { Field, InputUang, Pesan, useAksi } from '../components/ui'
+import { api } from '../lib/api'
+import { hariIni, rupiah } from '../lib/format'
+import type { Invoice, Kuitansi, Pengaturan } from '../lib/types'
+import { useData } from '../lib/useData'
+
+type Form = Omit<Kuitansi, 'id' | 'nomor' | 'nomor_invoice' | 'nomor_urut'> & { nomor_urut: number | '' }
+
+const formKosong = (): Form => ({
+  nomor_urut: '', tanggal: hariIni(), nama: '', jumlah: 0, untuk_pembayaran: '', catatan: '', invoice_id: null, ttd_digital: false,
+})
+
+export default function KuitansiForm() {
+  const { id } = useParams()
+  const [sp] = useSearchParams()
+  const nav = useNavigate()
+  const { data: set } = useData<Pengaturan>('/pengaturan')
+  const { data: lama } = useData<Kuitansi>(id ? `/kuitansi/${id}` : null)
+  const { data: daftarInvoice } = useData<Invoice[]>('/invoice')
+  const [f, setF] = useState<Form>(formKosong)
+  const [urutOtomatis, setUrutOtomatis] = useState(0)
+  const aksi = useAksi()
+
+  useEffect(() => {
+    if (lama) setF({ ...lama })
+  }, [lama])
+  useEffect(() => {
+    if (id) return
+    api.get<{ urut: number }>(`/nomor-berikut/kuitansi?tanggal=${f.tanggal}`).then((r) => setUrutOtomatis(r.urut), () => {})
+  }, [id, f.tanggal])
+
+  const ubah = <K extends keyof Form>(k: K, v: Form[K]) => setF((x) => ({ ...x, [k]: v }))
+
+  // Isi otomatis dari invoice: nama, keperluan (deskripsi), dan sisa tagihan
+  const pilihInvoice = async (invId: number | null) => {
+    ubah('invoice_id', invId)
+    if (!invId) return
+    const inv = await api.get<Invoice>(`/invoice/${invId}`)
+    setF((x) => ({
+      ...x,
+      invoice_id: invId,
+      nama: inv.nama,
+      untuk_pembayaran: inv.item.map((it) => it.deskripsi).join('; '),
+      jumlah: Math.max(0, inv.total - inv.dibayar) || inv.total,
+    }))
+  }
+  const dariUrl = sp.get('invoice')
+  useEffect(() => {
+    if (!id && dariUrl) pilihInvoice(Number(dariUrl))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, dariUrl])
+
+  const simpan = async (e: FormEvent) => {
+    e.preventDefault()
+    const body = { ...f, nomor_urut: f.nomor_urut || null }
+    let tujuan = id
+    const ok = await aksi.jalankan(async () => {
+      if (id) await api.put(`/kuitansi/${id}`, body)
+      else tujuan = String((await api.post<{ id: number }>('/kuitansi', body)).id)
+    })
+    if (ok) nav(`/kuitansi/${tujuan}`)
+  }
+
+  const urut = Number(f.nomor_urut) || (id ? lama?.nomor_urut ?? 0 : urutOtomatis)
+
+  return (
+    <section>
+      <header className="page-head">
+        <h1>{id ? 'Ubah kuitansi' : 'Buat kuitansi'}</h1>
+        <p>Pilih invoice agar nama, keperluan, dan sisa tagihan terisi otomatis.</p>
+      </header>
+      <div className="surat-grid">
+        <form className="form" onSubmit={simpan}>
+          <fieldset>
+            <legend>Nomor & tanggal</legend>
+            <div className="row">
+              <Field label="Nomor urut">
+                <input type="number" min={1} value={f.nomor_urut} placeholder={urutOtomatis ? `${urutOtomatis} (otomatis)` : 'otomatis'}
+                  onChange={(e) => ubah('nomor_urut', e.target.value ? Number(e.target.value) : '')} />
+              </Field>
+              <Field label="Tanggal"><input type="date" value={f.tanggal} onChange={(e) => ubah('tanggal', e.target.value)} required /></Field>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Pembayaran</legend>
+            <Field label="Untuk invoice (opsional)">
+              <select value={f.invoice_id ?? ''} onChange={(e) => pilihInvoice(e.target.value ? Number(e.target.value) : null)}>
+                <option value="">Tidak terkait invoice</option>
+                {daftarInvoice?.map((inv) => (
+                  <option key={inv.id} value={inv.id}>{inv.nomor} · {inv.nama} · sisa {rupiah(Math.max(0, inv.total - inv.dibayar))}</option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Telah diterima dari"><input value={f.nama} onChange={(e) => ubah('nama', e.target.value)} required /></Field>
+            <Field label="Jumlah (Rp)"><InputUang value={f.jumlah} onChange={(n) => ubah('jumlah', n)} required /></Field>
+            <Field label="Untuk pembayaran">
+              <textarea rows={2} value={f.untuk_pembayaran} onChange={(e) => ubah('untuk_pembayaran', e.target.value)} required
+                placeholder="Pelunasan Akuisisi 10% Cabang Dental Rakyat Cirebon" />
+            </Field>
+            <Field label="Catatan (opsional)"><input value={f.catatan} onChange={(e) => ubah('catatan', e.target.value)} /></Field>
+          </fieldset>
+          <label className="centang">
+            <input type="checkbox" checked={f.ttd_digital} onChange={(e) => ubah('ttd_digital', e.target.checked)} />
+            Tampilkan tanda tangan dan stempel digital
+          </label>
+          <p className="catatan">Biarkan tidak dicentang bila kuitansi dicetak lalu ditandatangani basah di atas meterai.</p>
+          <div className="form-aksi">
+            <button className="btn-utama" disabled={aksi.kirim}>{id ? 'Simpan perubahan' : 'Simpan kuitansi'}</button>
+            <button type="button" className="btn-kedua" onClick={() => nav(-1)}>Batal</button>
+            <Pesan error={aksi.error} />
+          </div>
+        </form>
+        <div className="preview-wrap">
+          {set && <KuitansiDok set={set} d={{ ...f, nomor: nomorKuitansi(urut, f.tanggal, set) }} />}
+        </div>
+      </div>
+    </section>
+  )
+}

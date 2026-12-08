@@ -1,0 +1,36 @@
+import type { ReactNode } from 'react'
+import { useData } from '../lib/useData'
+
+/** Gambar yang sudah diunggah di Pengaturan: kop (latar A4), ttd, stempel */
+export function useGambar() {
+  const { data } = useData<{ kunci: string }[]>('/berkas')
+  const ada = (k: string) => Boolean(data?.some((b) => b.kunci === k))
+  return { kop: ada('kop'), ttd: ada('ttd'), stempel: ada('stempel') }
+}
+
+/**
+ * Kertas A4. Kop (header + footer) adalah satu gambar A4 penuh di belakang isi.
+ * thead/tfoot kosong memberi ruang atas dan bawah di setiap halaman cetak, sehingga isi tidak menimpa kop.
+ */
+export function Kertas({ kop, kelas, children }: { kop: boolean; kelas: string; children: ReactNode }) {
+  return (
+    <article className={`kertas dok ${kelas}`} aria-label="Pratinjau dokumen">
+      {kop && <img src="/api/berkas/kop" alt="" className="kop-latar" />}
+      <table className="halaman-kop">
+        <thead><tr><td className="ruang-atas" /></tr></thead>
+        <tfoot><tr><td className="ruang-bawah" /></tr></tfoot>
+        <tbody><tr><td className="isi-kop">{children}</td></tr></tbody>
+      </table>
+    </article>
+  )
+}
+
+/** Gambar stempel dan tanda tangan yang saling menumpuk, seperti di dokumen asli */
+export function StempelTtd({ ttd, stempel }: { ttd: boolean; stempel: boolean }) {
+  return (
+    <div className="stempel-ttd">
+      {stempel && <img src="/api/berkas/stempel" alt="" className="dok-stempel" />}
+      {ttd && <img src="/api/berkas/ttd" alt="" className="dok-ttd" />}
+    </div>
+  )
+}

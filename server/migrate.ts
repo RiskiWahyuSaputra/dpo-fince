@@ -4,42 +4,32 @@ import { resolve } from 'node:path'
 import mysql from 'mysql2/promise'
 import { config } from './db.ts'
 import { hashPassword } from './lib/password.ts'
-import { templateDefault } from './template-default.ts'
 
 const conn = await mysql.createConnection({ ...config, database: undefined, multipleStatements: true })
 await conn.query(`CREATE DATABASE IF NOT EXISTS \`${config.database}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`)
 await conn.changeUser({ database: config.database })
 await conn.query(readFileSync(resolve(import.meta.dirname, 'schema.sql'), 'utf8'))
 
+// Nilai awal; diubah lewat menu Pengaturan
 const pengaturan: Record<string, string> = {
   perusahaan_nama: 'Nama Perusahaan',
   perusahaan_alamat: 'Alamat perusahaan',
-  perusahaan_kontak: 'Telepon / email',
-  penandatangan_nama: 'Nama Penanda Tangan',
-  penandatangan_jabatan: 'Direktur',
-  kota_surat: 'Bandung',
-  merek: 'Nama Merek',
+  kota_surat: 'Kota',
+  kode_nomor: 'DR-FAT',
   rekening_bank: '',
   rekening_nomor: '',
   rekening_nama: '',
-  kode_nomor: 'DR-BDV',
-  nomor_awal: '1',
+  email_finance: '',
+  wa_finance: '',
+  penandatangan_nama: 'Nama Penanda Tangan',
+  penandatangan_jabatan: 'Jabatan',
+  penandatangan_nama_kuitansi: '',
+  kode_formulir_invoice: '',
+  nomor_awal_invoice: '1',
+  nomor_awal_kuitansi: '1',
 }
 for (const [k, v] of Object.entries(pengaturan)) {
   await conn.query('INSERT IGNORE INTO pengaturan (kunci, nilai) VALUES (?, ?)', [k, v])
-}
-
-// Harga paket dari spreadsheet ADM BIZDEV (nilai 100%, sewa ruko, renovasi)
-const paket: [string, number, number, number][] = [
-  ['PRIO', 888_000_000, 120_000_000, 100_000_000],
-  ['POINT', 595_000_000, 82_500_000, 90_000_000],
-]
-for (const p of paket) {
-  await conn.query('INSERT IGNORE INTO paket (kode, harga_penuh, biaya_sewa_ruko, biaya_renovasi) VALUES (?, ?, ?, ?)', p)
-}
-
-for (const t of templateDefault) {
-  await conn.query('INSERT IGNORE INTO template_dokumen (jenis, judul, isi) VALUES (?, ?, ?)', [t.jenis, t.judul, t.isi])
 }
 
 const [admin] = await conn.query<mysql.RowDataPacket[]>('SELECT id FROM pengguna LIMIT 1')

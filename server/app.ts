@@ -3,12 +3,8 @@ import express from 'express'
 import { authRouter, wajibLogin } from './routes/auth.ts'
 import { errorHandler } from './lib/http.ts'
 import { berkasRouter } from './routes/berkas.ts'
-import { cashInRouter } from './routes/cashin.ts'
-import { imporRouter } from './routes/impor.ts'
-import { kemitraanRouter } from './routes/kemitraan.ts'
+import { dokumenRouter } from './routes/dokumen.ts'
 import { masterRouter } from './routes/master.ts'
-import { rekapRouter } from './routes/rekap.ts'
-import { templateRouter } from './routes/template.ts'
 
 export function buatApp() {
   const app = express()
@@ -19,11 +15,7 @@ export function buatApp() {
   const api = express.Router()
   api.use(wajibLogin)
   api.use(masterRouter)
-  api.use(kemitraanRouter)
-  api.use(templateRouter)
-  api.use(cashInRouter)
-  api.use(rekapRouter)
-  api.use(imporRouter)
+  api.use(dokumenRouter)
   api.use(berkasRouter)
   app.use('/api', api)
 

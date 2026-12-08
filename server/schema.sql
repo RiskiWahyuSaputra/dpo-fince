@@ -20,89 +20,53 @@ CREATE TABLE IF NOT EXISTS pengaturan (
   nilai TEXT NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- Kode DRM = kode cabang/outlet, mis. DRM0029 = Cirebon
-CREATE TABLE IF NOT EXISTS cabang (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  kode_drm VARCHAR(20) NOT NULL UNIQUE,
-  nama VARCHAR(100) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
--- Paket kemitraan. harga_penuh = nilai untuk kepemilikan 100%
-CREATE TABLE IF NOT EXISTS paket (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  kode VARCHAR(20) NOT NULL UNIQUE,
-  harga_penuh BIGINT NOT NULL DEFAULT 0,
-  biaya_sewa_ruko BIGINT NOT NULL DEFAULT 0,
-  biaya_renovasi BIGINT NOT NULL DEFAULT 0
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
-CREATE TABLE IF NOT EXISTS mitra (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  nama VARCHAR(150) NOT NULL,
-  nik VARCHAR(20) NULL UNIQUE,
-  ttl VARCHAR(100) NOT NULL DEFAULT '',
-  alamat VARCHAR(255) NOT NULL DEFAULT '',
-  rt_rw VARCHAR(20) NOT NULL DEFAULT '',
-  desa VARCHAR(100) NOT NULL DEFAULT '',
-  kecamatan VARCHAR(100) NOT NULL DEFAULT '',
-  kab_kota VARCHAR(100) NOT NULL DEFAULT '',
-  provinsi VARCHAR(100) NOT NULL DEFAULT '',
-  pekerjaan VARCHAR(100) NOT NULL DEFAULT '',
-  norek VARCHAR(40) NOT NULL DEFAULT '',
-  bank VARCHAR(50) NOT NULL DEFAULT '',
-  atas_nama VARCHAR(150) NOT NULL DEFAULT '',
-  dibuat_pada TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
--- Satu baris = satu transaksi kemitraan (punya no FPPK + no MOU sendiri)
-CREATE TABLE IF NOT EXISTS kemitraan (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  nomor_urut INT NOT NULL UNIQUE,
-  tanggal DATE NOT NULL,
-  no_fppk VARCHAR(60) NOT NULL,
-  no_mou VARCHAR(60) NOT NULL,
-  no_pemberitahuan VARCHAR(60) NOT NULL DEFAULT '',
-  mitra_id INT NOT NULL,
-  paket_id INT NULL,
-  cabang_id INT NULL,
-  persen DECIMAL(6,2) NOT NULL DEFAULT 0,
-  nilai_kepemilikan BIGINT NOT NULL DEFAULT 0,
-  biaya_sewa_ruko BIGINT NOT NULL DEFAULT 0,
-  biaya_renovasi BIGINT NOT NULL DEFAULT 0,
-  link_fppk VARCHAR(500) NOT NULL DEFAULT '',
-  link_mou VARCHAR(500) NOT NULL DEFAULT '',
-  dibuat_pada TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (mitra_id) REFERENCES mitra(id),
-  FOREIGN KEY (paket_id) REFERENCES paket(id) ON DELETE SET NULL,
-  FOREIGN KEY (cabang_id) REFERENCES cabang(id) ON DELETE SET NULL,
-  INDEX (tanggal)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
-CREATE TABLE IF NOT EXISTS cash_in (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  tanggal DATE NOT NULL,
-  nama VARCHAR(150) NOT NULL,
-  cabang_id INT NULL,
-  kemitraan_id INT NULL,
-  nominal BIGINT NOT NULL,
-  keterangan VARCHAR(255) NOT NULL DEFAULT '',
-  dibuat_pada TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (cabang_id) REFERENCES cabang(id) ON DELETE SET NULL,
-  FOREIGN KEY (kemitraan_id) REFERENCES kemitraan(id) ON DELETE SET NULL,
-  INDEX (tanggal)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
-CREATE TABLE IF NOT EXISTS template_dokumen (
-  jenis VARCHAR(20) PRIMARY KEY, -- FPPK | MOU | PEMBERITAHUAN
-  judul VARCHAR(150) NOT NULL,
-  isi TEXT NOT NULL,
-  diubah_pada TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
--- Gambar untuk dokumen: kop (latar A4 penuh) dan ttd (tanda tangan penanda tangan)
+-- Gambar untuk dokumen: kop (latar A4 penuh), ttd (tanda tangan), stempel
 CREATE TABLE IF NOT EXISTS berkas (
   kunci VARCHAR(30) PRIMARY KEY,
   mime VARCHAR(50) NOT NULL,
   isi MEDIUMBLOB NOT NULL,
   diubah_pada TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Invoice: 036/DR-FAT/INV/X/2026
+CREATE TABLE IF NOT EXISTS invoice (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nomor_urut INT NOT NULL UNIQUE,
+  nomor VARCHAR(60) NOT NULL,
+  tanggal DATE NOT NULL,
+  jatuh_tempo DATE NULL,
+  sapaan VARCHAR(20) NOT NULL DEFAULT '',
+  nama VARCHAR(150) NOT NULL,
+  alamat TEXT NOT NULL,
+  lokasi VARCHAR(100) NOT NULL DEFAULT '', -- cabang/kota, dipakai di nama file PDF
+  ttd_digital TINYINT(1) NOT NULL DEFAULT 1,
+  dibuat_pada TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX (tanggal)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS invoice_item (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  invoice_id INT NOT NULL,
+  urutan INT NOT NULL,
+  deskripsi TEXT NOT NULL,
+  jumlah BIGINT NOT NULL DEFAULT 0,
+  keterangan VARCHAR(255) NOT NULL DEFAULT '',
+  FOREIGN KEY (invoice_id) REFERENCES invoice(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Kuitansi: 192/DR-FAT/CRC/X/2026
+CREATE TABLE IF NOT EXISTS kuitansi (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nomor_urut INT NOT NULL UNIQUE,
+  nomor VARCHAR(60) NOT NULL,
+  tanggal DATE NOT NULL,
+  nama VARCHAR(150) NOT NULL,
+  jumlah BIGINT NOT NULL,
+  untuk_pembayaran TEXT NOT NULL,
+  catatan VARCHAR(255) NOT NULL DEFAULT '',
+  invoice_id INT NULL,
+  ttd_digital TINYINT(1) NOT NULL DEFAULT 0,
+  dibuat_pada TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (invoice_id) REFERENCES invoice(id) ON DELETE SET NULL,
+  INDEX (tanggal)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

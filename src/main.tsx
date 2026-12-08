@@ -3,10 +3,13 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import App from './App'
 import { AuthProvider } from './lib/auth'
-import '@fontsource/roboto/400.css'
-import '@fontsource/roboto/400-italic.css'
-import '@fontsource/roboto/700.css'
-import '@fontsource/roboto/700-italic.css'
+// Carlito = ukuran huruf sama dengan Calibri (invoice); Arimo = sama dengan Arial (kuitansi)
+import '@fontsource/carlito/400.css'
+import '@fontsource/carlito/700.css'
+import '@fontsource/arimo/400.css'
+import '@fontsource/arimo/400-italic.css'
+import '@fontsource/arimo/700.css'
+import '@fontsource/arimo/700-italic.css'
 import './index.css'
 
 createRoot(document.getElementById('root')!).render(

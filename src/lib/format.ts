@@ -56,3 +56,22 @@ export function namaBulan(ym: string): string {
 export function persen(n: number): string {
   return `${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(n)}%`
 }
+
+/** "lima puluh juta rupiah" -> "Lima Puluh Juta Rupiah" */
+export function kapital(s: string): string {
+  return s.replace(/(^|\s)(\p{L})/gu, (_, a: string, b: string) => a + b.toUpperCase())
+}
+
+/** 150000000 -> "150.000.000,-" (format nominal di invoice) */
+export function nominal(n: number): string {
+  return `${new Intl.NumberFormat('id-ID').format(Math.floor(n))},-`
+}
+
+const ROMAWI = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII']
+
+/** Sama dengan server/lib/nomor.ts: 36, '2026-10-30', 'DR-FAT', 'INV' -> '036/DR-FAT/INV/X/2026' */
+export function formatNomor(urut: number, tanggal: string, kode: string, jenis: string): string {
+  const [y, m] = tanggal.split('-')
+  if (!urut || !y || !m) return ''
+  return `${String(urut).padStart(3, '0')}/${kode}/${jenis}/${ROMAWI[Number(m) - 1]}/${y}`
+}
