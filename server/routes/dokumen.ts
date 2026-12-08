@@ -1,22 +1,17 @@
-// Invoice dan kuitansi: nomor urut otomatis per jenis, format 036/DR-FAT/INV/X/2026 dan 192/DR-FAT/CRC/X/2026.
+// Invoice dan kuitansi: nomor otomatis mengikuti data, format 001/F/INV/XII/2026 dan 001/F/KUI/XII/2026.
 import { Router } from 'express'
 import type { PoolConnection, ResultSetHeader, RowDataPacket } from 'mysql2/promise'
 import { z } from 'zod'
 import { one, pool, rows } from '../db.ts'
 import { h, HttpError, idParam } from '../lib/http.ts'
 import { formatNomor, urutBerikut } from '../lib/nomor.ts'
-import { ambilPengaturan } from './master.ts'
 
 export const dokumenRouter = Router()
 
 const tanggal = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'format tanggal YYYY-MM-DD')
 const teks = (maks: number) => z.string().trim().max(maks)
-const nomorUrut = z.coerce.number().int().positive().max(99999).optional().nullable()
 
-const JENIS = {
-  invoice: { kode: 'INV', awal: 'nomor_awal_invoice' },
-  kuitansi: { kode: 'CRC', awal: 'nomor_awal_kuitansi' },
-} as const
+const JENIS = { invoice: 'INV', kuitansi: 'KUI' } as const
 
 async function dalamTransaksi<T>(fn: (c: PoolConnection) => Promise<T>) {
   const c = await pool.getConnection()
@@ -33,11 +28,10 @@ async function dalamTransaksi<T>(fn: (c: PoolConnection) => Promise<T>) {
   }
 }
 
-/** Tentukan nomor urut (otomatis bila kosong) dan teks nomor. */
-async function nomorDokumen(c: PoolConnection, tabel: keyof typeof JENIS, tgl: string, urutManual?: number | null) {
-  const set = await ambilPengaturan()
-  const urut = urutManual || (await urutBerikut(c, tabel, Number(set[JENIS[tabel].awal]) || 1))
-  return { urut, nomor: formatNomor(urut, tgl, set.kode_nomor || 'DR-FAT', JENIS[tabel].kode) }
+/** Dokumen baru memakai nomor berikutnya; dokumen yang diubah mempertahankan nomor urutnya. */
+async function nomorDokumen(c: PoolConnection, tabel: keyof typeof JENIS, tgl: string, urutTetap?: number) {
+  const urut = urutTetap || (await urutBerikut(c, tabel))
+  return { urut, nomor: formatNomor(urut, tgl, JENIS[tabel]) }
 }
 
 dokumenRouter.get('/nomor-berikut/:jenis', h(async (req) => {
@@ -60,7 +54,6 @@ const itemSchema = z.object({
   keterangan: teks(255).default(''),
 })
 const invoiceSchema = z.object({
-  nomor_urut: nomorUrut,
   tanggal,
   jatuh_tempo: tanggal.nullable().optional(),
   sapaan: teks(20).default(''),
@@ -117,7 +110,7 @@ async function simpanItem(c: PoolConnection, id: number, item: z.infer<typeof it
 dokumenRouter.post('/invoice', h(async (req) => {
   const d = invoiceSchema.parse(req.body)
   const id = await dalamTransaksi(async (c) => {
-    const n = await nomorDokumen(c, 'invoice', d.tanggal, d.nomor_urut)
+    const n = await nomorDokumen(c, 'invoice', d.tanggal)
     const [r] = await c.query<ResultSetHeader>(
       `INSERT INTO invoice (nomor_urut, nomor, tanggal, jatuh_tempo, sapaan, nama, alamat, lokasi, ttd_digital)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
@@ -134,7 +127,7 @@ dokumenRouter.put('/invoice/:id', h(async (req) => {
   await dalamTransaksi(async (c) => {
     const [lama] = await c.query<RowDataPacket[]>('SELECT nomor_urut FROM invoice WHERE id = ? FOR UPDATE', [id])
     if (!lama.length) throw new HttpError(404, 'Invoice tidak ditemukan')
-    const n = await nomorDokumen(c, 'invoice', d.tanggal, d.nomor_urut || lama[0].nomor_urut)
+    const n = await nomorDokumen(c, 'invoice', d.tanggal, lama[0].nomor_urut)
     await c.query(
       `UPDATE invoice SET nomor_urut = ?, nomor = ?, tanggal = ?, jatuh_tempo = ?, sapaan = ?, nama = ?, alamat = ?, lokasi = ?, ttd_digital = ?
        WHERE id = ?`,
@@ -150,7 +143,6 @@ dokumenRouter.delete('/invoice/:id', h(async (req) => {
 // ---------- Kuitansi ----------
 
 const kuitansiSchema = z.object({
-  nomor_urut: nomorUrut,
   tanggal,
   nama: teks(150).min(1, 'wajib diisi'),
   jumlah: z.coerce.number().int().positive('harus lebih dari 0'),
@@ -179,7 +171,7 @@ const kolomKuitansi = (d: z.infer<typeof kuitansiSchema>, n: { urut: number; nom
 dokumenRouter.post('/kuitansi', h(async (req) => {
   const d = kuitansiSchema.parse(req.body)
   const id = await dalamTransaksi(async (c) => {
-    const n = await nomorDokumen(c, 'kuitansi', d.tanggal, d.nomor_urut)
+    const n = await nomorDokumen(c, 'kuitansi', d.tanggal)
     const [r] = await c.query<ResultSetHeader>(
       `INSERT INTO kuitansi (nomor_urut, nomor, tanggal, nama, jumlah, untuk_pembayaran, catatan, invoice_id, ttd_digital)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`, kolomKuitansi(d, n))
@@ -194,7 +186,7 @@ dokumenRouter.put('/kuitansi/:id', h(async (req) => {
   await dalamTransaksi(async (c) => {
     const [lama] = await c.query<RowDataPacket[]>('SELECT nomor_urut FROM kuitansi WHERE id = ? FOR UPDATE', [id])
     if (!lama.length) throw new HttpError(404, 'Kuitansi tidak ditemukan')
-    const n = await nomorDokumen(c, 'kuitansi', d.tanggal, d.nomor_urut || lama[0].nomor_urut)
+    const n = await nomorDokumen(c, 'kuitansi', d.tanggal, lama[0].nomor_urut)
     await c.query(
       `UPDATE kuitansi SET nomor_urut = ?, nomor = ?, tanggal = ?, nama = ?, jumlah = ?, untuk_pembayaran = ?, catatan = ?, invoice_id = ?, ttd_digital = ?
        WHERE id = ?`, [...kolomKuitansi(d, n), id])

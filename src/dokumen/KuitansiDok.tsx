@@ -12,7 +12,7 @@ export type DataKuitansi = {
   ttd_digital: boolean
 }
 
-/** Format kuitansi mengikuti contoh 192/DR-FAT/CRC/X/2026 */
+/** Format kuitansi mengikuti contoh kuitansi perusahaan */
 export default function KuitansiDok({ d, set }: { d: DataKuitansi; set: Pengaturan }) {
   const g = useGambar()
   const baris: [string, string, string][] = [
@@ -52,5 +52,4 @@ export default function KuitansiDok({ d, set }: { d: DataKuitansi; set: Pengatur
   )
 }
 
-export const nomorKuitansi = (urut: number, tanggal: string, set: Pengaturan) =>
-  formatNomor(urut, tanggal, set.kode_nomor || 'DR-FAT', 'CRC')
+export const nomorKuitansi = (urut: number, tanggal: string) => formatNomor(urut, tanggal, 'KUI')

@@ -18,7 +18,7 @@ export default function InvoiceDetail() {
   if (error) return <p className="pesan-error">{error}</p>
   if (!inv || !set) return <p className="catatan">Memuat…</p>
 
-  // Mengikuti nama file contoh: "036_DR-FAT_INV_X_2026 - Nama- Lokasi"
+  // Mengikuti nama file contoh: "001_F_INV_XII_2026 - Nama- Lokasi"
   const namaFile = `${inv.nomor.replaceAll('/', '_')} - ${inv.nama}${inv.lokasi ? `- ${inv.lokasi}` : ''}`
   const hapus = async () => {
     if (!confirm(`Hapus invoice ${inv.nomor}? Kuitansi yang terkait tetap ada, tapi tidak lagi terhubung.`)) return

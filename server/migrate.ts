@@ -15,7 +15,6 @@ const pengaturan: Record<string, string> = {
   perusahaan_nama: 'Nama Perusahaan',
   perusahaan_alamat: 'Alamat perusahaan',
   kota_surat: 'Kota',
-  kode_nomor: 'DR-FAT',
   rekening_bank: '',
   rekening_nomor: '',
   rekening_nama: '',
@@ -25,8 +24,6 @@ const pengaturan: Record<string, string> = {
   penandatangan_jabatan: 'Jabatan',
   penandatangan_nama_kuitansi: '',
   kode_formulir_invoice: '',
-  nomor_awal_invoice: '1',
-  nomor_awal_kuitansi: '1',
 }
 for (const [k, v] of Object.entries(pengaturan)) {
   await conn.query('INSERT IGNORE INTO pengaturan (kunci, nilai) VALUES (?, ?)', [k, v])

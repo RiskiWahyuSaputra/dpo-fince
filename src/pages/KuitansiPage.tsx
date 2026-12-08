@@ -16,7 +16,7 @@ export default function KuitansiPage() {
     <section>
       <header className="page-head">
         <h1>Kuitansi</h1>
-        <p>Bukti penerimaan uang. Nomor dibuat otomatis, mis. 192/DR-FAT/CRC/X/2026.</p>
+        <p>Bukti penerimaan uang. Nomor otomatis, mis. 001/F/KUI/XII/2026.</p>
         <Link to="/kuitansi/baru" className="btn-utama">Buat kuitansi</Link>
       </header>
       <div className="panel">

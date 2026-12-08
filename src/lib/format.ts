@@ -69,9 +69,9 @@ export function nominal(n: number): string {
 
 const ROMAWI = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII']
 
-/** Sama dengan server/lib/nomor.ts: 36, '2026-10-30', 'DR-FAT', 'INV' -> '036/DR-FAT/INV/X/2026' */
-export function formatNomor(urut: number, tanggal: string, kode: string, jenis: string): string {
+/** Sama dengan server/lib/nomor.ts: 1, '2026-12-08', 'INV' -> '001/F/INV/XII/2026' */
+export function formatNomor(urut: number, tanggal: string, jenis: 'INV' | 'KUI'): string {
   const [y, m] = tanggal.split('-')
   if (!urut || !y || !m) return ''
-  return `${String(urut).padStart(3, '0')}/${kode}/${jenis}/${ROMAWI[Number(m) - 1]}/${y}`
+  return `${String(urut).padStart(3, '0')}/F/${jenis}/${ROMAWI[Number(m) - 1]}/${y}`
 }

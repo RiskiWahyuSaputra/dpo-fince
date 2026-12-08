@@ -13,7 +13,7 @@ export type DataInvoice = {
   item: InvoiceItem[]
 }
 
-/** Format invoice mengikuti contoh 036/DR-FAT/INV/X/2026 */
+/** Format invoice mengikuti contoh PDF invoice perusahaan */
 export default function InvoiceDok({ d, set }: { d: DataInvoice; set: Pengaturan }) {
   const g = useGambar()
   const total = d.item.reduce((s, it) => s + (Number(it.jumlah) || 0), 0)
@@ -87,5 +87,4 @@ export default function InvoiceDok({ d, set }: { d: DataInvoice; set: Pengaturan
   )
 }
 
-export const nomorInvoice = (urut: number, tanggal: string, set: Pengaturan) =>
-  formatNomor(urut, tanggal, set.kode_nomor || 'DR-FAT', 'INV')
+export const nomorInvoice = (urut: number, tanggal: string) => formatNomor(urut, tanggal, 'INV')

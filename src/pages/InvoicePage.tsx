@@ -22,7 +22,7 @@ export default function InvoicePage() {
     <section>
       <header className="page-head">
         <h1>Invoice</h1>
-        <p>Tagihan ke mitra. Nomor dibuat otomatis, mis. 036/DR-FAT/INV/X/2026.</p>
+        <p>Tagihan ke mitra. Nomor otomatis, mis. 001/F/INV/XII/2026.</p>
         <Link to="/invoice/baru" className="btn-utama">Buat invoice</Link>
       </header>
       <div className="panel">

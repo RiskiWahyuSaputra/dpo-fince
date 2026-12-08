@@ -41,13 +41,10 @@ const BAGIAN: Bagian[] = [
     ],
   },
   {
-    judul: 'Penomoran',
-    ket: 'Format nomor: 036/KODE/INV/X/2026 dan 192/KODE/CRC/X/2026.',
+    judul: 'Kode formulir',
+    ket: 'Nomor dokumen dibuat otomatis: 001/F/INV/XII/2026 dan 001/F/KUI/XII/2026.',
     isian: [
-      { k: 'kode_nomor', label: 'Kode nomor', contoh: 'DR-FAT' },
-      { k: 'kode_formulir_invoice', label: 'Kode formulir', contoh: 'F-CRC/FAT/001', bantuan: 'Di pojok kanan bawah invoice.' },
-      { k: 'nomor_awal_invoice', label: 'Nomor awal invoice', angka: true, bantuan: 'Dipakai selama belum ada invoice.' },
-      { k: 'nomor_awal_kuitansi', label: 'Nomor awal kuitansi', angka: true, bantuan: 'Dipakai selama belum ada kuitansi.' },
+      { k: 'kode_formulir_invoice', label: 'Kode formulir invoice', contoh: 'F-CRC/FAT/001', bantuan: 'Di pojok kanan bawah invoice.' },
     ],
   },
 ]
@@ -149,8 +146,8 @@ export default function PengaturanPage() {
             <span className="catatan">Nama dan nominal hanya contoh</span>
           </div>
           {contoh === 'invoice'
-            ? <InvoiceDok key={versiGambar} set={form} d={{ ...contohInvoice, nomor: nomorInvoice(Number(form.nomor_awal_invoice) || 1, contohInvoice.tanggal, form) }} />
-            : <KuitansiDok key={versiGambar} set={form} d={{ ...contohKuitansi, nomor: nomorKuitansi(Number(form.nomor_awal_kuitansi) || 1, contohKuitansi.tanggal, form) }} />}
+            ? <InvoiceDok key={versiGambar} set={form} d={{ ...contohInvoice, nomor: nomorInvoice(1, contohInvoice.tanggal) }} />
+            : <KuitansiDok key={versiGambar} set={form} d={{ ...contohKuitansi, nomor: nomorKuitansi(1, contohKuitansi.tanggal) }} />}
         </div>
       </div>
     </section>

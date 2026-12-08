@@ -23,12 +23,12 @@ Produksi: `npm run build && npm start` (satu server di `PORT`, menyajikan API da
 
 | Menu | Isi |
 | --- | --- |
-| Invoice | Tagihan ke mitra, nomor `036/DR-FAT/INV/X/2026`, rincian beberapa baris, status bayar dari kuitansi terkait |
-| Kuitansi | Bukti terima uang, nomor `192/DR-FAT/CRC/X/2026`, bisa diisi otomatis dari invoice |
-| Pengaturan | Data perusahaan, rekening, penanda tangan, penomoran, gambar kop / tanda tangan / stempel |
+| Invoice | Tagihan ke mitra, nomor otomatis `001/F/INV/XII/2026`, rincian beberapa baris, status bayar dari kuitansi terkait |
+| Kuitansi | Bukti terima uang, nomor otomatis `001/F/KUI/XII/2026`, bisa diisi otomatis dari invoice |
+| Pengaturan | Data perusahaan, rekening, penanda tangan, kode formulir, gambar kop / tanda tangan / stempel |
 
 Cetak: buka invoice/kuitansi, klik **Cetak / Simpan PDF**, pilih "Simpan sebagai PDF". Nama file mengikuti pola
-`036_DR-FAT_INV_X_2026 - Nama- Lokasi` dan `261030_KW192_Nama`.
+`001_F_INV_XII_2026 - Nama- Lokasi` dan `261030_KW192_Nama`.
 
 Kop surat adalah satu gambar A4 penuh (header + footer) yang diunggah di Pengaturan; isi dokumen diberi
 ruang 34,9 mm di atas dan 20,6 mm di bawah.
@@ -38,3 +38,8 @@ ruang 34,9 mm di atas dan 20,6 mm di bawah.
 - `server/` API Express: `schema.sql`, `migrate.ts`, `routes/dokumen.ts` (invoice + kuitansi)
 - `src/dokumen/` tampilan cetak invoice dan kuitansi
 - `src/pages/` halaman per menu, `src/menu.ts` daftar menu sidebar
+
+## Penomoran
+
+Nomor dibuat otomatis: nomor urut terbesar yang sudah ada + 1, lalu bulan (Romawi) dan tahun dari tanggal dokumen.
+Invoice `001/F/INV/XII/2026`, kuitansi `001/F/KUI/XII/2026`. Mengubah dokumen tidak mengubah nomor urutnya.

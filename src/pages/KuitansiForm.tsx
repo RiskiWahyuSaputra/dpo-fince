@@ -7,10 +7,10 @@ import { hariIni, kapital, rupiah, terbilang } from '../lib/format'
 import type { Invoice, Kuitansi, Pengaturan } from '../lib/types'
 import { useData } from '../lib/useData'
 
-type Form = Omit<Kuitansi, 'id' | 'nomor' | 'nomor_invoice' | 'nomor_urut'> & { nomor_urut: number | '' }
+type Form = Omit<Kuitansi, 'id' | 'nomor' | 'nomor_invoice' | 'nomor_urut'>
 
 const formKosong = (): Form => ({
-  nomor_urut: '', tanggal: hariIni(), nama: '', jumlah: 0, untuk_pembayaran: '', catatan: '', invoice_id: null, ttd_digital: false,
+  tanggal: hariIni(), nama: '', jumlah: 0, untuk_pembayaran: '', catatan: '', invoice_id: null, ttd_digital: false,
 })
 
 export default function KuitansiForm() {
@@ -55,7 +55,7 @@ export default function KuitansiForm() {
 
   const simpan = async (e: FormEvent) => {
     e.preventDefault()
-    const body = { ...f, nomor_urut: f.nomor_urut || null }
+    const body = f
     let tujuan = id
     const ok = await aksi.jalankan(async () => {
       if (id) await api.put(`/kuitansi/${id}`, body)
@@ -64,9 +64,9 @@ export default function KuitansiForm() {
     if (ok) nav(`/kuitansi/${tujuan}`)
   }
 
-  const urut = Number(f.nomor_urut) || (id ? lama?.nomor_urut ?? 0 : urutOtomatis)
+  const urut = id ? lama?.nomor_urut ?? 0 : urutOtomatis
 
-  const nomor = set ? nomorKuitansi(urut, f.tanggal, set) : ''
+  const nomor = nomorKuitansi(urut, f.tanggal)
 
   return (
     <section>
@@ -76,11 +76,10 @@ export default function KuitansiForm() {
       </header>
       <div className="surat-grid">
         <form className="form-kartu" onSubmit={simpan}>
-          <KartuSet judul="Nomor & tanggal" ket="Nomor urut terisi otomatis; isi sendiri bila ingin melanjutkan nomor tertentu.">
+          <KartuSet judul="Nomor & tanggal" ket="Nomor dibuat otomatis mengikuti data yang sudah ada.">
             <div className="isian-grid">
-              <Field label="Nomor urut" bantuan={nomor && <>Menjadi <span className="mono">{nomor}</span></>}>
-                <input type="number" min={1} inputMode="numeric" value={f.nomor_urut} placeholder={urutOtomatis ? `${urutOtomatis} (otomatis)` : 'otomatis'}
-                  onChange={(e) => ubah('nomor_urut', e.target.value ? Number(e.target.value) : '')} />
+              <Field label="Nomor" bantuan={id ? 'Nomor urut tetap; bulan dan tahun mengikuti tanggal.' : 'Otomatis: nomor terakhir + 1.'}>
+                <output className="nomor-otomatis">{nomor || '…'}</output>
               </Field>
               <Field label="Tanggal kuitansi"><input type="date" value={f.tanggal} onChange={(e) => ubah('tanggal', e.target.value)} required /></Field>
             </div>

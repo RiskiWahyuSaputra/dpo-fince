@@ -426,3 +426,4 @@ body.laci-terbuka { overflow: hidden; }
 }
 .kartu-set > header.dengan-aksi > div { flex: 1 1 220px; }
 .field .bantuan .mono { white-space: nowrap; }
+.nomor-otomatis { display: flex; align-items: center; min-height: var(--tinggi-kontrol); padding: 0 12px; border-radius: var(--radius-kecil); background: var(--brand-soft); color: var(--ink); font-family: ui-monospace, Menlo, monospace; font-size: 0.92rem; font-weight: 600; }
