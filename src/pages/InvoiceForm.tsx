@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import InvoiceDok, { nomorInvoice } from '../dokumen/InvoiceDok'
-import { Field, InputUang, Pesan, useAksi } from '../components/ui'
+import { Field, InputUang, KartuSet, useAksi } from '../components/ui'
 import { api } from '../lib/api'
 import { hariIni, rupiah } from '../lib/format'
 import type { Invoice, InvoiceItem, Pengaturan } from '../lib/types'
@@ -48,73 +48,87 @@ export default function InvoiceForm() {
     if (ok) nav(`/invoice/${tujuan}`)
   }
 
+  const nomor = set ? nomorInvoice(urut, f.tanggal, set) : ''
+
   return (
     <section>
       <header className="page-head">
         <h1>{id ? 'Ubah invoice' : 'Buat invoice'}</h1>
-        <p>Pratinjau dokumen berubah langsung saat Anda mengetik.</p>
+        <p>{id ? `Mengubah ${lama?.nomor ?? ''}.` : 'Isi data tagihan; contoh dokumen di samping ikut berubah.'}</p>
       </header>
       <div className="surat-grid">
-        <form className="form" onSubmit={simpan}>
-          <fieldset>
-            <legend>Nomor & tanggal</legend>
-            <div className="row">
-              <Field label="Nomor urut">
-                <input type="number" min={1} value={f.nomor_urut} placeholder={urutOtomatis ? `${urutOtomatis} (otomatis)` : 'otomatis'}
+        <form className="form-kartu" onSubmit={simpan}>
+          <KartuSet judul="Nomor & tanggal" ket="Nomor urut terisi otomatis; isi sendiri bila ingin melanjutkan nomor tertentu.">
+            <div className="isian-grid">
+              <Field label="Nomor urut" bantuan={nomor && <>Menjadi <span className="mono">{nomor}</span></>}>
+                <input type="number" min={1} inputMode="numeric" value={f.nomor_urut} placeholder={urutOtomatis ? `${urutOtomatis} (otomatis)` : 'otomatis'}
                   onChange={(e) => ubah('nomor_urut', e.target.value ? Number(e.target.value) : '')} />
               </Field>
-              <Field label="Tanggal"><input type="date" value={f.tanggal} onChange={(e) => ubah('tanggal', e.target.value)} required /></Field>
+              <Field label="Tanggal invoice"><input type="date" value={f.tanggal} onChange={(e) => ubah('tanggal', e.target.value)} required /></Field>
+              <Field label="Bayar sebelum" bantuan="Opsional. Kosongkan bila tidak ada batas.">
+                <input type="date" value={f.jatuh_tempo ?? ''} onChange={(e) => ubah('jatuh_tempo', e.target.value || null)} />
+              </Field>
             </div>
-            <Field label="Bayar sebelum (opsional)"><input type="date" value={f.jatuh_tempo ?? ''} onChange={(e) => ubah('jatuh_tempo', e.target.value || null)} /></Field>
-          </fieldset>
-          <fieldset>
-            <legend>Kepada</legend>
-            <div className="row">
+          </KartuSet>
+
+          <KartuSet judul="Kepada" ket='Tercetak di kolom "Kepada Yth" pada invoice.'>
+            <div className="isian-grid">
               <Field label="Sapaan">
                 <select value={f.sapaan} onChange={(e) => ubah('sapaan', e.target.value)}>
-                  <option>Bapak</option><option>Ibu</option><option value="">(tanpa sapaan)</option>
+                  <option>Bapak</option><option>Ibu</option><option value="">Tanpa sapaan</option>
                 </select>
               </Field>
-              <Field label="Lokasi / cabang"><input value={f.lokasi} onChange={(e) => ubah('lokasi', e.target.value)} placeholder="Cirebon" /></Field>
+              <Field label="Lokasi / cabang" bantuan="Untuk nama file PDF, tidak dicetak.">
+                <input value={f.lokasi} onChange={(e) => ubah('lokasi', e.target.value)} placeholder="Cirebon" />
+              </Field>
+              <Field label="Nama lengkap dan gelar" lebar><input value={f.nama} onChange={(e) => ubah('nama', e.target.value)} required /></Field>
+              <Field label="Alamat" lebar><textarea rows={3} value={f.alamat} onChange={(e) => ubah('alamat', e.target.value)} /></Field>
             </div>
-            <Field label="Nama lengkap dan gelar"><input value={f.nama} onChange={(e) => ubah('nama', e.target.value)} required /></Field>
-            <Field label="Alamat"><textarea rows={3} value={f.alamat} onChange={(e) => ubah('alamat', e.target.value)} /></Field>
-            <p className="catatan">Lokasi dipakai untuk nama file PDF, tidak dicetak di invoice.</p>
-          </fieldset>
-          <fieldset>
-            <legend>Rincian tagihan</legend>
-            {f.item.map((it, i) => (
-              <div key={i} className="item-invoice">
-                <Field label={`Deskripsi ${f.item.length > 1 ? i + 1 : ''}`}>
-                  <textarea rows={2} value={it.deskripsi} onChange={(e) => ubahItem(i, { deskripsi: e.target.value })} required
-                    placeholder="Pembayaran Akuisisi 30% Dental Rakyat Point Cabang Cirebon" />
-                </Field>
-                <div className="row">
-                  <Field label="Jumlah (Rp)"><InputUang value={it.jumlah} onChange={(n) => ubahItem(i, { jumlah: n })} /></Field>
-                  <Field label="Keterangan"><input value={it.keterangan} onChange={(e) => ubahItem(i, { keterangan: e.target.value })} /></Field>
+          </KartuSet>
+
+          <KartuSet judul="Rincian tagihan" ket="Setiap baris menjadi satu baris di tabel invoice."
+            kanan={<span className="total-kartu">Total <strong>{rupiah(total)}</strong></span>}>
+            <div className="daftar-item">
+              {f.item.map((it, i) => (
+                <div key={i} className="item-invoice">
+                  <div className="item-kepala">
+                    <span>Baris {i + 1}</span>
+                    {f.item.length > 1 && (
+                      <button type="button" className="btn-teks-bahaya" onClick={() => ubah('item', f.item.filter((_, j) => j !== i))}>Hapus</button>
+                    )}
+                  </div>
+                  <div className="isian-grid">
+                    <Field label="Deskripsi" lebar>
+                      <textarea rows={2} value={it.deskripsi} onChange={(e) => ubahItem(i, { deskripsi: e.target.value })} required
+                        placeholder="Pembayaran Akuisisi 30% Dental Rakyat Point Cabang Cirebon" />
+                    </Field>
+                    <Field label="Jumlah (Rp)"><InputUang value={it.jumlah} onChange={(n) => ubahItem(i, { jumlah: n })} /></Field>
+                    <Field label="Keterangan"><input value={it.keterangan} onChange={(e) => ubahItem(i, { keterangan: e.target.value })} placeholder="Opsional" /></Field>
+                  </div>
                 </div>
-                {f.item.length > 1 && (
-                  <button type="button" className="btn-teks-bahaya" onClick={() => ubah('item', f.item.filter((_, j) => j !== i))}>Hapus baris {i + 1}</button>
-                )}
-              </div>
-            ))}
-            <div className="form-aksi">
-              <button type="button" className="btn-kedua" onClick={() => ubah('item', [...f.item, { ...itemKosong }])}>Tambah baris</button>
-              <span className="ringkas">Total <strong>{rupiah(total)}</strong></span>
+              ))}
             </div>
-          </fieldset>
-          <label className="centang">
-            <input type="checkbox" checked={f.ttd_digital} onChange={(e) => ubah('ttd_digital', e.target.checked)} />
-            Tampilkan tanda tangan dan stempel digital
-          </label>
-          <div className="form-aksi">
-            <button className="btn-utama" disabled={aksi.kirim}>{id ? 'Simpan perubahan' : 'Simpan invoice'}</button>
+            <button type="button" className="btn-kedua btn-tambah" onClick={() => ubah('item', [...f.item, { ...itemKosong }])}>+ Tambah baris</button>
+          </KartuSet>
+
+          <KartuSet judul="Tanda tangan">
+            <label className="centang">
+              <input type="checkbox" checked={f.ttd_digital} onChange={(e) => ubah('ttd_digital', e.target.checked)} />
+              <span>Tampilkan tanda tangan dan stempel digital<small>Gambar diambil dari Pengaturan.</small></span>
+            </label>
+          </KartuSet>
+
+          <div className="bilah-simpan ada-perubahan">
+            <span className="status-simpan">
+              {aksi.error ? <span className="pesan-error">{aksi.error}</span> : <>Total <strong className="nominal-perunggu">{rupiah(total)}</strong></>}
+            </span>
             <button type="button" className="btn-kedua" onClick={() => nav(-1)}>Batal</button>
-            <Pesan error={aksi.error} />
+            <button className="btn-utama" disabled={aksi.kirim}>{aksi.kirim ? 'Menyimpan…' : id ? 'Simpan perubahan' : 'Simpan invoice'}</button>
           </div>
         </form>
         <div className="preview-wrap">
-          {set && <InvoiceDok set={set} d={{ ...f, nomor: nomorInvoice(urut, f.tanggal, set) }} />}
+          <div className="pratinjau-kepala"><strong>Pratinjau</strong><span className="catatan">Berubah saat Anda mengetik</span></div>
+          {set && <InvoiceDok set={set} d={{ ...f, nomor }} />}
         </div>
       </div>
     </section>

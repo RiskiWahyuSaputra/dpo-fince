@@ -146,7 +146,6 @@ img { max-width: 100%; }
 .form-baris .field:has(input[type=month]) { flex: 0 1 220px; }
 .centang { display: flex; gap: 10px; align-items: center; font-size: 0.93rem; cursor: pointer; min-height: var(--tinggi-kontrol); }
 .centang input { width: 20px; height: 20px; accent-color: var(--brand); }
-.item-invoice { display: grid; gap: 10px; padding-bottom: 14px; border-bottom: 1px dashed var(--line); }
 
 /* ---------- Komponen umum ---------- */
 .panel { background: var(--panel); border: 1px solid var(--line); box-shadow: 0 1px 2px rgb(11 22 48 / 0.05); border-radius: var(--radius); padding: 18px; display: grid; gap: 14px; min-width: 0; }
@@ -403,3 +402,27 @@ body.laci-terbuka { overflow: hidden; }
   .pratinjau-kepala .catatan { display: none; }
 }
 .bilah-simpan:not(.ada-perubahan) { position: static; box-shadow: none; }
+
+/* ---------- Form invoice & kuitansi (kartu seperti Pengaturan) ---------- */
+.form-kartu { display: grid; gap: 16px; min-width: 0; }
+.kartu-set > header.dengan-aksi { display: flex; align-items: end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.kartu-set > header.dengan-aksi > div { display: grid; gap: 2px; }
+.total-kartu { color: var(--muted); font-size: 0.88rem; white-space: nowrap; }
+.total-kartu strong, .nominal-perunggu { color: var(--perunggu); font-size: 1.05rem; font-weight: 700; }
+.daftar-item { display: grid; gap: 12px; }
+.item-invoice { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--line-soft); border-radius: var(--radius-kecil); background: #fcfaf6; }
+.item-kepala { display: flex; align-items: center; justify-content: space-between; min-height: 32px; font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+.item-kepala .btn-teks-bahaya { min-height: 32px; }
+.btn-tambah { justify-self: start; border-style: dashed; }
+.centang { align-items: flex-start; min-height: 0; }
+.centang input { margin-top: 2px; flex-shrink: 0; }
+.centang span { display: grid; gap: 2px; }
+.centang small { font-size: 0.8rem; color: var(--muted); }
+.pratinjau-kepala strong { font-size: 0.95rem; }
+.field .bantuan .mono { font-size: 0.78rem; color: var(--ink); }
+@media (max-width: 719px) {
+  .item-invoice { padding: 12px; }
+  .btn-tambah { justify-self: stretch; }
+}
+.kartu-set > header.dengan-aksi > div { flex: 1 1 220px; }
+.field .bantuan .mono { white-space: nowrap; }

@@ -1,12 +1,29 @@
 import { useState, type ChangeEvent, type ReactNode } from 'react'
 import { angka } from '../lib/format'
 
-export function Field({ label, children, lebar }: { label: string; children: ReactNode; lebar?: boolean }) {
+export function Field({ label, children, lebar, bantuan }: { label: string; children: ReactNode; lebar?: boolean; bantuan?: ReactNode }) {
   return (
     <label className={lebar ? 'field field-lebar' : 'field'}>
       <span>{label}</span>
       {children}
+      {bantuan && <small className="bantuan">{bantuan}</small>}
     </label>
+  )
+}
+
+/** Kartu bagian form: judul, satu baris keterangan, lalu isi */
+export function KartuSet({ judul, ket, children, kanan }: { judul: string; ket?: ReactNode; children: ReactNode; kanan?: ReactNode }) {
+  return (
+    <section className="kartu-set">
+      <header className={kanan ? 'dengan-aksi' : undefined}>
+        <div>
+          <h2>{judul}</h2>
+          {ket && <p>{ket}</p>}
+        </div>
+        {kanan}
+      </header>
+      {children}
+    </section>
   )
 }
 
