@@ -256,3 +256,7 @@ h1, h2, h3 { line-height: 1.2; margin: 0; }
 .peringatan ul { margin: 6px 0 0; padding-left: 18px; max-height: 200px; overflow-y: auto; }
 .label-abu { display: inline-block; font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; background: #ece9e1; color: var(--muted); }
 .form-aksi .btn-utama { text-decoration: none; }
+.tabel td.mono, .tabel td.nowrap { white-space: nowrap; }
+.form-sempit { max-width: 420px; }
+.sidebar-kaki a { color: inherit; text-decoration: none; }
+.sidebar-kaki a:hover { text-decoration: underline; }

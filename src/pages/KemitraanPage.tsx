@@ -53,7 +53,7 @@ export default function KemitraanPage() {
                 {data?.map((k) => (
                   <tr key={k.id}>
                     <td className="mono">{k.no_fppk}</td>
-                    <td>{tanggalIndo(k.tanggal)}</td>
+                    <td className="nowrap">{tanggalIndo(k.tanggal)}</td>
                     <td><Link to={`/kemitraan/${k.id}`} className="tautan">{k.nama}</Link></td>
                     <td>{k.paket && <span className="label-paket">{k.paket}</span>}</td>
                     <td>{k.cabang}{k.kode_drm && <div className="sub mono">{k.kode_drm}</div>}</td>

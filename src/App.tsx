@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import { useAuth } from './lib/auth'
+import AkunPage from './pages/AkunPage'
 import CashInPage from './pages/CashInPage'
 import DokumenPage from './pages/DokumenPage'
 import ImporPage from './pages/ImporPage'
@@ -30,6 +31,7 @@ export default function App() {
         <Route path="/rekap" element={<RekapPage />} />
         <Route path="/template" element={<TemplatePage />} />
         <Route path="/impor" element={<ImporPage />} />
+        <Route path="/akun" element={<AkunPage />} />
         <Route path="/master" element={<MasterPage />} />
         <Route path="/surat" element={<SuratPage />} />
         <Route path="*" element={<Navigate to="/kemitraan" replace />} />

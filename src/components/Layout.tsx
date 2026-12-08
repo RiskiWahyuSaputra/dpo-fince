@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router-dom'
+import { Link, NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { menu } from '../menu'
 
@@ -23,7 +23,7 @@ export default function Layout() {
           )}
         </nav>
         <div className="sidebar-kaki">
-          <span>{pengguna?.nama}</span>
+          <Link to="/akun" title="Akun & ganti password">{pengguna?.nama}</Link>
           <button className="btn-teks" onClick={logout}>Keluar</button>
         </div>
       </aside>
