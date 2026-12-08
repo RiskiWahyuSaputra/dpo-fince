@@ -78,3 +78,13 @@ export function AksiBaris({ dasar, nama, onHapus }: { dasar: string; nama: strin
     </div>
   )
 }
+
+/** Kartu statistik: kotak ikon berwarna + label + nilai */
+export function KartuStat({ ikon, warna, label, nilai }: { ikon: Parameters<typeof Ikon>[0]['nama']; warna: 'ungu' | 'biru' | 'hijau' | 'merah'; label: string; nilai: ReactNode }) {
+  return (
+    <div className="stat">
+      <span className={`stat-ikon stat-${warna}`}><Ikon nama={ikon} /></span>
+      <div><span>{label}</span><strong>{nilai}</strong></div>
+    </div>
+  )
+}

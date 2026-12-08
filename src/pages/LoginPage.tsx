@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import PenggantiTema from '../components/PenggantiTema'
 import { useAuth } from '../lib/auth'
 
 export default function LoginPage() {
@@ -25,9 +26,11 @@ export default function LoginPage() {
     <div className="login-wrap">
       <form className="login-card" onSubmit={submit}>
         <div className="brand">
-          <img src="/favicon.svg" alt="" width={32} height={32} />
-          <span>DPO Fince</span>
+          <img src="/favicon.svg" alt="" width={40} height={40} />
+          <span><strong>DPO Fince</strong><small>Invoice & kuitansi</small></span>
         </div>
+        <h1>Masuk.</h1>
+        <p className="sambutan">Masuk dengan akun admin untuk membuat invoice dan kuitansi.</p>
         <label className="field">
           <span>Username</span>
           <input autoFocus autoComplete="username" autoCapitalize="none" spellCheck={false} value={username} onChange={(e) => setUsername(e.target.value)} required />
@@ -38,7 +41,9 @@ export default function LoginPage() {
         </label>
         {error && <p className="pesan-error" role="alert">{error}</p>}
         <button className="btn-utama" disabled={kirim}>{kirim ? 'Masuk…' : 'Masuk'}</button>
+        <PenggantiTema />
       </form>
+      <div className="login-panel" aria-hidden="true" />
     </div>
   )
 }

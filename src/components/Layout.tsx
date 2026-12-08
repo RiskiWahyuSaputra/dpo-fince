@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { menu } from '../menu'
 import Ikon from './Ikon'
+import PenggantiTema from './PenggantiTema'
 
 function Merek() {
   return (
@@ -41,9 +42,8 @@ export default function Layout() {
   return (
     <div className="shell">
       <header className="bilah-atas">
-        <button className="btn-menu" aria-expanded={buka} aria-controls="sidebar" onClick={() => setBuka(true)}>
+        <button className="btn-menu" aria-expanded={buka} aria-controls="sidebar" aria-label="Buka menu" onClick={() => setBuka(true)}>
           <Ikon nama="menu" />
-          <span>Menu</span>
         </button>
         <Merek />
       </header>
@@ -53,19 +53,19 @@ export default function Layout() {
       <aside id="sidebar" className={buka ? 'sidebar terbuka' : 'sidebar'} aria-label="Navigasi">
         <div className="sidebar-kepala">
           <Merek />
+          <PenggantiTema />
           <button ref={tombolTutup} className="btn-tutup" onClick={() => setBuka(false)} aria-label="Tutup menu">
             <Ikon nama="tutup" />
           </button>
         </div>
         <nav aria-label="Menu utama">
-          <span className="nav-judul">Dokumen</span>
+          <span className="nav-judul">Menu</span>
           {menu.slice(0, 2).map((m) => (
             <NavLink key={m.path} to={m.path} className="nav-link">
               <Ikon nama={m.ikon} />
               {m.label}
             </NavLink>
           ))}
-          <span className="nav-judul">Sistem</span>
           {menu.slice(2).map((m) => (
             <NavLink key={m.path} to={m.path} className="nav-link">
               <Ikon nama={m.ikon} />

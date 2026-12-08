@@ -1,0 +1,90 @@
+/* Dokumen cetak: selalu kertas putih tinta hitam, tidak ikut tema terang/gelap. */
+/* ---------- Kertas dokumen (A4) ----------
+   Kop adalah gambar A4 penuh di belakang isi. Ruang atas 34,9 mm dan bawah 20,6 mm
+   mengikuti kop Dental Rakyat; margin kiri 20,6 mm, kanan 21 mm. */
+.kertas :is(h1, h2, h3) { color: inherit; }
+.kertas {
+  width: 210mm; min-height: 297mm; margin: 0 auto; padding: 0;
+  background: #fff; color: #000; position: relative; overflow: hidden;
+  box-shadow: 0 1px 2px rgb(11 22 48 / 0.08), 0 10px 30px rgb(11 22 48 / 0.08);
+  zoom: var(--skala, 1);
+}
+.kop-latar { position: absolute; top: 0; left: 0; width: 210mm; height: 297mm; z-index: 0; pointer-events: none; }
+.halaman-kop { position: relative; z-index: 1; width: 100%; border-collapse: collapse; table-layout: fixed; }
+.halaman-kop > thead td, .halaman-kop > tfoot td { padding: 0; }
+.ruang-atas { height: 34.9mm; }
+.ruang-bawah { height: 20.6mm; }
+.halaman-kop td.isi-kop { padding: 0 21mm 0 20.6mm; vertical-align: top; }
+.dok p { margin: 0; }
+.ttd-nama-garis { text-decoration: underline; }
+.stempel-ttd { position: relative; height: 34mm; }
+.dok-stempel { position: absolute; left: -6mm; top: 0; width: 31mm; height: 31mm; object-fit: contain; }
+.dok-ttd { position: absolute; left: 14.7mm; top: -5.2mm; width: 45mm; height: 45mm; object-fit: contain; z-index: 1; }
+
+/* Invoice: Calibri 12 pt; spasi 1,5 = 22 pt, spasi 1,15 = 16,85 pt (ukuran dari PDF contoh) */
+.dok-invoice { font-family: 'Carlito', 'Calibri', sans-serif; font-size: 12pt; line-height: 22pt; }
+.inv-judul { font-size: 36pt; font-weight: 700; line-height: 1.2; margin: 1.5mm 0 5.2mm; }
+.inv-pihak { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 9.3mm 0 0; line-height: 16.85pt; }
+.inv-pihak td { padding: 0 1.85mm; vertical-align: top; text-align: justify; }
+.inv-pihak td:first-child { width: 49.6%; }
+.inv-alamat { white-space: pre-line; }
+.inv-item { width: calc(100% - 3.6mm); margin: 7.6mm 0 0 2.8mm; border-collapse: collapse; table-layout: fixed; line-height: 14pt; }
+.inv-item th, .inv-item td { border: 1pt solid #000; padding: 1pt 1.7mm; vertical-align: top; }
+.inv-item thead th, .inv-item tfoot th { font-weight: 700; text-align: center; }
+.inv-item .inv-kol-jumlah { width: 29.5mm; }
+.inv-item .inv-kol-ket { width: 31.8mm; }
+.inv-item .inv-angka { text-align: center; white-space: nowrap; }
+.inv-deskripsi { text-align: justify; white-space: pre-line; }
+.inv-baris-kosong td { height: 14pt; }
+.inv-item thead th { border-bottom-width: 1.5pt; }
+.inv-item tfoot th { border-top-width: 1.5pt; }
+.dok-invoice .inv-p { text-align: justify; }
+.dok-invoice .inv-item + .inv-p { margin-top: 8.6mm; }
+.inv-rekening { margin: 0; padding-left: 12.5mm; }
+.inv-rekening li { padding-left: 0; }
+.inv-ttd { width: 61.4mm; margin: 15mm 0 0 auto; text-align: center; line-height: 14.6pt; break-inside: avoid; }
+.inv-ttd > div:first-child { line-height: 22pt; }
+.inv-kode { position: absolute; right: 21mm; bottom: 12.7mm; font-size: 10pt; line-height: 1; z-index: 1; }
+
+/* Kuitansi: Arial 12 pt (ukuran dari kuitansi contoh) */
+.dok-kuitansi { font-family: 'Arimo', 'Arial', sans-serif; font-size: 12pt; line-height: 1.2; }
+.kw-judul { font-size: 20pt; font-weight: 700; text-align: center; margin: 20mm 0 0; line-height: 1.2; }
+.kw-judul span { text-decoration: underline; text-underline-offset: 2pt; text-decoration-thickness: 1.5pt; }
+.kw-judul i { font-weight: 400; }
+.kw-nomor { text-align: center; font-size: 12pt; margin: 0.5mm 0 0 !important; }
+.kw-nomor i { font-weight: 400; }
+.kw-nomor b i { font-weight: 700; }
+.kw-baris { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 15mm 0 0; }
+.kw-baris th { width: 42.7mm; text-align: left; font-weight: 400; padding: 0 0 2.6mm 1mm; vertical-align: top; }
+.kw-baris th b, .kw-baris th i { display: block; }
+.kw-baris th i { color: #222; }
+.kw-baris tr:last-child th { padding-top: 3.6mm; }
+.kw-baris .kw-titik-dua { width: 8mm; vertical-align: top; font-weight: 700; padding-left: 0; }
+.kw-baris tr:last-child td { padding-top: 3.6mm; }
+.kw-baris td { vertical-align: top; padding: 0; }
+.kw-nilai { font-weight: 700; border-bottom: 1.2pt dotted #000; min-height: 1.2em; padding-bottom: 0.6mm; }
+.kw-bawah { display: grid; grid-template-columns: 69mm 1fr; align-items: start; margin-top: 9.3mm; }
+.kw-jumlah {
+  margin-top: 0; height: 10.9mm; display: grid; place-items: center; font-weight: 700; font-size: 13pt;
+  border-radius: 1mm; background: linear-gradient(180deg, #ecd0bf, #e2b9a3);
+  box-shadow: 0 0.6mm 1mm rgb(0 0 0 / 0.25);
+  print-color-adjust: exact; -webkit-print-color-adjust: exact;
+}
+.kw-ttd { width: 62mm; margin: 3.5mm 6mm 0 auto; text-align: center; font-weight: 700; break-inside: avoid; }
+.kw-ttd .stempel-ttd { height: 42mm; }
+
+/* Pratinjau di layar diperkecil agar muat; ukuran cetak tetap A4 */
+
+@page { size: A4; margin: 0; }
+@media print {
+  html, body, .shell, .content { background: #fff !important; }
+  .sidebar, .bilah-atas, .tirai, .page-head, .layar-saja, .pesan-error { display: none !important; }
+  .shell { display: block; }
+  .content { padding: 0; }
+  .kertas { box-shadow: none; margin: 0; zoom: 1 !important; min-height: 0; overflow: visible; }
+  .kop-latar { position: fixed; }
+  .inv-kode { position: fixed; }
+}
+
+/* Teks panjang tanpa spasi (mis. nomor atau ketikan acak) dipatahkan agar tidak keluar kolom */
+.dok td, .dok .kw-nilai, .inv-alamat { overflow-wrap: anywhere; }

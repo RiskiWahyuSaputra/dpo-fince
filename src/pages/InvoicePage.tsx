@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AksiBaris, Field, Kosong } from '../components/ui'
+import { AksiBaris, Field, KartuStat, Kosong } from '../components/ui'
 import { api } from '../lib/api'
 import { rupiah, tanggalIndo } from '../lib/format'
 import type { Invoice } from '../lib/types'
@@ -24,6 +24,8 @@ export default function InvoicePage() {
     try { await api.del(`/invoice/${x.id}`); await muat() } catch (e) { setGagal((e as Error).message) }
   }
   const total = data?.reduce((s, x) => s + Number(x.total), 0) ?? 0
+  const dibayar = data?.reduce((s, x) => s + Math.min(Number(x.dibayar), Number(x.total)), 0) ?? 0
+  const lunas = data?.filter((x) => Number(x.dibayar) >= Number(x.total) && Number(x.total) > 0).length ?? 0
 
   return (
     <section>
@@ -32,6 +34,12 @@ export default function InvoicePage() {
         <p>Tagihan ke mitra. Nomor otomatis, mis. 001/F/INV/XII/2026.</p>
         <Link to="/invoice/baru" className="btn-utama">Buat invoice</Link>
       </header>
+      <div className="stat-grid">
+        <KartuStat ikon="invoice" warna="ungu" label="Invoice" nilai={`${data?.length ?? 0} dokumen`} />
+        <KartuStat ikon="dompet" warna="biru" label="Total tagihan" nilai={rupiah(total)} />
+        <KartuStat ikon="cek" warna="hijau" label={`Dibayar · ${lunas} lunas`} nilai={rupiah(dibayar)} />
+        <KartuStat ikon="jam" warna="merah" label="Sisa tagihan" nilai={rupiah(Math.max(0, total - dibayar))} />
+      </div>
       <div className="panel">
         <div className="form-baris">
           <Field label="Bulan"><input type="month" value={bulan} onChange={(e) => setBulan(e.target.value)} /></Field>

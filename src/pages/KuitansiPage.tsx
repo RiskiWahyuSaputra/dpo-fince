@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AksiBaris, Field, Kosong } from '../components/ui'
+import { AksiBaris, Field, KartuStat, Kosong } from '../components/ui'
 import { api } from '../lib/api'
 import { rupiah, tanggalIndo } from '../lib/format'
 import type { Kuitansi } from '../lib/types'
@@ -18,6 +18,7 @@ export default function KuitansiPage() {
     try { await api.del(`/kuitansi/${x.id}`); await muat() } catch (e) { setGagal((e as Error).message) }
   }
   const total = data?.reduce((s, x) => s + Number(x.jumlah), 0) ?? 0
+  const terkait = data?.filter((x) => x.invoice_id).length ?? 0
 
   return (
     <section>
@@ -26,6 +27,11 @@ export default function KuitansiPage() {
         <p>Bukti penerimaan uang. Nomor otomatis, mis. 001/F/KUI/XII/2026.</p>
         <Link to="/kuitansi/baru" className="btn-utama">Buat kuitansi</Link>
       </header>
+      <div className="stat-grid">
+        <KartuStat ikon="kuitansi" warna="ungu" label="Kuitansi" nilai={`${data?.length ?? 0} dokumen`} />
+        <KartuStat ikon="dompet" warna="hijau" label="Uang diterima" nilai={rupiah(total)} />
+        <KartuStat ikon="invoice" warna="biru" label="Terkait invoice" nilai={`${terkait} kuitansi`} />
+      </div>
       <div className="panel">
         <div className="form-baris">
           <Field label="Bulan"><input type="month" value={bulan} onChange={(e) => setBulan(e.target.value)} /></Field>
