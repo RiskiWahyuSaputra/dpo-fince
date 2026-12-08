@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import App from './App'
+import PenangkapError from './components/PenangkapError'
 import { AuthProvider } from './lib/auth'
 // Carlito = ukuran huruf sama dengan Calibri (invoice); Arimo = sama dengan Arial (kuitansi)
 import '@fontsource/carlito/400.css'
@@ -14,10 +15,12 @@ import './index.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <BrowserRouter>
-      <AuthProvider>
-        <App />
-      </AuthProvider>
-    </BrowserRouter>
+    <PenangkapError>
+      <BrowserRouter>
+        <AuthProvider>
+          <App />
+        </AuthProvider>
+      </BrowserRouter>
+    </PenangkapError>
   </StrictMode>,
 )

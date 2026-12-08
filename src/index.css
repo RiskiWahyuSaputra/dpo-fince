@@ -286,3 +286,4 @@ h1, h2, h3 { line-height: 1.2; margin: 0; }
   .page-head .btn-utama { justify-self: start; }
   .kertas, .surat-grid .kertas { zoom: 0.42; }
 }
+.error-detail { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.82rem; background: #fff5f4; padding: 10px; border-radius: 8px; max-height: 200px; overflow: auto; }
