@@ -1,7 +1,9 @@
 import { NavLink, Outlet } from 'react-router-dom'
+import { useAuth } from '../lib/auth'
 import { menu } from '../menu'
 
 export default function Layout() {
+  const { pengguna, logout } = useAuth()
   return (
     <div className="shell">
       <aside className="sidebar">
@@ -10,12 +12,20 @@ export default function Layout() {
           <span>DPO Fince</span>
         </div>
         <nav aria-label="Menu utama">
-          {menu.map((m) => (
-            <NavLink key={m.path} to={m.path} className="nav-link">
-              {m.label}
-            </NavLink>
-          ))}
+          {menu.map((m) =>
+            'grup' in m ? (
+              <div key={m.grup} className="nav-grup">{m.grup}</div>
+            ) : (
+              <NavLink key={m.path} to={m.path} className="nav-link">
+                {m.label}
+              </NavLink>
+            ),
+          )}
         </nav>
+        <div className="sidebar-kaki">
+          <span>{pengguna?.nama}</span>
+          <button className="btn-teks" onClick={logout}>Keluar</button>
+        </div>
       </aside>
       <main className="content">
         <Outlet />
