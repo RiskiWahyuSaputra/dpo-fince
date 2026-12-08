@@ -24,7 +24,7 @@ export default function LoginPage() {
   return (
     <div className="login-wrap">
       <form className="login-card" onSubmit={submit}>
-        <div className="brand brand-gelap">
+        <div className="brand">
           <img src="/favicon.svg" alt="" width={32} height={32} />
           <span>DPO Fince</span>
         </div>

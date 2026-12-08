@@ -41,17 +41,17 @@ export default function InvoiceDetail() {
       {inv.kuitansi && inv.kuitansi.length > 0 && (
         <div className="panel layar-saja ruang-bawah-panel">
           <h2 className="judul-panel">Pembayaran diterima</h2>
-          <div className="tabel-wrap"><table className="tabel">
+          <div className="tabel-wrap"><table className="tabel tabel-kartu">
             <tbody>
               {inv.kuitansi.map((k) => (
                 <tr key={k.id}>
-                  <td className="mono"><Link className="tautan" to={`/kuitansi/${k.id}`}>{k.nomor}</Link></td>
-                  <td className="nowrap">{tanggalIndo(k.tanggal)}</td>
-                  <td className="angka">{rupiah(k.jumlah)}</td>
+                  <td className="mono kartu-judul"><Link className="tautan" to={`/kuitansi/${k.id}`}>{k.nomor}</Link></td>
+                  <td className="nowrap" data-label="Tanggal">{tanggalIndo(k.tanggal)}</td>
+                  <td className="angka" data-label="Jumlah">{rupiah(k.jumlah)}</td>
                 </tr>
               ))}
             </tbody>
-            <tfoot><tr><td colSpan={2}>Sisa tagihan</td><td className="angka">{rupiah(Math.max(0, inv.total - inv.dibayar))}</td></tr></tfoot>
+            <tfoot><tr><td colSpan={2}>Sisa tagihan</td><td className="angka" data-label="Sisa tagihan">{rupiah(Math.max(0, inv.total - inv.dibayar))}</td></tr></tfoot>
           </table></div>
         </div>
       )}

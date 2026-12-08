@@ -26,18 +26,18 @@ export default function KuitansiPage() {
           <div className="ringkas">{data?.length ?? 0} kuitansi · <strong>{rupiah(total)}</strong></div>
         </div>
         {error && <p className="pesan-error">{error}</p>}
-        {data?.length === 0 ? <Kosong>Belum ada kuitansi{bulan || cari ? ' yang cocok dengan filter' : ''}.</Kosong> : (
+        {data?.length === 0 ? <Kosong>{bulan || cari ? 'Tidak ada kuitansi yang cocok dengan filter.' : 'Belum ada kuitansi. Buat dari halaman invoice, atau klik “Buat kuitansi”.'}</Kosong> : (
           <div className="tabel-wrap">
-            <table className="tabel">
+            <table className="tabel tabel-kartu">
               <thead><tr><th>Nomor</th><th>Tanggal</th><th>Diterima dari</th><th>Untuk pembayaran</th><th className="angka">Jumlah</th></tr></thead>
               <tbody>
                 {data?.map((x) => (
                   <tr key={x.id}>
-                    <td className="mono"><Link className="tautan" to={`/kuitansi/${x.id}`}>{x.nomor}</Link></td>
-                    <td className="nowrap">{tanggalIndo(x.tanggal)}</td>
-                    <td>{x.nama}</td>
-                    <td>{x.untuk_pembayaran}{x.nomor_invoice && <div className="sub mono">{x.nomor_invoice}</div>}</td>
-                    <td className="angka">{rupiah(x.jumlah)}</td>
+                    <td className="mono kartu-judul"><Link className="tautan" to={`/kuitansi/${x.id}`}>{x.nomor}</Link></td>
+                    <td className="nowrap" data-label="Tanggal">{tanggalIndo(x.tanggal)}</td>
+                    <td data-label="Diterima dari">{x.nama}</td>
+                    <td data-label="Untuk"><span>{x.untuk_pembayaran}{x.nomor_invoice && <div className="sub mono">{x.nomor_invoice}</div>}</span></td>
+                    <td className="angka" data-label="Jumlah">{rupiah(x.jumlah)}</td>
                   </tr>
                 ))}
               </tbody>

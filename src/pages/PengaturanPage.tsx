@@ -101,7 +101,7 @@ export default function PengaturanPage() {
             <button type="button" role="tab" aria-selected={contoh === 'invoice'} className={contoh === 'invoice' ? 'chip aktif' : 'chip'} onClick={() => setContoh('invoice')}>Contoh invoice</button>
             <button type="button" role="tab" aria-selected={contoh === 'kuitansi'} className={contoh === 'kuitansi' ? 'chip aktif' : 'chip'} onClick={() => setContoh('kuitansi')}>Contoh kuitansi</button>
           </div>
-          <p className="catatan ruang-bawah-panel">Pratinjau memakai isian di kiri, termasuk yang belum disimpan. Nama dan nominal hanya contoh.</p>
+          <p className="catatan ruang-bawah-panel">Pratinjau memakai isian pengaturan, termasuk yang belum disimpan. Nama dan nominal hanya contoh.</p>
           {contoh === 'invoice'
             ? <InvoiceDok key={versiGambar} set={form} d={{ ...contohInvoice, nomor: nomorInvoice(Number(form.nomor_awal_invoice) || 1, contohInvoice.tanggal, form) }} />
             : <KuitansiDok key={versiGambar} set={form} d={{ ...contohKuitansi, nomor: nomorKuitansi(Number(form.nomor_awal_kuitansi) || 1, contohKuitansi.tanggal, form) }} />}

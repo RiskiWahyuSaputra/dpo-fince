@@ -32,19 +32,19 @@ export default function InvoicePage() {
           <div className="ringkas">{data?.length ?? 0} invoice · <strong>{rupiah(total)}</strong></div>
         </div>
         {error && <p className="pesan-error">{error}</p>}
-        {data?.length === 0 ? <Kosong>Belum ada invoice{bulan || cari ? ' yang cocok dengan filter' : ''}.</Kosong> : (
+        {data?.length === 0 ? <Kosong>{bulan || cari ? 'Tidak ada invoice yang cocok dengan filter.' : 'Belum ada invoice. Klik “Buat invoice” untuk membuat tagihan pertama.'}</Kosong> : (
           <div className="tabel-wrap">
-            <table className="tabel">
+            <table className="tabel tabel-kartu">
               <thead><tr><th>Nomor</th><th>Tanggal</th><th>Kepada</th><th className="angka">Total</th><th className="angka">Dibayar</th><th>Status</th></tr></thead>
               <tbody>
                 {data?.map((x) => (
                   <tr key={x.id}>
-                    <td className="mono"><Link className="tautan" to={`/invoice/${x.id}`}>{x.nomor}</Link></td>
-                    <td className="nowrap">{tanggalIndo(x.tanggal)}</td>
-                    <td>{x.sapaan} {x.nama}{x.lokasi && <div className="sub">{x.lokasi}</div>}</td>
-                    <td className="angka">{rupiah(x.total)}</td>
-                    <td className="angka">{rupiah(x.dibayar)}</td>
-                    <td>{statusBayar(Number(x.total), Number(x.dibayar))}</td>
+                    <td className="mono kartu-judul"><Link className="tautan" to={`/invoice/${x.id}`}>{x.nomor}</Link></td>
+                    <td className="nowrap" data-label="Tanggal">{tanggalIndo(x.tanggal)}</td>
+                    <td data-label="Kepada"><span>{x.sapaan} {x.nama}{x.lokasi && <div className="sub">{x.lokasi}</div>}</span></td>
+                    <td className="angka" data-label="Total">{rupiah(x.total)}</td>
+                    <td className="angka" data-label="Dibayar">{rupiah(x.dibayar)}</td>
+                    <td data-label="Status">{statusBayar(Number(x.total), Number(x.dibayar))}</td>
                   </tr>
                 ))}
               </tbody>

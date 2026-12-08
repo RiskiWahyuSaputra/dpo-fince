@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useData } from '../lib/useData'
 
 /** Gambar yang sudah diunggah di Pengaturan: kop (latar A4), ttd, stempel */
@@ -17,8 +17,22 @@ export function useGambar() {
  * thead/tfoot kosong memberi ruang atas dan bawah di setiap halaman cetak, sehingga isi tidak menimpa kop.
  */
 export function Kertas({ kop, kelas, children }: { kop: string; kelas: string; children: ReactNode }) {
+  // Di layar, kertas A4 (210 mm ≈ 794 px) diperkecil mengikuti lebar wadah; saat dicetak tetap 100%.
+  const wadah = useRef<HTMLDivElement>(null)
+  const [skala, setSkala] = useState(1)
+  useLayoutEffect(() => {
+    const el = wadah.current
+    if (!el) return
+    const ukur = () => setSkala(Math.min(1, el.clientWidth / 794))
+    ukur()
+    const ro = new ResizeObserver(ukur)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+
   return (
-    <article className={`kertas dok ${kelas}`} aria-label="Pratinjau dokumen">
+    <div ref={wadah} className="pratinjau">
+    <article className={`kertas dok ${kelas}`} aria-label="Pratinjau dokumen" style={{ '--skala': skala } as CSSProperties}>
       {kop && <img src={kop} alt="" className="kop-latar" />}
       <table className="halaman-kop">
         <thead><tr><td className="ruang-atas" /></tr></thead>
@@ -26,6 +40,7 @@ export function Kertas({ kop, kelas, children }: { kop: string; kelas: string; c
         <tbody><tr><td className="isi-kop">{children}</td></tr></tbody>
       </table>
     </article>
+    </div>
   )
 }
 

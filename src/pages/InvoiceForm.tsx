@@ -52,7 +52,7 @@ export default function InvoiceForm() {
     <section>
       <header className="page-head">
         <h1>{id ? 'Ubah invoice' : 'Buat invoice'}</h1>
-        <p>Pratinjau di kanan berubah langsung saat Anda mengetik.</p>
+        <p>Pratinjau dokumen berubah langsung saat Anda mengetik.</p>
       </header>
       <div className="surat-grid">
         <form className="form" onSubmit={simpan}>
