@@ -3,4 +3,6 @@ export type MenuItem = { path: string; label: string } | { grup: string }
 
 export const menu: MenuItem[] = [
   { path: '/surat', label: 'Generate Surat' },
+  { grup: 'Pengaturan' },
+  { path: '/master', label: 'Master Data' },
 ]

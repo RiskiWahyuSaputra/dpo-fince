@@ -156,3 +156,30 @@ h1, h2, h3 { line-height: 1.2; margin: 0; }
   .sidebar-kaki { border: 0; padding: 0; }
   .nav-grup { display: none; }
 }
+
+/* ---------- Komponen umum ---------- */
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: grid; gap: 14px; min-width: 0; }
+.form-baris { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+.form-baris .field { flex: 1 1 160px; }
+.form-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.form-grid .field-lebar, .form-aksi { grid-column: 1 / -1; }
+.form-aksi { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.field select { font: inherit; font-size: 0.95rem; color: var(--ink); border: 1px solid var(--line); border-radius: 7px; padding: 8px 10px; background: #fff; width: 100%; }
+.btn-kedua { font: inherit; font-size: 0.95rem; padding: 9px 16px; border-radius: 8px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; text-decoration: none; display: inline-block; }
+.btn-kedua:hover { border-color: var(--brand); }
+.btn-teks-gelap, .btn-teks-bahaya { font: inherit; font-size: 0.88rem; background: none; border: 0; cursor: pointer; padding: 4px 6px; border-radius: 6px; color: var(--brand); text-decoration: none; }
+.btn-teks-bahaya { color: var(--danger); }
+.btn-teks-gelap:hover, .btn-teks-bahaya:hover { text-decoration: underline; }
+.pesan-sukses { margin: 0; color: var(--brand); font-size: 0.9rem; }
+.catatan { margin: 0; color: var(--muted); font-size: 0.88rem; }
+.kosong { padding: 28px 16px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: var(--radius); }
+.tabel-wrap { overflow-x: auto; }
+.tabel { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+.tabel th { text-align: left; font-weight: 600; color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.03em; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.tabel td { padding: 9px 10px; border-bottom: 1px solid #ece9e1; vertical-align: top; }
+.tabel tbody tr:hover { background: #faf9f6; }
+.tabel .angka { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tabel .aksi { text-align: right; white-space: nowrap; }
+.tabel tfoot td { font-weight: 700; border-top: 2px solid var(--line); border-bottom: 0; }
+.mono { font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; font-size: 0.86rem; }
+.label-paket { display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--brand-soft); color: var(--brand); }
