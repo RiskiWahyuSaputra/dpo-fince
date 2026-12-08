@@ -31,7 +31,7 @@ Cetak: buka invoice/kuitansi, klik **Cetak / Simpan PDF**, pilih "Simpan sebagai
 `001_F_INV_XII_2026 - Nama- Lokasi` dan `261030_KW192_Nama`.
 
 Kop surat adalah satu gambar A4 penuh (header + footer) yang diunggah di Pengaturan; isi dokumen diberi
-ruang 34,9 mm di atas dan 20,6 mm di bawah.
+ruang yang diatur di Pengaturan → Ruang kop surat (bawaan 55 mm atas, 38 mm bawah, 25 mm samping).
 
 ## Struktur
 

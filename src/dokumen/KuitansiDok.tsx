@@ -23,7 +23,7 @@ export default function KuitansiDok({ d, set }: { d: DataKuitansi; set: Pengatur
   ]
 
   return (
-    <Kertas kop={g.kop} kelas="dok-kuitansi">
+    <Kertas kop={g.kop} kelas="dok-kuitansi" set={set}>
       <h1 className="kw-judul"><span>KUITANSI/<i>RECEIPT</i></span></h1>
       <p className="kw-nomor"><b>Nomor</b>/<i>Number</i> : <b><i>{d.nomor}</i></b></p>
 

@@ -23,7 +23,7 @@ export default function InvoiceDok({ d, set }: { d: DataInvoice; set: Pengaturan
   ].filter(Boolean)
 
   return (
-    <Kertas kop={g.kop} kelas="dok-invoice">
+    <Kertas kop={g.kop} kelas="dok-invoice" set={set}>
       <h1 className="inv-judul">INVOICE</h1>
       <p className="inv-meta"><b>No:</b> {d.nomor}</p>
       <p className="inv-meta"><b>Tanggal:</b> {tanggalIndo(d.tanggal)}</p>

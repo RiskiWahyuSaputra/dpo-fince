@@ -99,7 +99,7 @@ export default function InvoiceForm() {
                   <div className="isian-grid">
                     <Field label="Deskripsi" lebar>
                       <textarea rows={2} value={it.deskripsi} onChange={(e) => ubahItem(i, { deskripsi: e.target.value })} required
-                        placeholder="Pembayaran Akuisisi 30% Dental Rakyat Point Cabang Cirebon" />
+                        placeholder="Pembayaran Akuisisi 30% Cabang Bandung" />
                     </Field>
                     <Field label="Jumlah (Rp)"><InputUang value={it.jumlah} onChange={(n) => ubahItem(i, { jumlah: n })} /></Field>
                     <Field label="Keterangan"><input value={it.keterangan} onChange={(e) => ubahItem(i, { keterangan: e.target.value })} placeholder="Opsional" /></Field>

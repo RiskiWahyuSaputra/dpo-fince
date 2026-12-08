@@ -104,7 +104,7 @@ export default function KuitansiForm() {
               </Field>
               <Field label="Untuk pembayaran" lebar>
                 <textarea rows={2} value={f.untuk_pembayaran} onChange={(e) => ubah('untuk_pembayaran', e.target.value)} required
-                  placeholder="Pelunasan Akuisisi 10% Cabang Dental Rakyat Cirebon" />
+                  placeholder="Pelunasan Akuisisi 10% Cabang Bandung" />
               </Field>
               <Field label="Catatan" lebar><input value={f.catatan} onChange={(e) => ubah('catatan', e.target.value)} placeholder="Opsional" /></Field>
             </div>

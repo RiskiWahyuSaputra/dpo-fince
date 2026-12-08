@@ -47,6 +47,15 @@ const BAGIAN: Bagian[] = [
       { k: 'kode_formulir_invoice', label: 'Kode formulir invoice', contoh: 'F-CRC/FAT/001', bantuan: 'Di pojok kanan bawah invoice.' },
     ],
   },
+  {
+    judul: 'Ruang kop surat',
+    ket: 'Jarak isi dokumen dari tepi kertas (mm) agar tidak menimpa header dan footer kop. Sesuaikan bila kop diganti.',
+    isian: [
+      { k: 'kop_ruang_atas', label: 'Atas (mm)', angka: true, contoh: '55', bantuan: 'Di bawah header kop.' },
+      { k: 'kop_ruang_bawah', label: 'Bawah (mm)', angka: true, contoh: '38', bantuan: 'Di atas footer kop.' },
+      { k: 'kop_ruang_samping', label: 'Kiri & kanan (mm)', angka: true, contoh: '25' },
+    ],
+  },
 ]
 
 // Data contoh untuk pratinjau; tidak disimpan
@@ -54,11 +63,11 @@ const contohInvoice = {
   tanggal: hariIni(), jatuh_tempo: hariIni(), sapaan: 'Bapak', nama: 'Nama Calon Mitra',
   alamat: 'Jalan Contoh No. 1, RT/RW 001/002, Desa Contoh, Kecamatan Contoh, Kota Contoh, Provinsi Contoh',
   ttd_digital: true,
-  item: [{ deskripsi: 'Pembayaran Akuisisi 30% Dental Rakyat Point Cabang Contoh', jumlah: 150_000_000, keterangan: '' }],
+  item: [{ deskripsi: 'Pembayaran Akuisisi 30% Cabang Contoh', jumlah: 150_000_000, keterangan: '' }],
 }
 const contohKuitansi = {
   tanggal: hariIni(), nama: 'Nama Calon Mitra', jumlah: 59_500_000,
-  untuk_pembayaran: 'Pelunasan Akuisisi 10% Cabang Dental Rakyat Contoh', catatan: '', ttd_digital: true,
+  untuk_pembayaran: 'Pelunasan Akuisisi 10% Cabang Contoh', catatan: '', ttd_digital: true,
 }
 
 export default function PengaturanPage() {

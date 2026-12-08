@@ -3,9 +3,8 @@
    latar biru sangat muda, sidebar putih, menu aktif biru penuh, kartu tanpa garis.
    Tema terang/gelap lewat atribut data-theme di <html> (lihat src/lib/tema.ts).
    Tata letak: ≥1200 px sidebar tetap; <1200 px sidebar menjadi laci.
-   Dokumen cetak ada di styles/dokumen.css dan tidak ikut tema.
+   Dokumen cetak ada di styles/dokumen.css (diimpor di main.tsx) dan tidak ikut tema.
    ========================================================= */
-@import './styles/dokumen.css';
 
 :root {
   --bg: #f2f7ff;

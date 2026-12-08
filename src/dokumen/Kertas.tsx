@@ -16,7 +16,13 @@ export function useGambar() {
  * Kertas A4. Kop (header + footer) adalah satu gambar A4 penuh di belakang isi.
  * thead/tfoot kosong memberi ruang atas dan bawah di setiap halaman cetak, sehingga isi tidak menimpa kop.
  */
-export function Kertas({ kop, kelas, children }: { kop: string; kelas: string; children: ReactNode }) {
+/** Ruang isi (mm) dari Pengaturan; nilai bawaan cocok dengan kop Master Regional */
+function mm(v: string | undefined, bawaan: number) {
+  const n = Number(v)
+  return `${Number.isFinite(n) && v !== '' && v != null ? Math.min(Math.max(n, 0), 120) : bawaan}mm`
+}
+
+export function Kertas({ kop, kelas, set, children }: { kop: string; kelas: string; set: Record<string, string>; children: ReactNode }) {
   // Di layar, kertas A4 (210 mm ≈ 794 px) diperkecil mengikuti lebar wadah; saat dicetak tetap 100%.
   const wadah = useRef<HTMLDivElement>(null)
   const [skala, setSkala] = useState(1)
@@ -32,7 +38,7 @@ export function Kertas({ kop, kelas, children }: { kop: string; kelas: string; c
 
   return (
     <div ref={wadah} className="pratinjau">
-    <article className={`kertas dok ${kelas}`} aria-label="Pratinjau dokumen" style={{ '--skala': skala } as CSSProperties}>
+    <article className={`kertas dok ${kelas}`} aria-label="Pratinjau dokumen" style={{ '--skala': skala, '--kop-atas': mm(set.kop_ruang_atas, 55), '--kop-bawah': mm(set.kop_ruang_bawah, 38), '--kop-samping': mm(set.kop_ruang_samping, 25) } as CSSProperties}>
       {kop && <img src={kop} alt="" className="kop-latar" />}
       <table className="halaman-kop">
         <thead><tr><td className="ruang-atas" /></tr></thead>

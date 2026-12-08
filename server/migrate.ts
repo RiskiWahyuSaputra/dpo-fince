@@ -24,6 +24,10 @@ const pengaturan: Record<string, string> = {
   penandatangan_jabatan: 'Jabatan',
   penandatangan_nama_kuitansi: '',
   kode_formulir_invoice: '',
+  // ruang isi dokumen agar tidak menimpa kop (mm)
+  kop_ruang_atas: '55',
+  kop_ruang_bawah: '38',
+  kop_ruang_samping: '25',
 }
 for (const [k, v] of Object.entries(pengaturan)) {
   await conn.query('INSERT IGNORE INTO pengaturan (kunci, nilai) VALUES (?, ?)', [k, v])
