@@ -307,3 +307,4 @@ h1, h2, h3 { line-height: 1.2; margin: 0; }
   .dok.dengan-kop .kop-latar { position: fixed; }
 }
 @page berkop { size: A4; margin: 0; }
+.sub-tab .chip { font-size: 0.82rem; padding: 5px 12px; }

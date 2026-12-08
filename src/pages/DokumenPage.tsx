@@ -53,7 +53,7 @@ export default function DokumenPage() {
             {label}
           </Link>
         ))}
-        <Link to={`/template?jenis=${jenis === GABUNG ? 'FPPK' : jenis}`} className="chip chip-garis">Ubah template</Link>
+        <Link to={`/pengaturan?tab=template&jenis=${jenis === GABUNG ? 'FPPK' : jenis}`} className="chip chip-garis">Ubah template</Link>
       </div>
 
       <Pesan error={error || errTpl} />

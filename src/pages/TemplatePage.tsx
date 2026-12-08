@@ -7,7 +7,7 @@ import { api } from '../lib/api'
 import { useData } from '../lib/useData'
 import { JENIS_DOKUMEN, useGambar, type Template } from './DokumenPage'
 
-export default function TemplatePage() {
+export default function TemplatePage({ tertanam = false }: { tertanam?: boolean }) {
   const [sp, setSp] = useSearchParams()
   const jenis = sp.get('jenis') ?? 'FPPK'
   const { data: tpl, setData } = useData<Template>(`/template/${jenis}`)
@@ -51,15 +51,17 @@ export default function TemplatePage() {
 
   return (
     <section>
-      <header className="page-head">
-        <h1>Template Dokumen</h1>
-        <p>Teks FPPK, MOU, dan surat pemberitahuan. Pratinjau memakai data contoh.</p>
-      </header>
+      {!tertanam && (
+        <header className="page-head">
+          <h1>Template Dokumen</h1>
+          <p>Teks FPPK, MOU, dan surat pemberitahuan. Pratinjau memakai data contoh.</p>
+        </header>
+      )}
 
-      <div className="jenis" role="tablist">
+      <div className="jenis sub-tab" role="tablist" aria-label="Jenis dokumen">
         {JENIS_DOKUMEN.map(([j, label]) => (
           <button key={j} role="tab" aria-selected={j === jenis} className={j === jenis ? 'chip aktif' : 'chip'}
-            onClick={() => (!berubah || confirm('Perubahan belum disimpan. Pindah template?')) && setSp({ jenis: j })}>
+            onClick={() => (!berubah || confirm('Perubahan belum disimpan. Pindah template?')) && setSp((prev) => { prev.set('jenis', j); return prev })}>
             {label}
           </button>
         ))}

@@ -12,7 +12,7 @@ type Hasil = {
   cash_in: { bulan: number | null; tahun: number; jumlah: number; total: number } | null
 }
 
-export default function ImporPage() {
+export default function ImporPage({ tertanam = false }: { tertanam?: boolean }) {
   const [file, setFile] = useState<File | null>(null)
   const [tahun, setTahun] = useState(String(new Date().getFullYear()))
   const [hasil, setHasil] = useState<Hasil | null>(null)
@@ -36,10 +36,12 @@ export default function ImporPage() {
 
   return (
     <section>
-      <header className="page-head">
-        <h1>Impor Excel</h1>
-        <p>Pindahkan data dari spreadsheet ADM BIZDEV ke database.</p>
-      </header>
+      {!tertanam && (
+        <header className="page-head">
+          <h1>Impor Excel</h1>
+          <p>Pindahkan data dari spreadsheet ADM BIZDEV ke database.</p>
+        </header>
+      )}
 
       <form className="panel" onSubmit={periksa}>
         <p className="catatan">

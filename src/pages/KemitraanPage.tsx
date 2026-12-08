@@ -39,7 +39,7 @@ export default function KemitraanPage() {
         </div>
         <Pesan error={error} />
         {data && data.length === 0 && !memuat ? (
-          <Kosong>Belum ada data. Tambah kemitraan baru, atau impor dari Excel di menu Impor Excel.</Kosong>
+          <Kosong>Belum ada data. Tambah kemitraan baru, atau impor dari Excel di Pengaturan → Impor Excel.</Kosong>
         ) : (
           <div className="tabel-wrap">
             <table className="tabel">

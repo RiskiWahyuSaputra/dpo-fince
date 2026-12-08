@@ -1,30 +1,42 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { Field, InputUang, Kosong, Pesan, useAksi } from '../components/ui'
 import { api } from '../lib/api'
 import { rupiah } from '../lib/format'
 import type { Cabang, Paket } from '../lib/types'
 import { useData } from '../lib/useData'
+import ImporPage from './ImporPage'
+import TemplatePage from './TemplatePage'
 
-const TAB = ['Cabang', 'Paket', 'Pengaturan'] as const
+const TAB: [string, string][] = [
+  ['perusahaan', 'Perusahaan & Kop'],
+  ['cabang', 'Cabang'],
+  ['paket', 'Paket'],
+  ['template', 'Template Dokumen'],
+  ['impor', 'Impor Excel'],
+]
 
-export default function MasterPage() {
-  const [tab, setTab] = useState<(typeof TAB)[number]>('Cabang')
+export default function PengaturanPage() {
+  const [sp, setSp] = useSearchParams()
+  const tab = TAB.some(([k]) => k === sp.get('tab')) ? sp.get('tab')! : 'perusahaan'
   return (
     <section>
       <header className="page-head">
-        <h1>Master Data</h1>
-        <p>Kode DRM cabang, harga paket, dan data perusahaan untuk dokumen.</p>
+        <h1>Pengaturan</h1>
+        <p>Data perusahaan, kode DRM cabang, harga paket, template dokumen, dan impor dari Excel.</p>
       </header>
       <div className="jenis" role="tablist">
-        {TAB.map((t) => (
-          <button key={t} role="tab" aria-selected={t === tab} className={t === tab ? 'chip aktif' : 'chip'} onClick={() => setTab(t)}>
-            {t}
+        {TAB.map(([k, label]) => (
+          <button key={k} role="tab" aria-selected={k === tab} className={k === tab ? 'chip aktif' : 'chip'} onClick={() => setSp({ tab: k })}>
+            {label}
           </button>
         ))}
       </div>
-      {tab === 'Cabang' && <CabangTab />}
-      {tab === 'Paket' && <PaketTab />}
-      {tab === 'Pengaturan' && <PengaturanTab />}
+      {tab === 'perusahaan' && <PengaturanTab />}
+      {tab === 'cabang' && <CabangTab />}
+      {tab === 'paket' && <PaketTab />}
+      {tab === 'template' && <TemplatePage tertanam />}
+      {tab === 'impor' && <ImporPage tertanam />}
     </section>
   )
 }
