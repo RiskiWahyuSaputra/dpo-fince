@@ -1,0 +1,44 @@
+const SATUAN = ['', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh', 'sebelas']
+
+function eja(n: number): string {
+  if (n < 12) return SATUAN[n]
+  if (n < 20) return `${eja(n - 10)} belas`
+  if (n < 100) return `${eja(Math.floor(n / 10))} puluh ${eja(n % 10)}`
+  if (n < 200) return `seratus ${eja(n - 100)}`
+  if (n < 1000) return `${eja(Math.floor(n / 100))} ratus ${eja(n % 100)}`
+  if (n < 2000) return `seribu ${eja(n - 1000)}`
+  if (n < 1e6) return `${eja(Math.floor(n / 1000))} ribu ${eja(n % 1000)}`
+  if (n < 1e9) return `${eja(Math.floor(n / 1e6))} juta ${eja(n % 1e6)}`
+  if (n < 1e12) return `${eja(Math.floor(n / 1e9))} miliar ${eja(n % 1e9)}`
+  return `${eja(Math.floor(n / 1e12))} triliun ${eja(n % 1e12)}`
+}
+
+/** 1250000 -> "satu juta dua ratus lima puluh ribu rupiah" */
+export function terbilang(n: number): string {
+  const bulat = Math.floor(Math.abs(n))
+  if (bulat === 0) return 'nol rupiah'
+  return `${eja(bulat).replace(/\s+/g, ' ').trim()} rupiah`
+}
+
+export function rupiah(n: number): string {
+  return 'Rp' + new Intl.NumberFormat('id-ID').format(Math.floor(n))
+}
+
+/** "2026-12-08" -> "8 Desember 2026" */
+export function tanggalIndo(iso: string): string {
+  if (!iso) return ''
+  const d = new Date(`${iso}T00:00:00`)
+  if (Number.isNaN(d.getTime())) return iso
+  return new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }).format(d)
+}
+
+export function hariIni(): string {
+  const d = new Date()
+  const pad = (x: number) => String(x).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+}
+
+/** Angka dari input bebas: "1.250.000" -> 1250000 */
+export function angka(s: string | undefined): number {
+  return Number((s ?? '').replace(/[^\d]/g, '')) || 0
+}
