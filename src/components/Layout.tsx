@@ -1,32 +1,92 @@
-import { Link, NavLink, Outlet } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { menu } from '../menu'
+import Ikon from './Ikon'
+
+function Merek() {
+  return (
+    <Link to="/invoice" className="brand">
+      <img src="/favicon.svg" alt="" width={34} height={34} />
+      <span>
+        <strong>DPO Fince</strong>
+        <small>Invoice & kuitansi</small>
+      </span>
+    </Link>
+  )
+}
 
 export default function Layout() {
   const { pengguna, logout } = useAuth()
+  const [buka, setBuka] = useState(false)
+  const lokasi = useLocation()
+  const tombolTutup = useRef<HTMLButtonElement>(null)
+
+  // Di ponsel sidebar adalah laci: tutup setelah pindah halaman, dengan Esc, atau ketuk di luar
+  useEffect(() => setBuka(false), [lokasi.pathname])
+  useEffect(() => {
+    if (!buka) return
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setBuka(false)
+    document.addEventListener('keydown', esc)
+    document.body.classList.add('laci-terbuka')
+    tombolTutup.current?.focus()
+    return () => {
+      document.removeEventListener('keydown', esc)
+      document.body.classList.remove('laci-terbuka')
+    }
+  }, [buka])
+
+  const inisial = (pengguna?.nama ?? '?').trim().charAt(0).toUpperCase()
+
   return (
     <div className="shell">
-      <aside className="sidebar">
-        <div className="brand">
-          <img src="/favicon.svg" alt="" width={28} height={28} />
-          <span>DPO Fince</span>
+      <header className="bilah-atas">
+        <button className="btn-menu" aria-expanded={buka} aria-controls="sidebar" onClick={() => setBuka(true)}>
+          <Ikon nama="menu" />
+          <span>Menu</span>
+        </button>
+        <Merek />
+      </header>
+
+      <div className={buka ? 'tirai tampil' : 'tirai'} onClick={() => setBuka(false)} aria-hidden="true" />
+
+      <aside id="sidebar" className={buka ? 'sidebar terbuka' : 'sidebar'} aria-label="Navigasi">
+        <div className="sidebar-kepala">
+          <Merek />
+          <button ref={tombolTutup} className="btn-tutup" onClick={() => setBuka(false)} aria-label="Tutup menu">
+            <Ikon nama="tutup" />
+          </button>
         </div>
         <nav aria-label="Menu utama">
-          {menu.map((m) =>
-            'grup' in m ? (
-              <div key={m.grup} className="nav-grup">{m.grup}</div>
-            ) : (
-              <NavLink key={m.path} to={m.path} className="nav-link">
-                {m.label}
-              </NavLink>
-            ),
-          )}
+          <span className="nav-judul">Dokumen</span>
+          {menu.slice(0, 2).map((m) => (
+            <NavLink key={m.path} to={m.path} className="nav-link">
+              <Ikon nama={m.ikon} />
+              {m.label}
+            </NavLink>
+          ))}
+          <span className="nav-judul">Sistem</span>
+          {menu.slice(2).map((m) => (
+            <NavLink key={m.path} to={m.path} className="nav-link">
+              <Ikon nama={m.ikon} />
+              {m.label}
+            </NavLink>
+          ))}
         </nav>
         <div className="sidebar-kaki">
-          <Link to="/akun" title="Akun & ganti password">{pengguna?.nama}</Link>
-          <button className="btn-teks" onClick={logout}>Keluar</button>
+          <Link to="/akun" className="akun" title="Akun & ganti password">
+            <span className="inisial" aria-hidden="true">{inisial}</span>
+            <span>
+              <strong>{pengguna?.nama}</strong>
+              <small>Akun & password</small>
+            </span>
+          </Link>
+          <button className="btn-keluar" onClick={logout} title="Keluar" aria-label="Keluar">
+            <Ikon nama="keluar" />
+          </button>
         </div>
       </aside>
+
       <main className="content">
         <Outlet />
       </main>

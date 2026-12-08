@@ -1,8 +1,9 @@
 // Daftar menu sidebar. Tambah menu baru cukup di sini + route di App.tsx.
-export type MenuItem = { path: string; label: string } | { grup: string }
+export type IkonMenu = 'invoice' | 'kuitansi' | 'pengaturan'
+export type MenuItem = { path: string; label: string; ikon: IkonMenu }
 
 export const menu: MenuItem[] = [
-  { path: '/invoice', label: 'Invoice' },
-  { path: '/kuitansi', label: 'Kuitansi' },
-  { path: '/pengaturan', label: 'Pengaturan' },
+  { path: '/invoice', label: 'Invoice', ikon: 'invoice' },
+  { path: '/kuitansi', label: 'Kuitansi', ikon: 'kuitansi' },
+  { path: '/pengaturan', label: 'Pengaturan', ikon: 'pengaturan' },
 ]
