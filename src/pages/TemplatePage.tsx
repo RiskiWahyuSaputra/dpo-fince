@@ -84,9 +84,10 @@ export default function TemplatePage({ tertanam = false }: { tertanam?: boolean 
               <li><code># Judul</code> judul tengah, <code>## Sub</code> subjudul tebal</li>
               <li><code>**tebal**</code>, <code>*miring*</code></li>
               <li><code>Label | nilai</code> baris tabel (label : nilai)</li>
-              <li><code>|| Kolom 1 | Kolom 2</code> tabel bergaris; baris pertama jadi judul tabel</li>
+              <li><code>|| Kolom 1 | Kolom 2</code> tabel dua kolom; baris pertama dicetak tebal sebagai judul</li>
               <li><code>1. teks</code> daftar bernomor. Baris yang menjorok (diawali spasi) di bawahnya ikut butir itu</li>
-              <li>Baris kosong memisahkan paragraf</li>
+              <li>Satu baris kosong memisahkan paragraf; dua baris kosong = satu baris kosong di dokumen</li>
+              <li><code>Label: | nilai</code> label yang diakhiri titik dua tidak diberi kolom titik dua lagi</li>
               <li><code>[tanda-tangan]</code> … <code>[/tanda-tangan]</code>: kolom dipisah <code>|</code>, baris berawalan <code>@</code> = nama penanda tangan,
                 baris di atasnya judul, di bawahnya keterangan. <code>[tanda-tangan gambar=2]</code> memasang gambar tanda tangan di kolom 2,
                 <code>kiri</code> rata kiri</li>
@@ -103,7 +104,7 @@ export default function TemplatePage({ tertanam = false }: { tertanam?: boolean 
           </div>
         </div>
         <div className="preview-wrap">
-          {set && <Dokumen template={isi} variabel={buatVariabel(contohKemitraan, set)} set={set} kop={gambar.kop} ttd={gambar.ttd} />}
+          {set && <Dokumen template={isi} variabel={buatVariabel(contohKemitraan, set)} set={set} kop={gambar.kop} ttd={gambar.ttd} jenis={jenis} />}
         </div>
       </div>
     </section>

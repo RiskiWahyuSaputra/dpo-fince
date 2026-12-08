@@ -61,7 +61,7 @@ export default function DokumenPage() {
       {k && set && (
         <div className="preview-wrap tumpuk-kertas">
           {tpl.map((t) => (
-            <Dokumen key={t.jenis} template={t.isi} variabel={buatVariabel(k, set)} set={set} kop={gambar.kop} ttd={gambar.ttd} />
+            <Dokumen key={t.jenis} template={t.isi} variabel={buatVariabel(k, set)} set={set} kop={gambar.kop} ttd={gambar.ttd} jenis={t.jenis} />
           ))}
         </div>
       )}

@@ -25,7 +25,7 @@ type Blok =
   | { t: 'tabel' | 'kotak'; baris: string[][] }
   | { t: 'daftar'; item: ItemDaftar[] }
   | { t: 'tanda-tangan'; ttd: Ttd }
-  | { t: 'ttd' | 'ttd-dua' | 'halaman' }
+  | { t: 'ttd' | 'ttd-dua' | 'halaman' | 'kosong' }
 
 const kolom = (s: string) => s.split(/\s\|\s?|\s?\|\s/).map((x) => x.trim())
 
@@ -39,6 +39,7 @@ export function urai(sumber: string): Blok[] {
     paragraf = []
   }
   const akhir = () => blok[blok.length - 1]
+  let kosongBeruntun = 0
 
   for (const mentah of sumber.replace(/\r/g, '').split('\n')) {
     const t = mentah.trim()
@@ -62,7 +63,13 @@ export function urai(sumber: string): Blok[] {
       continue
     }
 
-    if (!t) { tutup(); continue }
+    // Baris kosong pertama memisahkan paragraf; baris kosong berikutnya menjadi baris kosong di dokumen
+    if (!t) {
+      tutup()
+      if (++kosongBeruntun > 1) blok.push({ t: 'kosong' })
+      continue
+    }
+    kosongBeruntun = 0
     if (t === '---') { tutup(); blok.push({ t: 'halaman' }); continue }
     if (t === '[ttd]' || t === '[ttd-dua]') { tutup(); blok.push({ t: t.slice(1, -1) as 'ttd' | 'ttd-dua' }); continue }
     if (t.startsWith('## ')) { tutup(); blok.push({ t: 'sub', teks: t.slice(3) }); continue }
@@ -93,12 +100,17 @@ export function urai(sumber: string): Blok[] {
   return blok
 }
 
+/** "Label | nilai" -> label : nilai. Label yang sudah diakhiri titik dua tidak diberi kolom titik dua lagi. */
 function TabelTitikDua({ baris, v }: { baris: string[][]; v: V }) {
   return (
     <table className="surat-tabel">
       <tbody>
         {baris.map(([k, ...nilai], j) => (
-          <tr key={j}><td>{isi(k, v)}</td><td>:</td><td>{isi(nilai.join(' | '), v)}</td></tr>
+          <tr key={j}>
+            <td>{isi(k, v)}</td>
+            {!k.endsWith(':') && <td className="titik-dua">:</td>}
+            <td>{isi(nilai.join(' | '), v)}</td>
+          </tr>
         ))}
       </tbody>
     </table>
@@ -127,9 +139,10 @@ function TandaTangan({ ttd, v, gambarTtd }: { ttd: Ttd; v: V; gambarTtd: boolean
   )
 }
 
-type Props = { template: string; variabel: V; set: Pengaturan; kop?: boolean; ttd?: boolean }
+type Props = { template: string; variabel: V; set: Pengaturan; kop?: boolean; ttd?: boolean; jenis?: string }
 
-export default function Dokumen({ template, variabel, set, kop = false, ttd = false }: Props) {
+export default function Dokumen({ template, variabel, set, kop = false, ttd = false, jenis = '' }: Props) {
+  const kelas = `kertas dok ${jenis ? `dok-${jenis}` : ''}`
   const blok = urai(template)
   const konten = (
       <div className="surat-isi">
@@ -165,6 +178,7 @@ export default function Dokumen({ template, variabel, set, kop = false, ttd = fa
               )
             case 'tanda-tangan': return <TandaTangan key={i} ttd={b.ttd} v={variabel} gambarTtd={ttd} />
             case 'halaman': return <div key={i} className="ganti-halaman" aria-hidden />
+            case 'kosong': return <div key={i} className="dok-kosong" aria-hidden />
             case 'ttd':
               return (
                 <div key={i} className="surat-ttd">
@@ -199,7 +213,7 @@ export default function Dokumen({ template, variabel, set, kop = false, ttd = fa
 
   if (!kop) {
     return (
-      <article className="kertas dok" aria-label="Pratinjau dokumen">
+      <article className={kelas} aria-label="Pratinjau dokumen">
         <header className="kop">
           <div className="kop-nama">{set.perusahaan_nama}</div>
           <div>{set.perusahaan_alamat}</div>
@@ -213,7 +227,7 @@ export default function Dokumen({ template, variabel, set, kop = false, ttd = fa
   // Kop berupa gambar A4 penuh. thead/tfoot kosong berulang di tiap halaman cetak
   // sehingga isi tidak menimpa bagian atas dan bawah kop.
   return (
-    <article className="kertas dok dengan-kop" aria-label="Pratinjau dokumen">
+    <article className={`${kelas} dengan-kop`} aria-label="Pratinjau dokumen">
       <img src="/api/berkas/kop" alt="" className="kop-latar" />
       <table className="halaman-kop">
         <thead><tr><td className="ruang-atas" /></tr></thead>

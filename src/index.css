@@ -268,37 +268,57 @@ h1, h2, h3 { line-height: 1.2; margin: 0; }
 .gambar-ttd { min-height: 120px; }
 .gambar-unggah label.btn-kedua { cursor: pointer; }
 
-/* ---------- Format dokumen kemitraan (mengikuti FPPK asli: Roboto 10pt, kop gambar) ---------- */
-.dok { font-family: 'Roboto', 'Segoe UI', sans-serif; font-size: 10pt; line-height: 1.32; position: relative; }
+/* ---------- Format dokumen kemitraan ----------
+   Ukuran diambil dari FPPK asli (.docx): margin atas 34,9 mm, bawah/kiri 20,6 mm, kanan 21,2 mm,
+   Roboto 10 pt. Spasi Word 1,0 / 1,15 / 1,5 untuk Roboto ≈ line-height 1,1 / 1,27 / 1,65. */
+.dok { font-family: 'Roboto', 'Segoe UI', sans-serif; font-size: 10pt; line-height: 1.27; position: relative; color: #000; }
 .dok.dengan-kop { padding: 0; overflow: hidden; }
-.kop-latar { position: absolute; top: 0; left: 0; width: 210mm; height: 297mm; z-index: 0; pointer-events: none; }
-.halaman-kop { position: relative; z-index: 1; width: 100%; border-collapse: collapse; }
+.kop-latar { position: absolute; top: -0.8mm; left: -0.8mm; width: 210.7mm; height: 297.9mm; z-index: 0; pointer-events: none; }
+.halaman-kop { position: relative; z-index: 1; width: 100%; border-collapse: collapse; table-layout: fixed; }
 .halaman-kop > thead td, .halaman-kop > tfoot td { padding: 0; }
-.ruang-atas { height: 35mm; }
-.ruang-bawah { height: 21mm; }
-.halaman-kop td.isi-kop { padding: 0 21mm; vertical-align: top; }
-.dok .dok-judul { font-size: 11pt; text-decoration: none; margin: 0; }
-.dok .dok-judul + .dok-p { font-size: 11pt; margin-bottom: 12px; }
-.dok .dok-sub { font-size: 10pt; margin: 12px 0 5px; }
-.dok .dok-p { margin: 0 0 6px; }
-.dok .surat-isi > .surat-tabel { margin: 0 0 4px; }
-.dok .surat-isi > .surat-tabel td:first-child { min-width: 62mm; }
-.dok .surat-tabel td { padding-bottom: 1px; line-height: 1.32; }
-.dok-kotak { width: 100%; border-collapse: collapse; margin: 2px 0 6px; }
-.dok-kotak th, .dok-kotak td { border: 1px solid #555; padding: 3px 8px; text-align: left; vertical-align: top; }
-.dok-kotak th { background: #f2f2f2; }
-.dok-kotak td:first-child, .dok-kotak th:first-child { width: 38%; }
-.dok-daftar { margin: 2px 0 6px; padding-left: 22px; }
-.dok-daftar li { margin-bottom: 2px; text-align: justify; }
-.dok-daftar .surat-tabel { margin: 3px 0 2px; }
-.dok-daftar .surat-tabel td:first-child { min-width: 34mm; }
-.blok-ttd { display: grid; gap: 24px; text-align: center; margin-top: 8px; break-inside: avoid; }
-.blok-ttd.ttd-kiri { text-align: left; justify-content: start; grid-template-columns: auto !important; }
-.blok-ttd .ttd-ruang { height: 20mm; display: flex; align-items: center; justify-content: center; }
-.blok-ttd.ttd-kiri .ttd-ruang { justify-content: start; }
-.ttd-gambar { max-height: 18mm; max-width: 45mm; }
+.ruang-atas { height: 34.9mm; }
+.ruang-bawah { height: 20.6mm; }
+.halaman-kop td.isi-kop { padding: 0 21.2mm 0 20.6mm; vertical-align: top; }
+.dok .surat-isi { text-align: justify; }
+.dok .dok-judul { font-size: 11pt; font-weight: 700; text-align: center; text-decoration: none; margin: 0; line-height: 1.27; }
+.dok .dok-judul + .dok-p { font-size: 11pt; text-align: center; margin: 0; line-height: 1.27; }
+.dok .dok-sub { font-size: 10pt; font-weight: 700; margin: 0; line-height: 1.1; text-align: left; }
+.dok .dok-p { margin: 0; white-space: pre-line; }
+.dok .dok-kosong { height: 1.1em; }
+/* Tabel data: menjorok 4,9 mm, kolom 57,2 / 4,5 / sisa, tanpa garis */
+.dok .surat-isi > .surat-tabel, .dok .dok-kotak { margin: 0 0 0 4.9mm; width: calc(100% - 4.9mm); border-collapse: collapse; table-layout: fixed; }
+.dok .surat-tabel td { padding: 0 1.9mm; line-height: 1.65; vertical-align: top; text-align: left; }
+.dok .surat-isi > .surat-tabel td:first-child, .dok .dok-kotak th:first-child, .dok .dok-kotak td:first-child { width: 57.2mm; min-width: 0; }
+.dok .surat-tabel td.titik-dua { width: 4.5mm; padding: 0; }
+.dok-kotak th, .dok-kotak td { border: 0; padding: 0 1.9mm; text-align: left; vertical-align: top; line-height: 1.65; font-weight: 400; }
+.dok-kotak tr:first-child th { font-weight: 700; }
+/* Daftar bernomor: indentasi kiri 12,7 mm, gantung 6,35 mm */
+.dok .dok-daftar { margin: 0; padding-left: 12.7mm; line-height: 1.65; }
+.dok .dok-daftar li { margin: 0; padding-left: 0; text-align: justify; }
+.dok .dok-daftar .surat-tabel { margin: 0; width: auto; }
+.dok .dok-daftar .surat-tabel td { padding: 0 6mm 0 0; line-height: inherit; }
+.dok .dok-daftar .surat-tabel td:first-child { min-width: 30mm; }
+/* Tanda tangan */
+.blok-ttd { display: grid; text-align: center; break-inside: avoid; line-height: 1.1; }
+.blok-ttd .ttd-kolom { padding: 1.8mm; }
+.blok-ttd .ttd-ruang { height: 1.65em; display: flex; align-items: center; justify-content: center; }
 .blok-ttd .ttd-nama { font-weight: 700; text-decoration: underline; }
+.blok-ttd.ttd-kiri { grid-template-columns: auto !important; justify-content: start; }
+.blok-ttd.ttd-kiri .ttd-kolom { padding: 0 0 0 4mm; }
+.blok-ttd .ttd-ruang:has(.ttd-gambar) { height: auto; }
+.ttd-gambar { width: 26.4mm; height: 16.7mm; object-fit: contain; }
 .tumpuk-kertas { display: grid; gap: 24px; }
+
+/* FPPK: spasi 1,15 untuk paragraf, 1,5 untuk tabel dan daftar; tabel tanda tangan 74 + 106 mm */
+.dok-FPPK .blok-ttd { grid-template-columns: 74mm 106mm !important; width: 180mm; margin-top: 1pt; }
+.dok-FPPK .blok-ttd .ttd-kolom > div:first-child { font-weight: 700; }
+/* Surat pemberitahuan: spasi 1,0; daftar 1,15 dengan jarak 12 pt sebelum daftar */
+.dok-PEMBERITAHUAN { line-height: 1.1; }
+.dok-PEMBERITAHUAN .dok-judul, .dok-PEMBERITAHUAN .dok-judul + .dok-p { line-height: 1.1; }
+.dok-PEMBERITAHUAN .dok-daftar { line-height: 1.27; margin-top: 12pt; }
+.dok-PEMBERITAHUAN .dok-daftar + .dok-sub { margin-top: 12pt; margin-left: -2.5mm; }
+.dok-PEMBERITAHUAN .dok-sub + .dok-kosong + .dok-daftar, .dok-PEMBERITAHUAN .dok-kosong + .dok-sub + .dok-daftar { margin-top: 1.1em; }
+
 @media screen and (max-width: 1600px) { .dok { zoom: 0.85; } }
 @media print {
   .tumpuk-kertas { display: block; }
