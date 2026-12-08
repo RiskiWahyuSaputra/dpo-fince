@@ -18,9 +18,13 @@
 .halaman-kop td.isi-kop { padding: 0 var(--kop-samping, 25mm); vertical-align: top; }
 .dok p { margin: 0; }
 .ttd-nama-garis { text-decoration: underline; }
-.stempel-ttd { position: relative; height: 34mm; }
-.dok-stempel { position: absolute; left: -6mm; top: 0; width: 31mm; height: 31mm; object-fit: contain; }
-.dok-ttd { position: absolute; left: 14.7mm; top: -5.2mm; width: 45mm; height: 45mm; object-fit: contain; z-index: 1; }
+/* Tanda tangan di tengah blok, menempel ke nama di bawahnya; stempel menumpuk di sisi kirinya */
+.stempel-ttd { position: relative; height: 26mm; }
+.dok-ttd {
+  position: absolute; left: 50%; bottom: 0.5mm; transform: translateX(-50%); z-index: 1;
+  width: 52mm; height: 100%; object-fit: contain; object-position: center bottom;
+}
+.dok-stempel { position: absolute; left: calc(50% - 31mm); top: 50%; transform: translateY(-50%); width: 28mm; height: 28mm; object-fit: contain; }
 
 /* Invoice: Calibri 12 pt; spasi 1,5 = 22 pt, spasi 1,15 = 16,85 pt (ukuran dari PDF contoh) */
 .dok-invoice { font-family: 'Carlito', 'Calibri', sans-serif; font-size: 12pt; line-height: 18pt; }
@@ -43,19 +47,19 @@
 .dok-invoice .inv-item + .inv-p { margin-top: 5mm; }
 .inv-rekening { margin: 0; padding-left: 12.5mm; }
 .inv-rekening li { padding-left: 0; }
-.inv-ttd { width: 61.4mm; margin: 6mm 0 0 auto; text-align: center; line-height: 14.6pt; break-inside: avoid; }
+.inv-ttd { width: 70mm; margin: 6mm 0 0 auto; text-align: center; line-height: 14.6pt; break-inside: avoid; }
 .inv-ttd > div:first-child { line-height: 18pt; }
 .inv-kode { position: absolute; right: var(--kop-samping, 25mm); bottom: calc(var(--kop-bawah, 38mm) - 4mm); font-size: 10pt; line-height: 1; z-index: 1; }
 
 /* Kuitansi: Arial 12 pt (ukuran dari kuitansi contoh) */
 .dok-kuitansi { font-family: 'Arimo', 'Arial', sans-serif; font-size: 12pt; line-height: 1.2; }
-.kw-judul { font-size: 20pt; font-weight: 700; text-align: center; margin: 20mm 0 0; line-height: 1.2; }
+.kw-judul { font-size: 20pt; font-weight: 700; text-align: center; margin: 8mm 0 0; line-height: 1.2; }
 .kw-judul span { text-decoration: underline; text-underline-offset: 2pt; text-decoration-thickness: 1.5pt; }
 .kw-judul i { font-weight: 400; }
 .kw-nomor { text-align: center; font-size: 12pt; margin: 0.5mm 0 0 !important; }
 .kw-nomor i { font-weight: 400; }
 .kw-nomor b i { font-weight: 700; }
-.kw-baris { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 15mm 0 0; }
+.kw-baris { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 12mm 0 0; }
 .kw-baris th { width: 42.7mm; text-align: left; font-weight: 400; padding: 0 0 2.6mm 1mm; vertical-align: top; }
 .kw-baris th b, .kw-baris th i { display: block; }
 .kw-baris th i { color: #222; }
@@ -71,8 +75,9 @@
   box-shadow: 0 0.6mm 1mm rgb(0 0 0 / 0.25);
   print-color-adjust: exact; -webkit-print-color-adjust: exact;
 }
-.kw-ttd { width: 62mm; margin: 3.5mm 6mm 0 auto; text-align: center; font-weight: 700; break-inside: avoid; }
-.kw-ttd .stempel-ttd { height: 42mm; }
+.kw-ttd { width: 76mm; margin: 3.5mm 0 0 auto; text-align: center; font-weight: 700; break-inside: avoid; }
+.kw-ttd > div:first-child { white-space: nowrap; }
+.kw-ttd .stempel-ttd { height: 28mm; } /* cukup untuk meterai + tanda tangan basah */
 
 /* Pratinjau di layar diperkecil agar muat; ukuran cetak tetap A4 */
 
@@ -89,4 +94,4 @@
 
 /* Teks panjang tanpa spasi (mis. nomor atau ketikan acak) dipatahkan agar tidak keluar kolom */
 .dok td, .dok .kw-nilai, .inv-alamat { overflow-wrap: anywhere; }
-.inv-ttd .stempel-ttd { height: 30mm; }
+.inv-ttd .stempel-ttd { height: 24mm; }
