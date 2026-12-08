@@ -18,6 +18,10 @@ const pengaturan: Record<string, string> = {
   penandatangan_nama: 'Nama Penanda Tangan',
   penandatangan_jabatan: 'Direktur',
   kota_surat: 'Bandung',
+  merek: 'Nama Merek',
+  rekening_bank: '',
+  rekening_nomor: '',
+  rekening_nama: '',
   kode_nomor: 'DR-BDV',
   nomor_awal: '1',
 }

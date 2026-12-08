@@ -138,6 +138,10 @@ const LABEL_PENGATURAN: [string, string][] = [
   ['penandatangan_nama', 'Nama penanda tangan'],
   ['penandatangan_jabatan', 'Jabatan penanda tangan'],
   ['kota_surat', 'Kota surat'],
+  ['merek', 'Nama merek (mis. Dental Rakyat)'],
+  ['rekening_bank', 'Bank rekening perusahaan'],
+  ['rekening_nomor', 'Nomor rekening perusahaan'],
+  ['rekening_nama', 'Atas nama rekening perusahaan'],
   ['kode_nomor', 'Kode nomor surat (mis. DR-BDV)'],
   ['nomor_awal', 'Nomor urut awal (jika belum ada data)'],
 ]
@@ -168,6 +172,47 @@ function PengaturanTab() {
         <button className="btn-utama" disabled={aksi.kirim}>Simpan pengaturan</button>
         <Pesan error={aksi.error} sukses={sukses} />
       </div>
+      <div className="field-lebar gambar-grid">
+        <UnggahGambar kunci="kop" label="Kop surat (gambar A4 penuh, dipakai sebagai latar)" />
+        <UnggahGambar kunci="ttd" label="Tanda tangan penanda tangan" />
+      </div>
     </form>
+  )
+}
+
+function UnggahGambar({ kunci, label }: { kunci: string; label: string }) {
+  const [versi, setVersi] = useState(() => Date.now())
+  const [ada, setAda] = useState(true)
+  const aksi = useAksi()
+
+  const unggah = async (file: File | undefined) => {
+    if (!file) return
+    const fd = new FormData()
+    fd.append('file', file)
+    if (await aksi.jalankan(() => api.put(`/berkas/${kunci}`, fd))) {
+      setAda(true)
+      setVersi(Date.now())
+    }
+  }
+  const hapus = async () => {
+    if (!confirm('Hapus gambar ini?')) return
+    if (await aksi.jalankan(() => api.del(`/berkas/${kunci}`))) setAda(false)
+  }
+
+  return (
+    <div className="gambar-unggah">
+      <span className="catatan">{label}</span>
+      <div className={`gambar-pratinjau gambar-${kunci}`}>
+        {ada ? <img src={`/api/berkas/${kunci}?v=${versi}`} alt={label} onError={() => setAda(false)} /> : <span className="catatan">Belum ada gambar</span>}
+      </div>
+      <div className="form-aksi">
+        <label className="btn-kedua">
+          {ada ? 'Ganti gambar' : 'Unggah gambar'}
+          <input type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => unggah(e.target.files?.[0])} />
+        </label>
+        {ada && <button type="button" className="btn-teks-bahaya" onClick={hapus}>Hapus</button>}
+        <Pesan error={aksi.error} />
+      </div>
+    </div>
   )
 }
