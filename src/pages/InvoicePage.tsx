@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Field, Kosong } from '../components/ui'
+import { AksiBaris, Field, Kosong } from '../components/ui'
+import { api } from '../lib/api'
 import { rupiah, tanggalIndo } from '../lib/format'
 import type { Invoice } from '../lib/types'
 import { useData } from '../lib/useData'
@@ -15,7 +16,13 @@ export default function InvoicePage() {
   const [bulan, setBulan] = useState('')
   const [cari, setCari] = useState('')
   const q = new URLSearchParams({ bulan, cari }).toString()
-  const { data, error } = useData<Invoice[]>(`/invoice?${q}`)
+  const { data, error, muat } = useData<Invoice[]>(`/invoice?${q}`)
+  const [gagal, setGagal] = useState('')
+  const hapus = async (x: Invoice) => {
+    if (!confirm(`Hapus invoice ${x.nomor} (${x.nama})? Kuitansi yang terkait tetap ada, tapi tidak lagi terhubung.`)) return
+    setGagal('')
+    try { await api.del(`/invoice/${x.id}`); await muat() } catch (e) { setGagal((e as Error).message) }
+  }
   const total = data?.reduce((s, x) => s + Number(x.total), 0) ?? 0
 
   return (
@@ -31,11 +38,11 @@ export default function InvoicePage() {
           <Field label="Cari nama / nomor / lokasi"><input type="search" value={cari} onChange={(e) => setCari(e.target.value)} /></Field>
           <div className="ringkas">{data?.length ?? 0} invoice · <strong>{rupiah(total)}</strong></div>
         </div>
-        {error && <p className="pesan-error">{error}</p>}
+        {(error || gagal) && <p className="pesan-error">{error || gagal}</p>}
         {data?.length === 0 ? <Kosong>{bulan || cari ? 'Tidak ada invoice yang cocok dengan filter.' : 'Belum ada invoice. Klik “Buat invoice” untuk membuat tagihan pertama.'}</Kosong> : (
           <div className="tabel-wrap">
             <table className="tabel tabel-kartu">
-              <thead><tr><th>Nomor</th><th>Tanggal</th><th>Kepada</th><th className="angka">Total</th><th className="angka">Dibayar</th><th>Status</th></tr></thead>
+              <thead><tr><th>Nomor</th><th>Tanggal</th><th>Kepada</th><th className="angka">Total</th><th className="angka">Dibayar</th><th>Status</th><th className="kolom-aksi"><span className="sr-only">Aksi</span></th></tr></thead>
               <tbody>
                 {data?.map((x) => (
                   <tr key={x.id}>
@@ -45,6 +52,7 @@ export default function InvoicePage() {
                     <td className="angka" data-label="Total">{rupiah(x.total)}</td>
                     <td className="angka" data-label="Dibayar">{rupiah(x.dibayar)}</td>
                     <td data-label="Status">{statusBayar(Number(x.total), Number(x.dibayar))}</td>
+                    <td className="kolom-aksi"><AksiBaris dasar={`/invoice/${x.id}`} nama={`invoice ${x.nomor}`} onHapus={() => hapus(x)} /></td>
                   </tr>
                 ))}
               </tbody>

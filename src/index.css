@@ -427,3 +427,24 @@ body.laci-terbuka { overflow: hidden; }
 .kartu-set > header.dengan-aksi > div { flex: 1 1 220px; }
 .field .bantuan .mono { white-space: nowrap; }
 .nomor-otomatis { display: flex; align-items: center; min-height: var(--tinggi-kontrol); padding: 0 12px; border-radius: var(--radius-kecil); background: var(--brand-soft); color: var(--ink); font-family: ui-monospace, Menlo, monospace; font-size: 0.92rem; font-weight: 600; }
+
+/* ---------- Aksi per baris tabel ---------- */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.kolom-aksi { width: 1%; white-space: nowrap; text-align: right; }
+.aksi-baris { display: inline-flex; gap: 4px; justify-content: flex-end; }
+.tombol-ikon {
+  display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0;
+  border: 1px solid transparent; border-radius: var(--radius-kecil); background: none;
+  color: var(--muted); cursor: pointer; text-decoration: none; font: inherit;
+}
+.tombol-ikon span { display: none; }
+.tombol-ikon:hover, .tombol-ikon:focus-visible { background: var(--brand-soft); border-color: var(--line); color: var(--ink); }
+.tombol-ikon.bahaya:hover, .tombol-ikon.bahaya:focus-visible { background: #fbeceb; border-color: #f1c9c5; color: #b42318; }
+@media (max-width: 719px) {
+  .tabel-kartu td.kolom-aksi { display: block; width: 100%; padding: 10px 0 0; margin-top: 6px; border-top: 1px solid var(--line-soft); }
+  .tabel-kartu td.kolom-aksi::before { content: none; }
+  .aksi-baris { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
+  .tombol-ikon { display: inline-flex; align-items: center; justify-content: center; width: auto; height: 44px; gap: 6px; border-color: var(--line); background: #fff; font-size: 0.88rem; color: var(--ink); }
+  .tombol-ikon span { display: inline; }
+  .tombol-ikon.bahaya { color: #b42318; }
+}

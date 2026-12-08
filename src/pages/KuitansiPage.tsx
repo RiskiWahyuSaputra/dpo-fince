@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Field, Kosong } from '../components/ui'
+import { AksiBaris, Field, Kosong } from '../components/ui'
+import { api } from '../lib/api'
 import { rupiah, tanggalIndo } from '../lib/format'
 import type { Kuitansi } from '../lib/types'
 import { useData } from '../lib/useData'
@@ -9,7 +10,13 @@ export default function KuitansiPage() {
   const [bulan, setBulan] = useState('')
   const [cari, setCari] = useState('')
   const q = new URLSearchParams({ bulan, cari }).toString()
-  const { data, error } = useData<Kuitansi[]>(`/kuitansi?${q}`)
+  const { data, error, muat } = useData<Kuitansi[]>(`/kuitansi?${q}`)
+  const [gagal, setGagal] = useState('')
+  const hapus = async (x: Kuitansi) => {
+    if (!confirm(`Hapus kuitansi ${x.nomor} (${x.nama})?`)) return
+    setGagal('')
+    try { await api.del(`/kuitansi/${x.id}`); await muat() } catch (e) { setGagal((e as Error).message) }
+  }
   const total = data?.reduce((s, x) => s + Number(x.jumlah), 0) ?? 0
 
   return (
@@ -25,11 +32,11 @@ export default function KuitansiPage() {
           <Field label="Cari nama / nomor / keperluan"><input type="search" value={cari} onChange={(e) => setCari(e.target.value)} /></Field>
           <div className="ringkas">{data?.length ?? 0} kuitansi · <strong>{rupiah(total)}</strong></div>
         </div>
-        {error && <p className="pesan-error">{error}</p>}
+        {(error || gagal) && <p className="pesan-error">{error || gagal}</p>}
         {data?.length === 0 ? <Kosong>{bulan || cari ? 'Tidak ada kuitansi yang cocok dengan filter.' : 'Belum ada kuitansi. Buat dari halaman invoice, atau klik “Buat kuitansi”.'}</Kosong> : (
           <div className="tabel-wrap">
             <table className="tabel tabel-kartu">
-              <thead><tr><th>Nomor</th><th>Tanggal</th><th>Diterima dari</th><th>Untuk pembayaran</th><th className="angka">Jumlah</th></tr></thead>
+              <thead><tr><th>Nomor</th><th>Tanggal</th><th>Diterima dari</th><th>Untuk pembayaran</th><th className="angka">Jumlah</th><th className="kolom-aksi"><span className="sr-only">Aksi</span></th></tr></thead>
               <tbody>
                 {data?.map((x) => (
                   <tr key={x.id}>
@@ -38,6 +45,7 @@ export default function KuitansiPage() {
                     <td data-label="Diterima dari">{x.nama}</td>
                     <td data-label="Untuk"><span>{x.untuk_pembayaran}{x.nomor_invoice && <div className="sub mono">{x.nomor_invoice}</div>}</span></td>
                     <td className="angka" data-label="Jumlah">{rupiah(x.jumlah)}</td>
+                    <td className="kolom-aksi"><AksiBaris dasar={`/kuitansi/${x.id}`} nama={`kuitansi ${x.nomor}`} onHapus={() => hapus(x)} /></td>
                   </tr>
                 ))}
               </tbody>
