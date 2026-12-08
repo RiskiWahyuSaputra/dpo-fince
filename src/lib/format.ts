@@ -42,3 +42,17 @@ export function hariIni(): string {
 export function angka(s: string | undefined): number {
   return Number((s ?? '').replace(/[^\d]/g, '')) || 0
 }
+
+export function bulanIni(): string {
+  return hariIni().slice(0, 7)
+}
+
+/** "2026-11" -> "November 2026" */
+export function namaBulan(ym: string): string {
+  const d = new Date(`${ym}-01T00:00:00`)
+  return new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric' }).format(d)
+}
+
+export function persen(n: number): string {
+  return `${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(n)}%`
+}

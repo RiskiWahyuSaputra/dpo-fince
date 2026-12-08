@@ -2,6 +2,7 @@ import cookieParser from 'cookie-parser'
 import express from 'express'
 import { authRouter, wajibLogin } from './routes/auth.ts'
 import { errorHandler } from './lib/http.ts'
+import { kemitraanRouter } from './routes/kemitraan.ts'
 import { masterRouter } from './routes/master.ts'
 
 export function buatApp() {
@@ -13,6 +14,7 @@ export function buatApp() {
   const api = express.Router()
   api.use(wajibLogin)
   api.use(masterRouter)
+  api.use(kemitraanRouter)
   app.use('/api', api)
 
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Endpoint tidak ditemukan' }))

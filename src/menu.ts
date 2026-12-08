@@ -2,6 +2,9 @@
 export type MenuItem = { path: string; label: string } | { grup: string }
 
 export const menu: MenuItem[] = [
+  { grup: 'Bizdev' },
+  { path: '/kemitraan', label: 'Data Kemitraan' },
+  { grup: 'Lainnya' },
   { path: '/surat', label: 'Generate Surat' },
   { grup: 'Pengaturan' },
   { path: '/master', label: 'Master Data' },

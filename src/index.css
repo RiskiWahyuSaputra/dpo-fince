@@ -183,3 +183,23 @@ h1, h2, h3 { line-height: 1.2; margin: 0; }
 .tabel tfoot td { font-weight: 700; border-top: 2px solid var(--line); border-bottom: 0; }
 .mono { font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; font-size: 0.86rem; }
 .label-paket { display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--brand-soft); color: var(--brand); }
+
+/* ---------- Kemitraan ---------- */
+.page-head .btn-utama { text-decoration: none; }
+.form-kemitraan { display: grid; gap: 16px; max-width: 1100px; }
+.form-kemitraan fieldset { margin: 0; }
+.form-kemitraan legend { font-weight: 600; padding: 0 6px; }
+.tautan { color: var(--brand); font-weight: 600; text-decoration: none; }
+.tautan:hover { text-decoration: underline; }
+.sub { color: var(--muted); font-size: 0.8rem; }
+.aksi-kepala { grid-row: 1 / span 2; grid-column: 2; display: flex; gap: 8px; flex-wrap: wrap; justify-content: end; }
+.btn-bahaya { color: var(--danger); }
+.btn-bahaya:hover { border-color: var(--danger); }
+.detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; align-items: start; margin-top: 16px; }
+.detail-grid dl { margin: 0; gap: 0; }
+.judul-panel { font-size: 1rem; margin-bottom: 8px; }
+.baris-info { display: grid; grid-template-columns: 150px 1fr; gap: 10px; padding: 7px 0; border-bottom: 1px solid #ece9e1; font-size: 0.93rem; }
+.baris-info:last-child { border-bottom: 0; }
+.baris-info dt { color: var(--muted); }
+.baris-info dd { margin: 0; overflow-wrap: anywhere; }
+.page-head > h1, .page-head > p { grid-column: 1; }
