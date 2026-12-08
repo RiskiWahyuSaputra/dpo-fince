@@ -1,6 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Field, Pesan, useAksi } from '../components/ui'
+import InvoiceDok, { nomorInvoice } from '../dokumen/InvoiceDok'
+import KuitansiDok, { nomorKuitansi } from '../dokumen/KuitansiDok'
 import { api } from '../lib/api'
+import { hariIni } from '../lib/format'
 import type { Pengaturan } from '../lib/types'
 import { useData } from '../lib/useData'
 
@@ -32,10 +35,24 @@ const GRUP: [string, Isian[]][] = [
   ]],
 ]
 
+// Data contoh untuk pratinjau; tidak disimpan
+const contohInvoice = {
+  tanggal: hariIni(), jatuh_tempo: hariIni(), sapaan: 'Bapak', nama: 'Nama Calon Mitra',
+  alamat: 'Jalan Contoh No. 1, RT/RW 001/002, Desa Contoh, Kecamatan Contoh, Kota Contoh, Provinsi Contoh',
+  ttd_digital: true,
+  item: [{ deskripsi: 'Pembayaran Akuisisi 30% Dental Rakyat Point Cabang Contoh', jumlah: 150_000_000, keterangan: '' }],
+}
+const contohKuitansi = {
+  tanggal: hariIni(), nama: 'Nama Calon Mitra', jumlah: 59_500_000,
+  untuk_pembayaran: 'Pelunasan Akuisisi 10% Cabang Dental Rakyat Contoh', catatan: '', ttd_digital: true,
+}
+
 export default function PengaturanPage() {
   const { data } = useData<Pengaturan>('/pengaturan')
   const [form, setForm] = useState<Pengaturan>({})
   const [sukses, setSukses] = useState('')
+  const [contoh, setContoh] = useState<'invoice' | 'kuitansi'>('invoice')
+  const [versiGambar, setVersiGambar] = useState(0)
   const aksi = useAksi()
   useEffect(() => {
     if (data) setForm(data)
@@ -53,34 +70,48 @@ export default function PengaturanPage() {
         <h1>Pengaturan</h1>
         <p>Data yang tercetak di invoice dan kuitansi, serta gambar kop, tanda tangan, dan stempel.</p>
       </header>
-      <form className="form-pengaturan" onSubmit={simpan}>
-        {GRUP.map(([judul, isian]) => (
-          <fieldset key={judul} className="panel form-grid">
-            <legend>{judul}</legend>
-            {isian.map(([k, label, o]) => (
-              <Field key={k} label={label} lebar={o?.panjang}>
-                {o?.panjang
-                  ? <textarea rows={3} value={form[k] ?? ''} onChange={(e) => setForm({ ...form, [k]: e.target.value })} />
-                  : <input value={form[k] ?? ''} placeholder={o?.contoh} onChange={(e) => setForm({ ...form, [k]: e.target.value })} />}
-              </Field>
-            ))}
-          </fieldset>
-        ))}
-        <div className="form-aksi">
-          <button className="btn-utama" disabled={aksi.kirim}>Simpan pengaturan</button>
-          <Pesan error={aksi.error} sukses={sukses} />
+      <div className="surat-grid pengaturan-grid">
+        <div className="form">
+        <form className="form-pengaturan" onSubmit={simpan}>
+          {GRUP.map(([judul, isian]) => (
+            <fieldset key={judul} className="panel form-grid">
+              <legend>{judul}</legend>
+              {isian.map(([k, label, o]) => (
+                <Field key={k} label={label} lebar={o?.panjang}>
+                  {o?.panjang
+                    ? <textarea rows={3} value={form[k] ?? ''} onChange={(e) => setForm({ ...form, [k]: e.target.value })} />
+                    : <input value={form[k] ?? ''} placeholder={o?.contoh} onChange={(e) => setForm({ ...form, [k]: e.target.value })} />}
+                </Field>
+              ))}
+            </fieldset>
+          ))}
+          <div className="form-aksi">
+            <button className="btn-utama" disabled={aksi.kirim}>Simpan pengaturan</button>
+            <Pesan error={aksi.error} sukses={sukses} />
+          </div>
+        </form>
+        <div className="panel gambar-grid">
+          <UnggahGambar onUbah={() => setVersiGambar((v) => v + 1)} kunci="kop" label="Kop surat" ket="Satu gambar A4 penuh berisi header dan footer, dipasang di belakang isi." />
+          <UnggahGambar onUbah={() => setVersiGambar((v) => v + 1)} kunci="ttd" label="Tanda tangan" ket="PNG latar transparan." />
+          <UnggahGambar onUbah={() => setVersiGambar((v) => v + 1)} kunci="stempel" label="Stempel" ket="PNG latar transparan." />
         </div>
-      </form>
-      <div className="panel gambar-grid ruang-atas-panel">
-        <UnggahGambar kunci="kop" label="Kop surat" ket="Satu gambar A4 penuh berisi header dan footer, dipasang di belakang isi." />
-        <UnggahGambar kunci="ttd" label="Tanda tangan" ket="PNG latar transparan." />
-        <UnggahGambar kunci="stempel" label="Stempel" ket="PNG latar transparan." />
+        </div>
+        <div className="preview-wrap">
+          <div className="jenis" role="tablist" aria-label="Pratinjau contoh">
+            <button type="button" role="tab" aria-selected={contoh === 'invoice'} className={contoh === 'invoice' ? 'chip aktif' : 'chip'} onClick={() => setContoh('invoice')}>Contoh invoice</button>
+            <button type="button" role="tab" aria-selected={contoh === 'kuitansi'} className={contoh === 'kuitansi' ? 'chip aktif' : 'chip'} onClick={() => setContoh('kuitansi')}>Contoh kuitansi</button>
+          </div>
+          <p className="catatan ruang-bawah-panel">Pratinjau memakai isian di kiri, termasuk yang belum disimpan. Nama dan nominal hanya contoh.</p>
+          {contoh === 'invoice'
+            ? <InvoiceDok key={versiGambar} set={form} d={{ ...contohInvoice, nomor: nomorInvoice(Number(form.nomor_awal_invoice) || 1, contohInvoice.tanggal, form) }} />
+            : <KuitansiDok key={versiGambar} set={form} d={{ ...contohKuitansi, nomor: nomorKuitansi(Number(form.nomor_awal_kuitansi) || 1, contohKuitansi.tanggal, form) }} />}
+        </div>
       </div>
     </section>
   )
 }
 
-function UnggahGambar({ kunci, label, ket }: { kunci: string; label: string; ket: string }) {
+function UnggahGambar({ kunci, label, ket, onUbah }: { kunci: string; label: string; ket: string; onUbah: () => void }) {
   const [versi, setVersi] = useState(() => Date.now())
   const [ada, setAda] = useState(true)
   const aksi = useAksi()
@@ -92,11 +123,15 @@ function UnggahGambar({ kunci, label, ket }: { kunci: string; label: string; ket
     if (await aksi.jalankan(() => api.put(`/berkas/${kunci}`, fd))) {
       setAda(true)
       setVersi(Date.now())
+      onUbah()
     }
   }
   const hapus = async () => {
     if (!confirm('Hapus gambar ini?')) return
-    if (await aksi.jalankan(() => api.del(`/berkas/${kunci}`))) setAda(false)
+    if (await aksi.jalankan(() => api.del(`/berkas/${kunci}`))) {
+      setAda(false)
+      onUbah()
+    }
   }
 
   return (

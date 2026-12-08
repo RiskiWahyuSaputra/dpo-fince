@@ -287,3 +287,8 @@ h1, h2, h3 { line-height: 1.2; margin: 0; }
   .kertas, .surat-grid .kertas { zoom: 0.42; }
 }
 .error-detail { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.82rem; background: #fff5f4; padding: 10px; border-radius: 8px; max-height: 200px; overflow: auto; }
+/* Pengaturan: isian kiri, pratinjau contoh kanan */
+.pengaturan-grid { grid-template-columns: minmax(340px, 520px) 1fr; }
+.pengaturan-grid .form-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.pengaturan-grid .gambar-grid { grid-template-columns: 1fr 1fr; }
+@media (max-width: 1100px) { .pengaturan-grid { grid-template-columns: 1fr; } }
