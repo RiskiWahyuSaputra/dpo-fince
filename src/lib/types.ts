@@ -26,3 +26,16 @@ export type Kemitraan = Mitra & {
   kode_drm: string | null
   cabang: string | null
 }
+
+export type CashIn = {
+  id: number
+  tanggal: string
+  nama: string
+  cabang_id: number | null
+  kemitraan_id: number | null
+  nominal: number
+  keterangan: string
+  kode_drm: string | null
+  cabang: string | null
+  no_fppk: string | null
+}
