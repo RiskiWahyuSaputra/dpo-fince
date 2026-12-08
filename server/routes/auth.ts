@@ -38,8 +38,9 @@ export async function wajibLogin(req: Request, res: Response, next: NextFunction
 export const authRouter = Router()
 
 authRouter.post('/login', h(async (req, res) => {
-  const { username, password } = z.object({ username: z.string().min(1), password: z.string().min(1) }).parse(req.body)
-  const u = await one<Pengguna & { password_hash: string }>('SELECT * FROM pengguna WHERE username = ?', [username])
+  // username tidak peka huruf besar/kecil dan spasi di tepi diabaikan
+  const { username, password } = z.object({ username: z.string().trim().toLowerCase().min(1), password: z.string().min(1) }).parse(req.body)
+  const u = await one<Pengguna & { password_hash: string }>('SELECT * FROM pengguna WHERE LOWER(username) = ?', [username])
   if (!u || !(await cekPassword(password, u.password_hash))) throw new HttpError(401, 'Username atau password salah.')
   const token = randomBytes(32).toString('hex')
   await exec('INSERT INTO sesi (token, pengguna_id, kedaluwarsa) VALUES (?, ?, NOW() + INTERVAL ? DAY)', [token, u.id, UMUR_HARI])

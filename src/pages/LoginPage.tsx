@@ -30,7 +30,7 @@ export default function LoginPage() {
         </div>
         <label className="field">
           <span>Username</span>
-          <input autoFocus autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} required />
+          <input autoFocus autoComplete="username" autoCapitalize="none" spellCheck={false} value={username} onChange={(e) => setUsername(e.target.value)} required />
         </label>
         <label className="field">
           <span>Password</span>
