@@ -152,8 +152,8 @@ export default function KemitraanForm() {
           <legend>Kemitraan</legend>
           <Field label="Tanggal"><input type="date" value={f.tanggal} onChange={(e) => setF({ ...f, tanggal: e.target.value })} required /></Field>
           <Field label="Paket">
-            <select value={f.paket_id} onChange={(e) => setF({ ...f, paket_id: e.target.value })} required>
-              <option value="">Pilih paket</option>
+            <select value={f.paket_id} onChange={(e) => setF({ ...f, paket_id: e.target.value })}>
+              <option value="">Tanpa paket (isi nilai manual)</option>
               {paket?.map((x) => <option key={x.id} value={x.id}>{x.kode} · 100% = {rupiah(x.harga_penuh)}</option>)}
             </select>
           </Field>
