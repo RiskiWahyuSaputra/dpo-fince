@@ -1,12 +1,14 @@
 :root {
-  --bg: #f4f2ec;
+  /* Palet: #0b1630 navy gelap, #1a3156 navy, #d5b26b emas, #f3e9da krem, #f7f4ee krem muda */
+  --bg: #f7f4ee;
   --panel: #ffffff;
-  --ink: #1c2321;
-  --muted: #5d6763;
-  --line: #dcd8cd;
-  --brand: #0f3d33;
-  --brand-soft: #e3ece8;
-  --gold: #e9c46a;
+  --ink: #0b1630;
+  --muted: #4b5873;
+  --line: #e4d9c6;
+  --brand: #1a3156;
+  --brand-dark: #0b1630;
+  --brand-soft: #f3e9da;
+  --gold: #d5b26b;
   --danger: #b3261e;
   --radius: 10px;
   font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
@@ -22,8 +24,8 @@ h1, h2, h3 { line-height: 1.2; margin: 0; }
 .shell { display: grid; grid-template-columns: 232px 1fr; min-height: 100vh; }
 
 .sidebar {
-  background: var(--brand);
-  color: #e8efec;
+  background: var(--brand-dark);
+  color: #f3e9da;
   padding: 20px 14px;
   position: sticky;
   top: 0;
@@ -100,13 +102,13 @@ h1, h2, h3 { line-height: 1.2; margin: 0; }
   padding: 10px 18px; border-radius: 8px; border: 0; cursor: pointer;
   background: var(--brand); color: #fff;
 }
-.btn-utama:hover { background: #0b2f27; }
+.btn-utama:hover { background: var(--brand-dark); }
 
 
 /* ---------- Login & sidebar akun ---------- */
 .sidebar { display: flex; flex-direction: column; }
 .sidebar nav { flex: 1; overflow-y: auto; }
-.nav-grup { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: #9fb7ae; padding: 14px 12px 4px; }
+.nav-grup { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: #a9b4c8; padding: 14px 12px 4px; }
 .sidebar-kaki { border-top: 1px solid rgb(255 255 255 / 0.12); padding: 12px 8px 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.88rem; }
 .btn-teks { font: inherit; font-size: 0.85rem; background: none; border: 0; color: var(--gold); cursor: pointer; padding: 4px 6px; border-radius: 6px; }
 .btn-teks:hover { text-decoration: underline; }
@@ -143,8 +145,8 @@ h1, h2, h3 { line-height: 1.2; margin: 0; }
 .tabel-wrap { overflow-x: auto; }
 .tabel { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
 .tabel th { text-align: left; font-weight: 600; color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.03em; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-.tabel td { padding: 9px 10px; border-bottom: 1px solid #ece9e1; vertical-align: top; }
-.tabel tbody tr:hover { background: #faf9f6; }
+.tabel td { padding: 9px 10px; border-bottom: 1px solid #efe6d6; vertical-align: top; }
+.tabel tbody tr:hover { background: #fbf8f2; }
 .tabel .angka { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tabel .aksi { text-align: right; white-space: nowrap; }
 .tabel tfoot td { font-weight: 700; border-top: 2px solid var(--line); border-bottom: 0; }
@@ -169,7 +171,7 @@ h1, h2, h3 { line-height: 1.2; margin: 0; }
 
 /* ---------- Rekap ---------- */
 .page-head > a.btn-kedua { grid-row: 1 / span 2; grid-column: 2; }
-.label-abu { display: inline-block; font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; background: #ece9e1; color: var(--muted); }
+.label-abu { display: inline-block; font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; background: var(--brand-soft); color: var(--muted); }
 .form-aksi .btn-utama { text-decoration: none; }
 .tabel td.mono, .tabel td.nowrap { white-space: nowrap; }
 .form-sempit { max-width: 420px; }
@@ -182,8 +184,8 @@ h1, h2, h3 { line-height: 1.2; margin: 0; }
 .gambar-unggah label.btn-kedua { cursor: pointer; }
 
 .label-kuning, .label-hijau { display: inline-block; font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; }
-.label-kuning { background: #fff1c2; color: #7a5b00; }
-.label-hijau { background: var(--brand-soft); color: var(--brand); }
+.label-kuning { background: #f6e8c6; color: #6b4f12; }
+.label-hijau { background: #e1ece4; color: #1e5636; }
 .item-invoice { display: grid; gap: 8px; padding-bottom: 12px; border-bottom: 1px dashed var(--line); }
 .centang { display: flex; gap: 8px; align-items: center; font-size: 0.92rem; cursor: pointer; }
 .form-pengaturan { display: grid; gap: 16px; max-width: 1000px; }
