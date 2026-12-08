@@ -35,6 +35,7 @@ export default function SuratPage() {
       <header className="page-head">
         <h1>Generate Surat</h1>
         <p>Pilih jenis surat, isi data, lalu cetak.</p>
+        <button className="btn-utama" onClick={() => window.print()}>Cetak / Simpan PDF</button>
       </header>
 
       <div className="jenis" role="radiogroup" aria-label="Jenis surat">
