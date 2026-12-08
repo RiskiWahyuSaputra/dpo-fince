@@ -1,44 +1,46 @@
 // Draf awal template dokumen. Isi sebenarnya diubah lewat menu Template Dokumen.
-// Sintaks: "# Judul", "## Subjudul", "Label | nilai" (baris tabel), baris kosong = paragraf baru,
-// [ttd] tanda tangan perusahaan, [ttd-dua] tanda tangan dua pihak, --- ganti halaman, {{variabel}}.
+// Sintaks lengkap ada di menu Template Dokumen > "Cara menulis template".
 
 export const templateDefault = [
   {
     jenis: 'FPPK',
-    judul: 'Formulir Pendaftaran Program Kemitraan',
-    isi: `# FORMULIR PENDAFTARAN PROGRAM KEMITRAAN
+    judul: 'Formulir Pemesanan Paket Kerjasama (FPPK)',
+    isi: `# FORMULIR PEMESANAN PAKET KERJASAMA (FPPK)
 Nomor: {{no_fppk}}
 
-## A. Data Calon Mitra
-Nama lengkap | {{nama_mitra}}
-NIK | {{nik}}
-Tempat, tanggal lahir | {{ttl}}
-Alamat | {{alamat}}
-RT/RW | {{rt_rw}}
-Desa/Kelurahan | {{desa}}
-Kecamatan | {{kecamatan}}
-Kabupaten/Kota | {{kab_kota}}
-Provinsi | {{provinsi}}
-Pekerjaan | {{pekerjaan}}
+## I. DATA CALON MITRA
+Nama Lengkap | {{nama_mitra}}
+Nomor Induk Kependudukan (NIK) | {{nik}}
+Tempat & Tanggal Lahir | {{ttl}}
+Alamat Domisili Lengkap | {{alamat_lengkap}}
+Pekerjaan / Jenis Usaha | {{pekerjaan}}
 
-## B. Data Kemitraan
-Paket kemitraan | {{paket}}
-Cabang | {{cabang}} ({{kode_drm}})
-Persentase kepemilikan | {{persen}}
-Nilai kepemilikan | {{nilai_kepemilikan}} ({{nilai_terbilang}})
-Biaya sewa ruko | {{biaya_sewa_ruko}}
-Biaya renovasi | {{biaya_renovasi}}
+## II. DETAIL PEMESANAN PAKET
+|| Keterangan | Nilai / Keterangan
+|| Jenis Paket: | Jual Beli Paket Usaha dan Kerjasama Pengelolaan Cabang {{kode_drm}} / {{merek}} {{cabang}}
+|| Total Nilai Proyek Cabang: | {{harga_paket}},- ({{harga_paket_terbilang}})
+|| Porsi Kepemilikan: | {{persen}}
+|| Nilai Pembayaran Uang: | {{nilai_kepemilikan}}
 
-## C. Rekening Bagi Hasil
-Bank | {{bank}}
-Nomor rekening | {{norek}}
-Atas nama | {{atas_nama}}
+## III. PERNYATAAN DAN PERSETUJUAN
+Saya yang bertanda tangan di bawah ini menyatakan bahwa:
+1. Data yang saya berikan di atas adalah benar dan dapat dipertanggungjawabkan.
+2. Saya bersedia membeli **Paket Usaha Cabang {{merek}}** dan berpartisipasi dalam **Kerja Sama Pengelolaan** sebagaimana diatur dalam *Perjanjian Jual Beli dan Kerja Sama Pengelolaan Cabang {{merek}}*.
+3. Saya memahami bahwa dana yang saya setorkan akan digunakan sepenuhnya untuk pembangunan, pengadaan aset, dan modal kerja cabang sesuai sistem **{{perusahaan}}**.
+4. Hak lokasi tidak akan diberikan kepada orang lain jika pembayaran sesuai dengan *timeline* persetujuan.
+5. Progress pendirian cabang akan dimulai setelah calon mitra telah melakukan lunas 100%.
+6. Saya telah membaca, memahami, dan menyetujui seluruh ketentuan yang berlaku dalam program **Kemitraan {{merek}}**.
 
-Dengan ini saya menyatakan bahwa data yang saya isi di atas adalah benar dan saya bersedia mengikuti ketentuan program kemitraan {{perusahaan}}.
+Demikian formulir ini saya isi dengan sebenarnya untuk dipergunakan sebagaimana mestinya.
 
+## IV. TANDA TANGAN DAN VERIFIKASI
 {{kota}}, {{tanggal}}
 
-[ttd-dua]`,
+[tanda-tangan]
+Calon Mitra | Pihak Verifikasi ({{perusahaan}})
+@{{nama_mitra}} | {{penandatangan}}
+{{kode_drm}} | {{jabatan_penandatangan}}
+[/tanda-tangan]`,
   },
   {
     jenis: 'MOU',
@@ -79,21 +81,44 @@ Nota kesepahaman ini dibuat rangkap dua, masing-masing bermeterai cukup dan memp
   {
     jenis: 'PEMBERITAHUAN',
     judul: 'Surat Pemberitahuan',
-    isi: `Nomor | {{no_pemberitahuan}}
-Perihal | Pemberitahuan Kemitraan
+    isi: `# SURAT PEMBERITAHUAN
+Nomor: {{no_pemberitahuan}}
 
 Kepada Yth.
-{{nama_mitra}}
-{{alamat_lengkap}}
+Calon Mitra {{merek}}
+Di Tempat
 
 Dengan hormat,
 
-Bersama surat ini kami memberitahukan bahwa pendaftaran kemitraan Bapak/Ibu dengan nomor FPPK {{no_fppk}} dan MOU {{no_mou}} untuk paket {{paket}} di cabang {{cabang}} telah kami terima, dengan persentase kepemilikan {{persen}} senilai {{nilai_kepemilikan}}.
+Sehubungan dengan proses pemesanan Paket Usaha dan Kerja Sama Pengelolaan Cabang {{merek}}, bersama ini kami sampaikan ketentuan *timeline* pembayaran yang berlaku sebagai berikut:
 
-Demikian pemberitahuan ini kami sampaikan. Atas kepercayaan Bapak/Ibu kami ucapkan terima kasih.
+## *Booking Fee*
+1. *Booking Fee* merupakan pembayaran awal yang berfungsi sebagai pengikat pemesanan lokasi dan porsi kepemilikan usaha senilai Rp500.000,- (Lima Ratus Ribu Rupiah).
+2. *Booking Fee* berlaku selama 3 (tiga) hari kalender sejak tanggal pembayaran untuk dilanjutkan ke tahap pembayaran *Down Payment* (DP).
+3. Apabila dalam jangka waktu tersebut tidak dilakukan pembayaran DP, maka hak atas lokasi dan porsi kepemilikan yang telah dipesan dapat dialihkan kepada calon mitra lainnya tanpa pemberitahuan lebih lanjut.
 
-{{kota}}, {{tanggal}}
+## *Down Payment* (DP)
+1. Pembayaran *Down Payment* (DP) merupakan tahap lanjutan setelah *Booking Fee* dan berlaku paling lama 7 (tujuh) hari kalender sebelum tahap pelunasan.
+2. Apabila pelunasan tidak dilakukan sesuai dengan timeline yang telah ditetapkan, maka status kepemilikan dapat dinyatakan sebagai *Open Sale*, dan hak atas lokasi dapat dialihkan kepada pihak lain.
+3. Pengembalian dana yang telah dibayarkan akan dilakukan setelah terdapat pihak pengganti yang melakukan pelunasan atas lokasi tersebut.
 
-[ttd]`,
+## Mekanisme Pembayaran
+1. Pembayaran dapat dilakukan melalui rekening PIHAK PERTAMA dengan detail sebagai berikut:
+   Nama Bank | {{rekening_bank}}
+   Nomor Rekening | {{rekening_nomor}}
+   Atas Nama | {{rekening_nama}}
+2. Calon mitra wajib mengirimkan konfirmasi beserta bukti transfer pembayaran kepada pihak {{perusahaan}} setelah transfer dilakukan.
+3. {{perusahaan}} wajib memberikan laporan keuangan pengelolaan usaha secara berkala setiap bulan dan setiap tahun kepada calon mitra.
+
+Demikian surat pemberitahuan ini disampaikan untuk menjadi perhatian dan pedoman dalam proses kemitraan. Atas kerja sama dan komitmen yang baik, kami ucapkan terima kasih.
+
+Hormat kami,
+{{perusahaan}}
+
+[tanda-tangan gambar=1 kiri]
+@{{penandatangan}}
+{{jabatan_penandatangan}}
+{{perusahaan}}
+[/tanda-tangan]`,
   },
 ]

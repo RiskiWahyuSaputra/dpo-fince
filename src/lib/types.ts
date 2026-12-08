@@ -23,6 +23,7 @@ export type Kemitraan = Mitra & {
   link_fppk: string
   link_mou: string
   paket: string | null
+  harga_penuh: number | null
   kode_drm: string | null
   cabang: string | null
 }

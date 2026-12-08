@@ -5,7 +5,7 @@ import Dokumen from '../dokumen/Dokumen'
 import { buatVariabel, contohKemitraan, DAFTAR_VARIABEL, type Pengaturan } from '../dokumen/variabel'
 import { api } from '../lib/api'
 import { useData } from '../lib/useData'
-import { JENIS_DOKUMEN, type Template } from './DokumenPage'
+import { JENIS_DOKUMEN, useGambar, type Template } from './DokumenPage'
 
 export default function TemplatePage() {
   const [sp, setSp] = useSearchParams()
@@ -16,6 +16,7 @@ export default function TemplatePage() {
   const [isi, setIsi] = useState('')
   const [sukses, setSukses] = useState('')
   const aksi = useAksi()
+  const gambar = useGambar()
 
   useEffect(() => {
     if (tpl) {
@@ -79,9 +80,14 @@ export default function TemplatePage() {
             <summary>Cara menulis template</summary>
             <ul>
               <li><code># Judul</code> judul tengah, <code>## Sub</code> subjudul tebal</li>
+              <li><code>**tebal**</code>, <code>*miring*</code></li>
               <li><code>Label | nilai</code> baris tabel (label : nilai)</li>
+              <li><code>|| Kolom 1 | Kolom 2</code> tabel bergaris; baris pertama jadi judul tabel</li>
+              <li><code>1. teks</code> daftar bernomor. Baris yang menjorok (diawali spasi) di bawahnya ikut butir itu</li>
               <li>Baris kosong memisahkan paragraf</li>
-              <li><code>[ttd]</code> tanda tangan perusahaan, <code>[ttd-dua]</code> tanda tangan pihak pertama &amp; kedua</li>
+              <li><code>[tanda-tangan]</code> … <code>[/tanda-tangan]</code>: kolom dipisah <code>|</code>, baris berawalan <code>@</code> = nama penanda tangan,
+                baris di atasnya judul, di bawahnya keterangan. <code>[tanda-tangan gambar=2]</code> memasang gambar tanda tangan di kolom 2,
+                <code>kiri</code> rata kiri</li>
               <li><code>---</code> pindah ke halaman baru saat dicetak</li>
             </ul>
           </details>
@@ -95,7 +101,7 @@ export default function TemplatePage() {
           </div>
         </div>
         <div className="preview-wrap">
-          {set && <Dokumen template={isi} variabel={buatVariabel(contohKemitraan, set)} set={set} />}
+          {set && <Dokumen template={isi} variabel={buatVariabel(contohKemitraan, set)} set={set} kop={gambar.kop} ttd={gambar.ttd} />}
         </div>
       </div>
     </section>

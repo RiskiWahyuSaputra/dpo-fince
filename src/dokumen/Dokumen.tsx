@@ -1,9 +1,13 @@
 import { Fragment, type ReactNode } from 'react'
 import type { Pengaturan } from './variabel'
 
-/** Ganti {{nama}} dengan nilainya. Variabel yang kosong/tidak dikenal ditandai agar mudah dicek. */
-function isi(teks: string, v: Record<string, string>): ReactNode[] {
-  return teks.split(/(\{\{\s*\w+\s*\}\})/g).map((bagian, i) => {
+type V = Record<string, string>
+
+/** Teks satu baris: {{variabel}}, **tebal**, *miring* */
+function isi(teks: string, v: V): ReactNode[] {
+  return teks.split(/(\*\*.+?\*\*|\*[^*\s][^*]*?\*|\{\{\s*\w+\s*\}\})/g).map((bagian, i) => {
+    if (/^\*\*.+\*\*$/.test(bagian)) return <strong key={i}>{isi(bagian.slice(2, -2), v)}</strong>
+    if (/^\*[^*].*\*$/.test(bagian)) return <em key={i}>{isi(bagian.slice(1, -1), v)}</em>
     const m = /^\{\{\s*(\w+)\s*\}\}$/.exec(bagian)
     if (!m) return <Fragment key={i}>{bagian}</Fragment>
     const nilai = v[m[1]]
@@ -13,67 +17,153 @@ function isi(teks: string, v: Record<string, string>): ReactNode[] {
   })
 }
 
+type ItemDaftar = { teks: string; anak: string[] }
+type Ttd = { gambar: number; kiri: boolean; baris: string[] }
+
 type Blok =
   | { t: 'judul' | 'sub' | 'p'; teks: string }
-  | { t: 'tabel'; baris: [string, string][] }
+  | { t: 'tabel' | 'kotak'; baris: string[][] }
+  | { t: 'daftar'; item: ItemDaftar[] }
+  | { t: 'tanda-tangan'; ttd: Ttd }
   | { t: 'ttd' | 'ttd-dua' | 'halaman' }
+
+const kolom = (s: string) => s.split(/\s\|\s?|\s?\|\s/).map((x) => x.trim())
 
 /** Ubah teks template menjadi blok-blok dokumen */
 export function urai(sumber: string): Blok[] {
   const blok: Blok[] = []
   let paragraf: string[] = []
-  const tutupParagraf = () => {
+  let ttd: Ttd | null = null
+  const tutup = () => {
     if (paragraf.length) blok.push({ t: 'p', teks: paragraf.join('\n') })
     paragraf = []
   }
+  const akhir = () => blok[blok.length - 1]
+
   for (const mentah of sumber.replace(/\r/g, '').split('\n')) {
-    const baris = mentah.trimEnd()
-    const t = baris.trim()
-    if (!t) { tutupParagraf(); continue }
-    if (t === '---') { tutupParagraf(); blok.push({ t: 'halaman' }); continue }
-    if (t === '[ttd]' || t === '[ttd-dua]') { tutupParagraf(); blok.push({ t: t.slice(1, -1) as 'ttd' | 'ttd-dua' }); continue }
-    if (t.startsWith('## ')) { tutupParagraf(); blok.push({ t: 'sub', teks: t.slice(3) }); continue }
-    if (t.startsWith('# ')) { tutupParagraf(); blok.push({ t: 'judul', teks: t.slice(2) }); continue }
-    const pipa = t.indexOf(' | ')
-    if (pipa > 0) {
-      tutupParagraf()
-      const akhir = blok[blok.length - 1]
-      const row: [string, string] = [t.slice(0, pipa).trim(), t.slice(pipa + 3).trim()]
-      if (akhir?.t === 'tabel') akhir.baris.push(row)
-      else blok.push({ t: 'tabel', baris: [row] })
+    const t = mentah.trim()
+
+    // Blok tanda tangan: [tanda-tangan gambar=2 kiri] ... [/tanda-tangan]
+    if (ttd) {
+      if (t === '[/tanda-tangan]') { blok.push({ t: 'tanda-tangan', ttd }); ttd = null } else if (t) ttd.baris.push(t)
+      continue
+    }
+    const buka = /^\[tanda-tangan([^\]]*)\]$/.exec(t)
+    if (buka) {
+      tutup()
+      ttd = { gambar: Number(/gambar=(\d+)/.exec(buka[1])?.[1] ?? 0), kiri: /\bkiri\b/.test(buka[1]), baris: [] }
+      continue
+    }
+
+    // Baris menjorok setelah butir daftar = lanjutan butir tersebut
+    const a = akhir()
+    if (t && /^\s{2,}|^\t/.test(mentah) && a?.t === 'daftar' && !paragraf.length) {
+      a.item[a.item.length - 1].anak.push(t)
+      continue
+    }
+
+    if (!t) { tutup(); continue }
+    if (t === '---') { tutup(); blok.push({ t: 'halaman' }); continue }
+    if (t === '[ttd]' || t === '[ttd-dua]') { tutup(); blok.push({ t: t.slice(1, -1) as 'ttd' | 'ttd-dua' }); continue }
+    if (t.startsWith('## ')) { tutup(); blok.push({ t: 'sub', teks: t.slice(3) }); continue }
+    if (t.startsWith('# ')) { tutup(); blok.push({ t: 'judul', teks: t.slice(2) }); continue }
+
+    const butir = /^\d+[.)]\s+(.*)$/.exec(t)
+    if (butir) {
+      tutup()
+      const b = akhir()
+      if (b?.t === 'daftar') b.item.push({ teks: butir[1], anak: [] })
+      else blok.push({ t: 'daftar', item: [{ teks: butir[1], anak: [] }] })
+      continue
+    }
+
+    const jenisTabel = t.startsWith('|| ') ? 'kotak' : t.includes(' | ') ? 'tabel' : null
+    if (jenisTabel) {
+      tutup()
+      const row = kolom(jenisTabel === 'kotak' ? t.slice(3) : t)
+      const b = akhir()
+      if (b?.t === jenisTabel) b.baris.push(row)
+      else blok.push({ t: jenisTabel, baris: [row] })
       continue
     }
     paragraf.push(t)
   }
-  tutupParagraf()
+  tutup()
+  if (ttd) blok.push({ t: 'tanda-tangan', ttd })
   return blok
 }
 
-export default function Dokumen({ template, variabel, set }: { template: string; variabel: Record<string, string>; set: Pengaturan }) {
-  const blok = urai(template)
+function TabelTitikDua({ baris, v }: { baris: string[][]; v: V }) {
   return (
-    <article className="kertas" aria-label="Pratinjau dokumen">
-      <header className="kop">
-        <div className="kop-nama">{set.perusahaan_nama}</div>
-        <div>{set.perusahaan_alamat}</div>
-        <div>{set.perusahaan_kontak}</div>
-      </header>
+    <table className="surat-tabel">
+      <tbody>
+        {baris.map(([k, ...nilai], j) => (
+          <tr key={j}><td>{isi(k, v)}</td><td>:</td><td>{isi(nilai.join(' | '), v)}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
+function TandaTangan({ ttd, v, gambarTtd }: { ttd: Ttd; v: V; gambarTtd: boolean }) {
+  const iNama = ttd.baris.findIndex((b) => b.startsWith('@'))
+  const kepala = (iNama < 0 ? [] : ttd.baris.slice(0, iNama)).map(kolom)
+  const nama = iNama < 0 ? [] : kolom(ttd.baris[iNama].slice(1))
+  const bawah = (iNama < 0 ? ttd.baris : ttd.baris.slice(iNama + 1)).map(kolom)
+  const n = Math.max(1, nama.length, ...kepala.map((k) => k.length), ...bawah.map((k) => k.length))
+  return (
+    <div className={`blok-ttd ${ttd.kiri ? 'ttd-kiri' : ''}`} style={{ gridTemplateColumns: `repeat(${n}, 1fr)` }}>
+      {Array.from({ length: n }, (_, c) => (
+        <div key={c} className="ttd-kolom">
+          {kepala.map((k, i) => <div key={i}>{isi(k[c] ?? '', v)}</div>)}
+          <div className="ttd-ruang">
+            {gambarTtd && ttd.gambar === c + 1 && <img src="/api/berkas/ttd" alt="Tanda tangan" className="ttd-gambar" />}
+          </div>
+          {nama[c] !== undefined && <div className="ttd-nama">{isi(nama[c], v)}</div>}
+          {bawah.map((k, i) => <div key={i}>{isi(k[c] ?? '', v)}</div>)}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+type Props = { template: string; variabel: V; set: Pengaturan; kop?: boolean; ttd?: boolean }
+
+export default function Dokumen({ template, variabel, set, kop = false, ttd = false }: Props) {
+  const blok = urai(template)
+  const konten = (
       <div className="surat-isi">
         {blok.map((b, i) => {
           switch (b.t) {
             case 'judul': return <h2 key={i} className="dok-judul">{isi(b.teks, variabel)}</h2>
             case 'sub': return <h3 key={i} className="dok-sub">{isi(b.teks, variabel)}</h3>
             case 'p': return <p key={i} className="dok-p">{isi(b.teks, variabel)}</p>
-            case 'tabel':
+            case 'tabel': return <TabelTitikDua key={i} baris={b.baris} v={variabel} />
+            case 'kotak':
               return (
-                <table key={i} className="surat-tabel">
+                <table key={i} className="dok-kotak">
                   <tbody>
-                    {b.baris.map(([k, v], j) => (
-                      <tr key={j}><td>{isi(k, variabel)}</td><td>:</td><td>{isi(v, variabel)}</td></tr>
-                    ))}
+                    {b.baris.map((r, j) => {
+                      const Sel = j === 0 ? 'th' : 'td'
+                      return <tr key={j}>{r.map((c, k) => <Sel key={k}>{isi(c, variabel)}</Sel>)}</tr>
+                    })}
                   </tbody>
                 </table>
               )
+            case 'daftar':
+              return (
+                <ol key={i} className="dok-daftar">
+                  {b.item.map((it, j) => (
+                    <li key={j}>
+                      {isi(it.teks, variabel)}
+                      {it.anak.length > 0 && (it.anak.every((x) => x.includes(' | '))
+                        ? <TabelTitikDua baris={it.anak.map(kolom)} v={variabel} />
+                        : it.anak.map((x, k) => <div key={k}>{isi(x, variabel)}</div>))}
+                    </li>
+                  ))}
+                </ol>
+              )
+            case 'tanda-tangan': return <TandaTangan key={i} ttd={b.ttd} v={variabel} gambarTtd={ttd} />
             case 'halaman': return <div key={i} className="ganti-halaman" aria-hidden />
             case 'ttd':
               return (
@@ -105,6 +195,31 @@ export default function Dokumen({ template, variabel, set }: { template: string;
           }
         })}
       </div>
+  )
+
+  if (!kop) {
+    return (
+      <article className="kertas dok" aria-label="Pratinjau dokumen">
+        <header className="kop">
+          <div className="kop-nama">{set.perusahaan_nama}</div>
+          <div>{set.perusahaan_alamat}</div>
+          <div>{set.perusahaan_kontak}</div>
+        </header>
+        {konten}
+      </article>
+    )
+  }
+
+  // Kop berupa gambar A4 penuh. thead/tfoot kosong berulang di tiap halaman cetak
+  // sehingga isi tidak menimpa bagian atas dan bawah kop.
+  return (
+    <article className="kertas dok dengan-kop" aria-label="Pratinjau dokumen">
+      <img src="/api/berkas/kop" alt="" className="kop-latar" />
+      <table className="halaman-kop">
+        <thead><tr><td className="ruang-atas" /></tr></thead>
+        <tfoot><tr><td className="ruang-bawah" /></tr></tfoot>
+        <tbody><tr><td className="isi-kop">{konten}</td></tr></tbody>
+      </table>
     </article>
   )
 }

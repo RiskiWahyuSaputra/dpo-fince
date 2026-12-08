@@ -46,9 +46,10 @@ export default function KemitraanDetail() {
       <div className="panel dok-panel">
         <h2 className="judul-panel">Generate dokumen</h2>
         <div className="form-baris">
-          <Link to={`/kemitraan/${k.id}/dokumen/FPPK`} className="btn-utama">FPPK</Link>
-          <Link to={`/kemitraan/${k.id}/dokumen/MOU`} className="btn-utama">MOU</Link>
-          <Link to={`/kemitraan/${k.id}/dokumen/PEMBERITAHUAN`} className="btn-utama">Surat Pemberitahuan</Link>
+          <Link to={`/kemitraan/${k.id}/dokumen/GABUNG`} className="btn-utama">FPPK + Pemberitahuan</Link>
+          <Link to={`/kemitraan/${k.id}/dokumen/FPPK`} className="btn-kedua">FPPK</Link>
+          <Link to={`/kemitraan/${k.id}/dokumen/MOU`} className="btn-kedua">MOU</Link>
+          <Link to={`/kemitraan/${k.id}/dokumen/PEMBERITAHUAN`} className="btn-kedua">Surat Pemberitahuan</Link>
         </div>
       </div>
 

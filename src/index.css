@@ -267,3 +267,43 @@ h1, h2, h3 { line-height: 1.2; margin: 0; }
 .gambar-kop { min-height: 260px; }
 .gambar-ttd { min-height: 120px; }
 .gambar-unggah label.btn-kedua { cursor: pointer; }
+
+/* ---------- Format dokumen kemitraan (mengikuti FPPK asli: Roboto 10pt, kop gambar) ---------- */
+.dok { font-family: 'Roboto', 'Segoe UI', sans-serif; font-size: 10pt; line-height: 1.32; position: relative; }
+.dok.dengan-kop { padding: 0; overflow: hidden; }
+.kop-latar { position: absolute; top: 0; left: 0; width: 210mm; height: 297mm; z-index: 0; pointer-events: none; }
+.halaman-kop { position: relative; z-index: 1; width: 100%; border-collapse: collapse; }
+.halaman-kop > thead td, .halaman-kop > tfoot td { padding: 0; }
+.ruang-atas { height: 35mm; }
+.ruang-bawah { height: 21mm; }
+.halaman-kop td.isi-kop { padding: 0 21mm; vertical-align: top; }
+.dok .dok-judul { font-size: 11pt; text-decoration: none; margin: 0; }
+.dok .dok-judul + .dok-p { font-size: 11pt; margin-bottom: 12px; }
+.dok .dok-sub { font-size: 10pt; margin: 12px 0 5px; }
+.dok .dok-p { margin: 0 0 6px; }
+.dok .surat-isi > .surat-tabel { margin: 0 0 4px; }
+.dok .surat-isi > .surat-tabel td:first-child { min-width: 62mm; }
+.dok .surat-tabel td { padding-bottom: 1px; line-height: 1.32; }
+.dok-kotak { width: 100%; border-collapse: collapse; margin: 2px 0 6px; }
+.dok-kotak th, .dok-kotak td { border: 1px solid #555; padding: 3px 8px; text-align: left; vertical-align: top; }
+.dok-kotak th { background: #f2f2f2; }
+.dok-kotak td:first-child, .dok-kotak th:first-child { width: 38%; }
+.dok-daftar { margin: 2px 0 6px; padding-left: 22px; }
+.dok-daftar li { margin-bottom: 2px; text-align: justify; }
+.dok-daftar .surat-tabel { margin: 3px 0 2px; }
+.dok-daftar .surat-tabel td:first-child { min-width: 34mm; }
+.blok-ttd { display: grid; gap: 24px; text-align: center; margin-top: 8px; break-inside: avoid; }
+.blok-ttd.ttd-kiri { text-align: left; justify-content: start; grid-template-columns: auto !important; }
+.blok-ttd .ttd-ruang { height: 20mm; display: flex; align-items: center; justify-content: center; }
+.blok-ttd.ttd-kiri .ttd-ruang { justify-content: start; }
+.ttd-gambar { max-height: 18mm; max-width: 45mm; }
+.blok-ttd .ttd-nama { font-weight: 700; text-decoration: underline; }
+.tumpuk-kertas { display: grid; gap: 24px; }
+@media screen and (max-width: 1600px) { .dok { zoom: 0.85; } }
+@media print {
+  .tumpuk-kertas { display: block; }
+  .tumpuk-kertas > .kertas + .kertas { break-before: page; }
+  .dok.dengan-kop { page: berkop; overflow: visible; min-height: 0; }
+  .dok.dengan-kop .kop-latar { position: fixed; }
+}
+@page berkop { size: A4; margin: 0; }

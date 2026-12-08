@@ -84,7 +84,7 @@ export async function nomorUrutBerikut(conn?: PoolConnection) {
 
 export const SELECT_KEMITRAAN = `
   SELECT k.*, m.nama, m.nik, m.ttl, m.alamat, m.rt_rw, m.desa, m.kecamatan, m.kab_kota, m.provinsi, m.pekerjaan,
-         m.norek, m.bank, m.atas_nama, p.kode AS paket, c.kode_drm, c.nama AS cabang
+         m.norek, m.bank, m.atas_nama, p.kode AS paket, p.harga_penuh, c.kode_drm, c.nama AS cabang
   FROM kemitraan k
   JOIN mitra m ON m.id = k.mitra_id
   LEFT JOIN paket p ON p.id = k.paket_id
