@@ -23,6 +23,7 @@ Produksi: `npm run build && npm start` (satu server di `PORT`, menyajikan API da
 
 | Menu | Isi |
 | --- | --- |
+| Dashboard | Rekap per tahun: total tagihan, dibayar, sisa, uang diterima, grafik dan tabel per bulan, tagihan belum lunas, kuitansi terbaru |
 | Invoice | Tagihan ke mitra, nomor otomatis `001/F/INV/XII/2026`, rincian beberapa baris, status bayar dari kuitansi terkait |
 | Kuitansi | Bukti terima uang, nomor otomatis `001/F/KUI/XII/2026`, bisa diisi otomatis dari invoice |
 | Pengaturan | Data perusahaan, rekening, penanda tangan, kode formulir, gambar kop / tanda tangan / stempel |

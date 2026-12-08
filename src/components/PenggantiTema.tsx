@@ -1,17 +1,15 @@
 import { useTema } from '../lib/tema'
 import Ikon from './Ikon'
 
-/** Matahari – saklar – bulan, seperti di kepala sidebar Mazer */
+/** Satu tombol: bulan saat terang (ganti ke gelap), matahari saat gelap (ganti ke terang) */
 export default function PenggantiTema() {
   const { tema, ganti } = useTema()
+  const gelap = tema === 'dark'
   return (
-    <div className="pengganti-tema">
-      <Ikon nama="matahari" />
-      <label title="Mode gelap">
-        <input type="checkbox" role="switch" className="saklar" aria-label="Mode gelap"
-          checked={tema === 'dark'} onChange={(e) => ganti(e.target.checked ? 'dark' : 'light')} />
-      </label>
-      <Ikon nama="bulan" />
-    </div>
+    <button type="button" className="pengganti-tema" aria-pressed={gelap}
+      title={gelap ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'} aria-label="Mode gelap"
+      onClick={() => ganti(gelap ? 'light' : 'dark')}>
+      <Ikon nama={gelap ? 'matahari' : 'bulan'} />
+    </button>
   )
 }

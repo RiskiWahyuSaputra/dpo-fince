@@ -7,7 +7,7 @@ import PenggantiTema from './PenggantiTema'
 
 function Merek() {
   return (
-    <Link to="/invoice" className="brand">
+    <Link to="/dashboard" className="brand">
       <img src="/favicon.svg" alt="" width={34} height={34} />
       <span>
         <strong>DPO Fince</strong>
@@ -60,13 +60,7 @@ export default function Layout() {
         </div>
         <nav aria-label="Menu utama">
           <span className="nav-judul">Menu</span>
-          {menu.slice(0, 2).map((m) => (
-            <NavLink key={m.path} to={m.path} className="nav-link">
-              <Ikon nama={m.ikon} />
-              {m.label}
-            </NavLink>
-          ))}
-          {menu.slice(2).map((m) => (
+          {menu.map((m) => (
             <NavLink key={m.path} to={m.path} className="nav-link">
               <Ikon nama={m.ikon} />
               {m.label}

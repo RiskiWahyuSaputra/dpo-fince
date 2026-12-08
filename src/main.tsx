@@ -16,6 +16,7 @@ import '@fontsource/arimo/400.css'
 import '@fontsource/arimo/400-italic.css'
 import '@fontsource/arimo/700.css'
 import '@fontsource/arimo/700-italic.css'
+import 'bootstrap-icons/font/bootstrap-icons.min.css'
 import './index.css'
 // Setelah index.css agar aturan cetak menang atas aturan layar (mis. padding konten)
 import './styles/dokumen.css'

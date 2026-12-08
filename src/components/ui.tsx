@@ -1,4 +1,4 @@
-import Ikon from './Ikon'
+import Ikon, { type NamaIkon } from './Ikon'
 import { Link } from 'react-router-dom'
 import { useState, type ChangeEvent, type ReactNode } from 'react'
 import { angka } from '../lib/format'
@@ -80,11 +80,11 @@ export function AksiBaris({ dasar, nama, onHapus }: { dasar: string; nama: strin
 }
 
 /** Kartu statistik: kotak ikon berwarna + label + nilai */
-export function KartuStat({ ikon, warna, label, nilai }: { ikon: Parameters<typeof Ikon>[0]['nama']; warna: 'ungu' | 'biru' | 'hijau' | 'merah'; label: string; nilai: ReactNode }) {
+export function KartuStat({ ikon, warna, label, nilai }: { ikon: NamaIkon; warna: 'ungu' | 'biru' | 'hijau' | 'merah'; label: string; nilai: ReactNode }) {
   return (
     <div className="stat">
       <span className={`stat-ikon stat-${warna}`}><Ikon nama={ikon} /></span>
-      <div><span>{label}</span><strong>{nilai}</strong></div>
+      <div><span className="stat-label">{label}</span><strong>{nilai}</strong></div>
     </div>
   )
 }

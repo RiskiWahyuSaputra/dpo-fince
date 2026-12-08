@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import { useAuth } from './lib/auth'
 import AkunPage from './pages/AkunPage'
+import DashboardPage from './pages/DashboardPage'
 import InvoiceDetail from './pages/InvoiceDetail'
 import InvoiceForm from './pages/InvoiceForm'
 import InvoicePage from './pages/InvoicePage'
@@ -19,6 +20,7 @@ export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
+        <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/invoice" element={<InvoicePage />} />
         <Route path="/invoice/baru" element={<InvoiceForm />} />
         <Route path="/invoice/:id" element={<InvoiceDetail />} />
@@ -29,7 +31,7 @@ export default function App() {
         <Route path="/kuitansi/:id/ubah" element={<KuitansiForm />} />
         <Route path="/pengaturan" element={<PengaturanPage />} />
         <Route path="/akun" element={<AkunPage />} />
-        <Route path="*" element={<Navigate to="/invoice" replace />} />
+        <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Route>
     </Routes>
   )
