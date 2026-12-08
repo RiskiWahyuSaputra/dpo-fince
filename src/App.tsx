@@ -8,6 +8,7 @@ import KemitraanForm from './pages/KemitraanForm'
 import KemitraanPage from './pages/KemitraanPage'
 import LoginPage from './pages/LoginPage'
 import MasterPage from './pages/MasterPage'
+import RekapPage from './pages/RekapPage'
 import SuratPage from './pages/SuratPage'
 import TemplatePage from './pages/TemplatePage'
 
@@ -25,6 +26,7 @@ export default function App() {
         <Route path="/kemitraan/:id/ubah" element={<KemitraanForm />} />
         <Route path="/kemitraan/:id/dokumen/:jenis" element={<DokumenPage />} />
         <Route path="/cash-in" element={<CashInPage />} />
+        <Route path="/rekap" element={<RekapPage />} />
         <Route path="/template" element={<TemplatePage />} />
         <Route path="/master" element={<MasterPage />} />
         <Route path="/surat" element={<SuratPage />} />

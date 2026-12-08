@@ -17,8 +17,8 @@ const schema = z.object({
 export const SELECT_CASH_IN = `
   SELECT ci.*, c.kode_drm, c.nama AS cabang, k.no_fppk
   FROM cash_in ci
-  LEFT JOIN cabang c ON c.id = ci.cabang_id
-  LEFT JOIN kemitraan k ON k.id = ci.kemitraan_id`
+  LEFT JOIN kemitraan k ON k.id = ci.kemitraan_id
+  LEFT JOIN cabang c ON c.id = COALESCE(ci.cabang_id, k.cabang_id)`
 
 cashInRouter.get('/cash-in', h(async (req) => {
   const { bulan } = z.object({ bulan: z.string().regex(/^\d{4}-\d{2}$/).optional() }).parse(req.query)

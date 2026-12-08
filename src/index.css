@@ -243,3 +243,12 @@ h1, h2, h3 { line-height: 1.2; margin: 0; }
 .ringkas { margin-left: auto; padding: 8px 0; font-size: 1rem; }
 .ringkas strong { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
 .form-baris .field:has(input[type=month]) { flex: 0 1 220px; }
+
+/* ---------- Rekap ---------- */
+.kartu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.kartu { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; display: grid; gap: 4px; }
+.kartu span { color: var(--muted); font-size: 0.85rem; }
+.kartu strong { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.rekap-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; align-items: start; }
+.page-head > a.btn-kedua { grid-row: 1 / span 2; grid-column: 2; }
+@media (max-width: 760px) { .rekap-grid { grid-template-columns: 1fr; } }

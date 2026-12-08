@@ -5,6 +5,7 @@ export const menu: MenuItem[] = [
   { grup: 'Bizdev' },
   { path: '/kemitraan', label: 'Data Kemitraan' },
   { path: '/cash-in', label: 'Cash In' },
+  { path: '/rekap', label: 'Rekap Bulanan' },
   { grup: 'Lainnya' },
   { path: '/surat', label: 'Generate Surat' },
   { grup: 'Pengaturan' },

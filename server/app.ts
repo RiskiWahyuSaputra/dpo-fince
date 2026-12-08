@@ -5,6 +5,7 @@ import { errorHandler } from './lib/http.ts'
 import { cashInRouter } from './routes/cashin.ts'
 import { kemitraanRouter } from './routes/kemitraan.ts'
 import { masterRouter } from './routes/master.ts'
+import { rekapRouter } from './routes/rekap.ts'
 import { templateRouter } from './routes/template.ts'
 
 export function buatApp() {
@@ -19,6 +20,7 @@ export function buatApp() {
   api.use(kemitraanRouter)
   api.use(templateRouter)
   api.use(cashInRouter)
+  api.use(rekapRouter)
   app.use('/api', api)
 
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Endpoint tidak ditemukan' }))
