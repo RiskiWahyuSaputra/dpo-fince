@@ -11,6 +11,8 @@ import KuitansiForm from './pages/KuitansiForm'
 import KuitansiPage from './pages/KuitansiPage'
 import LoginPage from './pages/LoginPage'
 import PengaturanPage from './pages/PengaturanPage'
+import TukarVoucherForm from './pages/TukarVoucherForm'
+import TukarVoucherPage from './pages/TukarVoucherPage'
 
 export default function App() {
   const { pengguna, memuat } = useAuth()
@@ -29,6 +31,9 @@ export default function App() {
         <Route path="/kuitansi/baru" element={<KuitansiForm />} />
         <Route path="/kuitansi/:id" element={<KuitansiDetail />} />
         <Route path="/kuitansi/:id/ubah" element={<KuitansiForm />} />
+        <Route path="/tukar-voucher" element={<TukarVoucherPage />} />
+        <Route path="/tukar-voucher/baru" element={<TukarVoucherForm />} />
+        <Route path="/tukar-voucher/:id/ubah" element={<TukarVoucherForm />} />
         <Route path="/pengaturan" element={<PengaturanPage />} />
         <Route path="/akun" element={<AkunPage />} />
         <Route path="*" element={<Navigate to="/dashboard" replace />} />

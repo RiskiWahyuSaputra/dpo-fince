@@ -6,6 +6,7 @@ import { berkasRouter } from './routes/berkas.ts'
 import { dokumenRouter } from './routes/dokumen.ts'
 import { masterRouter } from './routes/master.ts'
 import { rekapRouter } from './routes/rekap.ts'
+import { voucherRouter } from './routes/voucher.ts'
 
 export function buatApp() {
   const app = express()
@@ -19,6 +20,7 @@ export function buatApp() {
   api.use(dokumenRouter)
   api.use(berkasRouter)
   api.use(rekapRouter)
+  api.use(voucherRouter)
   app.use('/api', api)
 
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Endpoint tidak ditemukan' }))

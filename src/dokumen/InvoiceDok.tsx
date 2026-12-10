@@ -1,3 +1,4 @@
+import { jadwalAngsuran } from '../lib/angsuran'
 import { formatNomor, nominal, tanggalIndo } from '../lib/format'
 import type { InvoiceItem, Pengaturan } from '../lib/types'
 import { Kertas, StempelTtd, useGambar } from './Kertas'
@@ -11,12 +12,15 @@ export type DataInvoice = {
   alamat: string
   ttd_digital: boolean
   item: InvoiceItem[]
+  angsuran_kali?: number | null
+  angsuran_mulai?: string | null
 }
 
 /** Format invoice mengikuti contoh PDF invoice perusahaan */
 export default function InvoiceDok({ d, set }: { d: DataInvoice; set: Pengaturan }) {
   const g = useGambar()
   const total = d.item.reduce((s, it) => s + (Number(it.jumlah) || 0), 0)
+  const jadwal = d.angsuran_kali && d.angsuran_mulai ? jadwalAngsuran(total, d.angsuran_kali, d.angsuran_mulai) : []
   const kontak = [
     set.email_finance && <>email: <b>{set.email_finance}</b></>,
     set.wa_finance && <>WhatsApp: {set.wa_finance}</>,
@@ -61,9 +65,29 @@ export default function InvoiceDok({ d, set }: { d: DataInvoice; set: Pengaturan
         <tfoot><tr><th>TOTAL</th><th className="inv-angka">{nominal(total)}</th><th /></tr></tfoot>
       </table>
 
-      <p className="inv-p">
-        Silakan lakukan pembayaran{d.jatuh_tempo && <> sebelum <b>{tanggalIndo(d.jatuh_tempo)}</b></>} ke rekening berikut:
-      </p>
+      {jadwal.length > 0 ? (
+        <>
+          <p className="inv-p">
+            Tagihan ini dibayar dengan <b>{jadwal.length} kali angsuran</b> setiap bulan, mulai <b>{tanggalIndo(jadwal[0].jatuh_tempo)}</b>
+            {jadwal.length > 12 && <> sampai <b>{tanggalIndo(jadwal[jadwal.length - 1].jatuh_tempo)}</b>, sebesar <b>Rp{nominal(jadwal[0].jumlah)}</b> per angsuran</>}.
+          </p>
+          {jadwal.length <= 12 && (
+            <table className="inv-angsuran">
+              <thead><tr><th>Angsuran</th><th>Jatuh tempo</th><th>Jumlah (Rp)</th></tr></thead>
+              <tbody>
+                {jadwal.map((a) => (
+                  <tr key={a.ke}><td>Ke-{a.ke}</td><td>{tanggalIndo(a.jatuh_tempo)}</td><td className="inv-angka">{nominal(a.jumlah)}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+          <p className="inv-p">Pembayaran angsuran ditransfer ke rekening berikut:</p>
+        </>
+      ) : (
+        <p className="inv-p">
+          Silakan lakukan pembayaran{d.jatuh_tempo && <> sebelum <b>{tanggalIndo(d.jatuh_tempo)}</b></>} ke rekening berikut:
+        </p>
+      )}
       <ul className="inv-rekening">
         <li>
           <b>{set.rekening_bank}</b>

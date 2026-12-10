@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AksiBaris, Field, KartuStat, Kosong } from '../components/ui'
 import { api } from '../lib/api'
+import { jadwalAngsuran } from '../lib/angsuran'
 import { rupiah, tanggalIndo } from '../lib/format'
 import type { Invoice } from '../lib/types'
 import { useData } from '../lib/useData'
@@ -10,6 +11,21 @@ export function statusBayar(total: number, dibayar: number) {
   if (dibayar <= 0) return <span className="label-abu">Belum dibayar</span>
   if (dibayar < total) return <span className="label-kuning">Dibayar sebagian</span>
   return <span className="label-hijau">Lunas</span>
+}
+
+/** Status invoice; kasbon menampilkan angsuran lunas (mis. 2/6) dan tanda terlambat */
+export function statusInvoice(x: Invoice) {
+  const total = Number(x.total), dibayar = Number(x.dibayar)
+  if (!x.angsuran_kali || !x.angsuran_mulai || dibayar >= total) return statusBayar(total, dibayar)
+  const j = jadwalAngsuran(total, x.angsuran_kali, x.angsuran_mulai, dibayar)
+  const lunas = j.filter((a) => a.status === 'lunas').length
+  const telat = j.some((a) => a.status === 'terlambat')
+  return (
+    <span className="status-angsuran">
+      <span className={lunas ? 'label-kuning' : 'label-abu'}>Angsuran {lunas}/{j.length}</span>
+      {telat && <span className="label-merah">Terlambat</span>}
+    </span>
+  )
 }
 
 export default function InvoicePage() {
@@ -56,10 +72,10 @@ export default function InvoicePage() {
                   <tr key={x.id}>
                     <td className="mono kartu-judul"><Link className="tautan" to={`/invoice/${x.id}`}>{x.nomor}</Link></td>
                     <td className="nowrap" data-label="Tanggal">{tanggalIndo(x.tanggal)}</td>
-                    <td data-label="Kepada"><span>{x.sapaan} {x.nama}{x.lokasi && <div className="sub">{x.lokasi}</div>}</span></td>
+                    <td data-label="Kepada"><span>{x.sapaan} {x.nama}{(x.lokasi || x.angsuran_kali) && <div className="sub">{[x.angsuran_kali && `Kasbon ${x.angsuran_kali}× angsuran`, x.lokasi].filter(Boolean).join(' · ')}</div>}</span></td>
                     <td className="angka" data-label="Total">{rupiah(x.total)}</td>
                     <td className="angka" data-label="Dibayar">{rupiah(x.dibayar)}</td>
-                    <td data-label="Status">{statusBayar(Number(x.total), Number(x.dibayar))}</td>
+                    <td data-label="Status">{statusInvoice(x)}</td>
                     <td className="kolom-aksi"><AksiBaris dasar={`/invoice/${x.id}`} nama={`invoice ${x.nomor}`} onHapus={() => hapus(x)} /></td>
                   </tr>
                 ))}

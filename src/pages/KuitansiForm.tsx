@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import KuitansiDok, { nomorKuitansi } from '../dokumen/KuitansiDok'
 import { Field, InputUang, KartuSet, useAksi } from '../components/ui'
+import { angsuranBerikut, jadwalAngsuran } from '../lib/angsuran'
 import { api } from '../lib/api'
 import { hariIni, kapital, rupiah, terbilang } from '../lib/format'
 import type { Invoice, Kuitansi, Pengaturan } from '../lib/types'
@@ -39,12 +40,16 @@ export default function KuitansiForm() {
     ubah('invoice_id', invId)
     if (!invId) return
     const inv = await api.get<Invoice>(`/invoice/${invId}`)
+    const deskripsi = inv.item.map((it) => it.deskripsi).join('; ')
+    // Kasbon: isi dengan sisa angsuran berikutnya, bukan seluruh sisa tagihan
+    const jadwal = inv.angsuran_kali && inv.angsuran_mulai ? jadwalAngsuran(Number(inv.total), inv.angsuran_kali, inv.angsuran_mulai, Number(inv.dibayar)) : []
+    const berikut = angsuranBerikut(jadwal)
     setF((x) => ({
       ...x,
       invoice_id: invId,
       nama: inv.nama,
-      untuk_pembayaran: inv.item.map((it) => it.deskripsi).join('; '),
-      jumlah: Math.max(0, inv.total - inv.dibayar) || inv.total,
+      untuk_pembayaran: berikut ? `Angsuran ke-${berikut.ke} dari ${jadwal.length}: ${deskripsi}` : deskripsi,
+      jumlah: berikut ? berikut.jumlah - berikut.terbayar : Math.max(0, inv.total - inv.dibayar) || inv.total,
     }))
   }
   const dariUrl = sp.get('invoice')
@@ -90,7 +95,7 @@ export default function KuitansiForm() {
               <select value={f.invoice_id ?? ''} onChange={(e) => pilihInvoice(e.target.value ? Number(e.target.value) : null)}>
                 <option value="">Tidak terkait invoice</option>
                 {daftarInvoice?.map((inv) => (
-                  <option key={inv.id} value={inv.id}>{inv.nomor} · {inv.nama} · sisa {rupiah(Math.max(0, inv.total - inv.dibayar))}</option>
+                  <option key={inv.id} value={inv.id}>{inv.nomor} · {inv.nama}{inv.angsuran_kali ? ' · kasbon' : ''} · sisa {rupiah(Math.max(0, inv.total - inv.dibayar))}</option>
                 ))}
               </select>
             </Field>

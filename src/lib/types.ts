@@ -13,6 +13,8 @@ export type Invoice = {
   alamat: string
   lokasi: string
   ttd_digital: boolean
+  angsuran_kali: number | null
+  angsuran_mulai: string | null
   total: number
   dibayar: number
   item: InvoiceItem[]
@@ -32,3 +34,18 @@ export type Kuitansi = {
   nomor_invoice: string | null
   ttd_digital: boolean
 }
+
+export type TukarVoucher = {
+  id: number
+  tanggal: string
+  nama: string
+  bank: string
+  no_rekening: string
+  jumlah: number
+  admin_fee_persen: number
+  laba: number
+  dibayarkan: number
+  catatan: string
+}
+
+export type Penukar = { nama: string; bank: string; no_rekening: string; terakhir: string; kali: number }

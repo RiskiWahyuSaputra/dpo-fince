@@ -3,7 +3,8 @@ import { useNavigate, useParams } from 'react-router-dom'
 import InvoiceDok, { nomorInvoice } from '../dokumen/InvoiceDok'
 import { Field, InputUang, KartuSet, useAksi } from '../components/ui'
 import { api } from '../lib/api'
-import { hariIni, rupiah } from '../lib/format'
+import { tambahBulan, jadwalAngsuran } from '../lib/angsuran'
+import { hariIni, rupiah, tanggalIndo } from '../lib/format'
 import type { Invoice, InvoiceItem, Pengaturan } from '../lib/types'
 import { useData } from '../lib/useData'
 
@@ -12,8 +13,10 @@ type Form = Omit<Invoice, 'id' | 'nomor' | 'total' | 'dibayar' | 'kuitansi' | 'n
 const itemKosong: InvoiceItem = { deskripsi: '', jumlah: 0, keterangan: '' }
 const formKosong = (): Form => ({
   tanggal: hariIni(), jatuh_tempo: null, sapaan: 'Bapak', nama: '', alamat: '', lokasi: '',
-  ttd_digital: true, item: [{ ...itemKosong }],
+  ttd_digital: true, item: [{ ...itemKosong }], angsuran_kali: null, angsuran_mulai: null,
 })
+
+const PILIHAN_KALI = [3, 6, 10, 12]
 
 export default function InvoiceForm() {
   const { id } = useParams()
@@ -36,6 +39,14 @@ export default function InvoiceForm() {
   const ubahItem = (i: number, p: Partial<InvoiceItem>) => setF((x) => ({ ...x, item: x.item.map((it, j) => (j === i ? { ...it, ...p } : it)) }))
   const total = f.item.reduce((s, it) => s + it.jumlah, 0)
   const urut = id ? lama?.nomor_urut ?? 0 : urutOtomatis
+
+  const diangsur = f.angsuran_mulai !== null // tetap terbuka walau jumlah angsuran sedang dikosongkan
+  const jadwal = diangsur ? jadwalAngsuran(total, f.angsuran_kali ?? 0, f.angsuran_mulai ?? '') : []
+  const aturAngsuran = (aktif: boolean) => setF((x) => ({
+    ...x,
+    angsuran_kali: aktif ? x.angsuran_kali || 6 : null,
+    angsuran_mulai: aktif ? x.angsuran_mulai || tambahBulan(x.tanggal, 1) : null,
+  }))
 
   const simpan = async (e: FormEvent) => {
     e.preventDefault()
@@ -108,6 +119,38 @@ export default function InvoiceForm() {
               ))}
             </div>
             <button type="button" className="btn-kedua btn-tambah" onClick={() => ubah('item', [...f.item, { ...itemKosong }])}>+ Tambah baris</button>
+          </KartuSet>
+
+          <KartuSet judul="Cara pembayaran" ket="Untuk kasbon, tagihan bisa dibayar dengan angsuran bulanan.">
+            <label className="centang">
+              <input type="checkbox" checked={diangsur} onChange={(e) => aturAngsuran(e.target.checked)} />
+              <span>Kasbon, dibayar dengan angsuran<small>Pembayaran lewat kuitansi otomatis dihitung ke angsuran ke-1, ke-2, dan seterusnya.</small></span>
+            </label>
+            {diangsur && (
+              <>
+                <div className="isian-grid">
+                  <Field label="Jumlah angsuran" bantuan="Berapa kali bayar, 2 sampai 60 kali.">
+                    <input type="number" min={2} max={60} inputMode="numeric" value={f.angsuran_kali ?? ''} required
+                      onChange={(e) => ubah('angsuran_kali', e.target.value ? Number(e.target.value) : 0)} />
+                  </Field>
+                  <Field label="Angsuran pertama" bantuan="Angsuran berikutnya tiap bulan di tanggal yang sama.">
+                    <input type="date" value={f.angsuran_mulai ?? ''} onChange={(e) => ubah('angsuran_mulai', e.target.value)} required />
+                  </Field>
+                </div>
+                <div className="pilihan-cepat" role="group" aria-label="Pilihan cepat jumlah angsuran">
+                  {PILIHAN_KALI.map((n) => (
+                    <button key={n} type="button" className={f.angsuran_kali === n ? 'chip aktif' : 'chip'} onClick={() => ubah('angsuran_kali', n)}>{n}×</button>
+                  ))}
+                </div>
+                {jadwal.length > 0 ? (
+                  <div className="ringkas-angsuran">
+                    <strong>{jadwal.length}× {rupiah(jadwal[0].jumlah)}</strong>
+                    <span>{tanggalIndo(jadwal[0].jatuh_tempo)} s.d. {tanggalIndo(jadwal[jadwal.length - 1].jatuh_tempo)}</span>
+                    {jadwal[jadwal.length - 1].jumlah !== jadwal[0].jumlah && <small>Angsuran terakhir {rupiah(jadwal[jadwal.length - 1].jumlah)} (sisa pembulatan).</small>}
+                  </div>
+                ) : <p className="catatan">Isi rincian tagihan dulu untuk melihat besar angsuran.</p>}
+              </>
+            )}
           </KartuSet>
 
           <KartuSet judul="Tanda tangan">

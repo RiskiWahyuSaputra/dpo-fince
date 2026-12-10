@@ -11,7 +11,7 @@ function Merek() {
       <img src="/favicon.svg" alt="" width={34} height={34} />
       <span>
         <strong>DPO Fince</strong>
-        <small>Invoice & kuitansi</small>
+        <small>Keuangan & voucher</small>
       </span>
     </Link>
   )
@@ -59,12 +59,16 @@ export default function Layout() {
           </button>
         </div>
         <nav aria-label="Menu utama">
-          <span className="nav-judul">Menu</span>
-          {menu.map((m) => (
-            <NavLink key={m.path} to={m.path} className="nav-link">
-              <Ikon nama={m.ikon} />
-              {m.label}
-            </NavLink>
+          {menu.map((g) => (
+            <div key={g.judul} className="nav-grup" role="group" aria-labelledby={`nav-${g.judul}`}>
+              <span className="nav-judul" id={`nav-${g.judul}`}>{g.judul}</span>
+              {g.item.map((m) => (
+                <NavLink key={m.path} to={m.path} className="nav-link">
+                  <Ikon nama={m.ikon} />
+                  {m.label}
+                </NavLink>
+              ))}
+            </div>
           ))}
         </nav>
         <div className="sidebar-kaki">

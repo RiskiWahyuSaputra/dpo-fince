@@ -40,6 +40,8 @@ CREATE TABLE IF NOT EXISTS invoice (
   alamat TEXT NOT NULL,
   lokasi VARCHAR(100) NOT NULL DEFAULT '', -- cabang/kota, dipakai di nama file PDF
   ttd_digital TINYINT(1) NOT NULL DEFAULT 1,
+  angsuran_kali INT NULL,      -- kasbon: dibayar sekian kali angsuran bulanan (NULL = tidak diangsur)
+  angsuran_mulai DATE NULL,    -- jatuh tempo angsuran pertama
   dibuat_pada TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX (tanggal)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
@@ -68,5 +70,21 @@ CREATE TABLE IF NOT EXISTS kuitansi (
   ttd_digital TINYINT(1) NOT NULL DEFAULT 0,
   dibuat_pada TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (invoice_id) REFERENCES invoice(id) ON DELETE SET NULL,
+  INDEX (tanggal)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Tukar saldo voucher: voucher ditukar uang dipotong admin fee; potongan itu laba
+CREATE TABLE IF NOT EXISTS tukar_voucher (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  tanggal DATE NOT NULL,
+  nama VARCHAR(150) NOT NULL,
+  bank VARCHAR(60) NOT NULL,
+  no_rekening VARCHAR(40) NOT NULL,
+  jumlah BIGINT NOT NULL,           -- nilai saldo voucher
+  admin_fee_persen DECIMAL(5,2) NOT NULL,
+  laba BIGINT NOT NULL,             -- jumlah x admin fee
+  dibayarkan BIGINT NOT NULL,       -- jumlah - laba, yang ditransfer
+  catatan VARCHAR(255) NOT NULL DEFAULT '',
+  dibuat_pada TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX (tanggal)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

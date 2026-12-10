@@ -10,6 +10,15 @@ await conn.query(`CREATE DATABASE IF NOT EXISTS \`${config.database}\` CHARACTER
 await conn.changeUser({ database: config.database })
 await conn.query(readFileSync(resolve(import.meta.dirname, 'schema.sql'), 'utf8'))
 
+// Kolom angsuran (kasbon) untuk database yang dibuat sebelum fitur ini
+await conn.query('ALTER TABLE invoice ADD COLUMN IF NOT EXISTS angsuran_kali INT NULL AFTER ttd_digital')
+await conn.query('ALTER TABLE invoice ADD COLUMN IF NOT EXISTS angsuran_mulai DATE NULL AFTER angsuran_kali')
+
+// Kolom lama "diskon" pada tukar voucher berganti nama menjadi "admin fee"
+const [kolomLama] = await conn.query<mysql.RowDataPacket[]>(
+  `SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'tukar_voucher' AND COLUMN_NAME = 'diskon_persen'`, [config.database])
+if (kolomLama.length) await conn.query('ALTER TABLE tukar_voucher CHANGE diskon_persen admin_fee_persen DECIMAL(5,2) NOT NULL')
+
 // Nilai awal; diubah lewat menu Pengaturan
 const pengaturan: Record<string, string> = {
   perusahaan_nama: 'Nama Perusahaan',

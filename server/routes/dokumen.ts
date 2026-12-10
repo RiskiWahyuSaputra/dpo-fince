@@ -62,7 +62,13 @@ const invoiceSchema = z.object({
   lokasi: teks(100).default(''),
   ttd_digital: z.boolean().default(true),
   item: z.array(itemSchema).min(1, 'minimal satu baris').max(30),
-})
+  // Kasbon: jumlah angsuran bulanan dan jatuh tempo angsuran pertama; null = dibayar sekaligus
+  angsuran_kali: z.coerce.number().int().min(2, 'minimal 2 kali').max(60, 'maksimal 60 kali').nullable().optional(),
+  angsuran_mulai: tanggal.nullable().optional(),
+}).refine((d) => !d.angsuran_kali || d.angsuran_mulai, { message: 'tanggal angsuran pertama wajib diisi', path: ['angsuran_mulai'] })
+
+const angsuran = (d: z.infer<typeof invoiceSchema>) =>
+  d.angsuran_kali ? [d.angsuran_kali, d.angsuran_mulai] : [null, null]
 
 const SELECT_INVOICE = `
   SELECT i.*, COALESCE(t.total, 0) AS total, COALESCE(k.dibayar, 0) AS dibayar
@@ -112,9 +118,9 @@ dokumenRouter.post('/invoice', h(async (req) => {
   const id = await dalamTransaksi(async (c) => {
     const n = await nomorDokumen(c, 'invoice', d.tanggal)
     const [r] = await c.query<ResultSetHeader>(
-      `INSERT INTO invoice (nomor_urut, nomor, tanggal, jatuh_tempo, sapaan, nama, alamat, lokasi, ttd_digital)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [n.urut, n.nomor, d.tanggal, d.jatuh_tempo ?? null, d.sapaan, d.nama, d.alamat, d.lokasi, d.ttd_digital])
+      `INSERT INTO invoice (nomor_urut, nomor, tanggal, jatuh_tempo, sapaan, nama, alamat, lokasi, ttd_digital, angsuran_kali, angsuran_mulai)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [n.urut, n.nomor, d.tanggal, d.jatuh_tempo ?? null, d.sapaan, d.nama, d.alamat, d.lokasi, d.ttd_digital, ...angsuran(d)])
     await simpanItem(c, r.insertId, d.item)
     return r.insertId
   })
@@ -129,9 +135,10 @@ dokumenRouter.put('/invoice/:id', h(async (req) => {
     if (!lama.length) throw new HttpError(404, 'Invoice tidak ditemukan')
     const n = await nomorDokumen(c, 'invoice', d.tanggal, lama[0].nomor_urut)
     await c.query(
-      `UPDATE invoice SET nomor_urut = ?, nomor = ?, tanggal = ?, jatuh_tempo = ?, sapaan = ?, nama = ?, alamat = ?, lokasi = ?, ttd_digital = ?
+      `UPDATE invoice SET nomor_urut = ?, nomor = ?, tanggal = ?, jatuh_tempo = ?, sapaan = ?, nama = ?, alamat = ?, lokasi = ?, ttd_digital = ?,
+         angsuran_kali = ?, angsuran_mulai = ?
        WHERE id = ?`,
-      [n.urut, n.nomor, d.tanggal, d.jatuh_tempo ?? null, d.sapaan, d.nama, d.alamat, d.lokasi, d.ttd_digital, id])
+      [n.urut, n.nomor, d.tanggal, d.jatuh_tempo ?? null, d.sapaan, d.nama, d.alamat, d.lokasi, d.ttd_digital, ...angsuran(d), id])
     await simpanItem(c, id, d.item)
   })
 }))

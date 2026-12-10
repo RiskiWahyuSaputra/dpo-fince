@@ -75,3 +75,11 @@ export function formatNomor(urut: number, tanggal: string, jenis: 'INV' | 'KUI')
   if (!urut || !y || !m) return ''
   return `${String(urut).padStart(3, '0')}/F/${jenis}/${ROMAWI[Number(m) - 1]}/${y}`
 }
+
+/** Pilihan admin fee tukar voucher (%). Samakan dengan ADMIN_FEE_VOUCHER di server/routes/voucher.ts */
+export const ADMIN_FEE_VOUCHER = [1, 2]
+
+/** Laba tukar voucher = jumlah x admin fee (dibulatkan seperti di server) */
+export function labaVoucher(jumlah: number, feePersen: number): number {
+  return Math.round((jumlah * feePersen) / 100)
+}

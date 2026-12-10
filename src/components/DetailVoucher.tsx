@@ -1,0 +1,46 @@
+import { useEffect, useRef } from 'react'
+import { Link } from 'react-router-dom'
+import { tanggalIndo } from '../lib/format'
+import type { TukarVoucher } from '../lib/types'
+import Ikon from './Ikon'
+import RincianVoucher from './RincianVoucher'
+
+/** Pop-up detail satu tukar voucher, dibuka dari tombol Lihat di tabel */
+export default function DetailVoucher({ v, onTutup, onHapus }: { v: TukarVoucher | null; onTutup: () => void; onHapus: (v: TukarVoucher) => void }) {
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    if (v && !ref.current?.open) ref.current?.showModal()
+    if (!v && ref.current?.open) ref.current.close()
+  }, [v])
+
+  return (
+    <dialog ref={ref} className="dialog-konfirmasi dialog-detail" aria-labelledby="judul-detail"
+      onClose={onTutup} onClick={(e) => e.target === ref.current && ref.current?.close()}>
+      {v && (
+        <div className="dialog-form">
+          <header className="detail-kepala">
+            <span className="stat-ikon stat-ungu"><Ikon nama="voucher" /></span>
+            <div>
+              <h2 id="judul-detail">{v.nama}</h2>
+              <p>Tukar voucher · {tanggalIndo(v.tanggal)}</p>
+            </div>
+            <button type="button" className="notif-tutup" onClick={() => ref.current?.close()} aria-label="Tutup"><Ikon nama="tutup" /></button>
+          </header>
+
+          <dl className="detail-rekening">
+            <div><dt>Bank</dt><dd>{v.bank}</dd></div>
+            <div><dt>No. rekening</dt><dd className="mono">{v.no_rekening}</dd></div>
+            {v.catatan && <div className="lebar"><dt>Catatan</dt><dd>{v.catatan}</dd></div>}
+          </dl>
+
+          <RincianVoucher jumlah={Number(v.jumlah)} fee={Number(v.admin_fee_persen)} nama={v.nama} />
+
+          <div className="detail-aksi">
+            <button type="button" className="btn-teks-bahaya" onClick={() => onHapus(v)}><Ikon nama="hapus" />Hapus</button>
+            <Link className="btn-utama" to={`/tukar-voucher/${v.id}/ubah`}><Ikon nama="ubah" />Ubah</Link>
+          </div>
+        </div>
+      )}
+    </dialog>
+  )
+}

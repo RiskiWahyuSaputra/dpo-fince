@@ -1,4 +1,4 @@
-// Rekap untuk dashboard: ringkasan setahun, per bulan, tagihan belum lunas, kuitansi terbaru.
+// Rekap untuk dashboard: ringkasan setahun (termasuk laba tukar voucher), per bulan, tagihan belum lunas, kuitansi terbaru.
 import { Router } from 'express'
 import { z } from 'zod'
 import { rows } from '../db.ts'
@@ -24,16 +24,22 @@ rekapRouter.get('/rekap', h(async (req) => {
   const kuitansiBulan = await rows<{ bulan: number; jumlah: number; total: number; terkait: number }>(
     `SELECT MONTH(tanggal) AS bulan, COUNT(*) AS jumlah, SUM(jumlah) AS total, SUM(invoice_id IS NOT NULL) AS terkait
      FROM kuitansi WHERE YEAR(tanggal) = ? GROUP BY MONTH(tanggal)`, [tahun])
+  const voucherBulan = await rows<{ bulan: number; jumlah: number; laba: number; saldo: number; ditransfer: number }>(
+    `SELECT MONTH(tanggal) AS bulan, COUNT(*) AS jumlah, SUM(laba) AS laba, SUM(jumlah) AS saldo, SUM(dibayarkan) AS ditransfer
+     FROM tukar_voucher WHERE YEAR(tanggal) = ? GROUP BY MONTH(tanggal)`, [tahun])
 
   const bulanan = Array.from({ length: 12 }, (_, i) => {
     const inv = invoice.filter((x) => Number(String(x.tanggal).slice(5, 7)) === i + 1)
     const kw = kuitansiBulan.find((x) => angka(x.bulan) === i + 1)
+    const vc = voucherBulan.find((x) => angka(x.bulan) === i + 1)
     return {
       bulan: i + 1,
       jumlah_invoice: inv.length,
       tagihan: inv.reduce((s, x) => s + angka(x.total), 0),
       jumlah_kuitansi: angka(kw?.jumlah),
       diterima: angka(kw?.total),
+      jumlah_voucher: angka(vc?.jumlah),
+      laba_voucher: angka(vc?.laba),
     }
   })
 
@@ -45,8 +51,10 @@ rekapRouter.get('/rekap', h(async (req) => {
     `SELECT *, total - dibayar AS sisa FROM (${INVOICE_DENGAN_BAYAR}) x WHERE total > dibayar ORDER BY tanggal, id LIMIT 8`)
   const kuitansiTerbaru = await rows(
     `SELECT id, nomor, tanggal, nama, jumlah, untuk_pembayaran FROM kuitansi ORDER BY tanggal DESC, nomor_urut DESC LIMIT 6`)
+  const voucherTerbaru = await rows(
+    `SELECT id, tanggal, nama, bank, jumlah, admin_fee_persen, laba FROM tukar_voucher ORDER BY tanggal DESC, id DESC LIMIT 6`)
   const tahunAda = await rows<{ tahun: number }>(
-    `SELECT DISTINCT YEAR(tanggal) AS tahun FROM invoice UNION SELECT DISTINCT YEAR(tanggal) FROM kuitansi`)
+    `SELECT DISTINCT YEAR(tanggal) AS tahun FROM invoice UNION SELECT DISTINCT YEAR(tanggal) FROM kuitansi UNION SELECT DISTINCT YEAR(tanggal) FROM tukar_voucher`)
 
   return {
     tahun,
@@ -60,10 +68,15 @@ rekapRouter.get('/rekap', h(async (req) => {
       belum_lunas: invoice.length - lunas,
       jumlah_kuitansi: kuitansiBulan.reduce((s, x) => s + angka(x.jumlah), 0),
       diterima: kuitansiBulan.reduce((s, x) => s + angka(x.total), 0),
+      jumlah_voucher: voucherBulan.reduce((s, x) => s + angka(x.jumlah), 0),
+      laba_voucher: voucherBulan.reduce((s, x) => s + angka(x.laba), 0),
+      saldo_voucher: voucherBulan.reduce((s, x) => s + angka(x.saldo), 0),
+      ditransfer_voucher: voucherBulan.reduce((s, x) => s + angka(x.ditransfer), 0),
       kuitansi_lepas: kuitansiBulan.reduce((s, x) => s + angka(x.jumlah) - angka(x.terkait), 0),
     },
     bulanan,
     belum_lunas: belumLunas.map((x) => ({ ...x, total: angka(x.total), dibayar: angka(x.dibayar), sisa: angka(x.sisa) })),
     kuitansi_terbaru: kuitansiTerbaru.map((x) => ({ ...x, jumlah: angka(x.jumlah) })),
+    voucher_terbaru: voucherTerbaru.map((x) => ({ ...x, jumlah: angka(x.jumlah), laba: angka(x.laba), admin_fee_persen: angka(x.admin_fee_persen) })),
   }
 }))

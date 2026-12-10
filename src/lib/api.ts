@@ -28,3 +28,20 @@ export const api = {
   put: <T>(url: string, body?: unknown) => req<T>('PUT', url, body),
   del: <T>(url: string) => req<T>('DELETE', url),
 }
+
+/** Unduh file dari API (nama file dari header Content-Disposition) */
+export async function unduh(url: string): Promise<string> {
+  const res = await fetch(`/api${url}`, { credentials: 'same-origin' })
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}))
+    if (res.status === 401) window.dispatchEvent(new Event('sesi-habis'))
+    throw new ApiError(res.status, data.error ?? `Gagal mengunduh (${res.status})`)
+  }
+  const cd = res.headers.get('Content-Disposition') ?? ''
+  const nama = decodeURIComponent(cd.match(/filename\*=UTF-8''([^;]+)/)?.[1] ?? cd.match(/filename="([^"]+)"/)?.[1] ?? 'unduhan')
+  const href = URL.createObjectURL(await res.blob())
+  const a = Object.assign(document.createElement('a'), { href, download: nama })
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(href), 1000)
+  return nama
+}
