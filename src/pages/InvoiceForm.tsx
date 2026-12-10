@@ -156,7 +156,7 @@ export default function InvoiceForm() {
           <KartuSet judul="Tanda tangan">
             <label className="centang">
               <input type="checkbox" checked={f.ttd_digital} onChange={(e) => ubah('ttd_digital', e.target.checked)} />
-              <span>Tampilkan tanda tangan dan stempel digital<small>Gambar diambil dari Pengaturan.</small></span>
+              <span>Tampilkan tanda tangan dan stempel digital<small>Gambar diambil dari menu Template Surat.</small></span>
             </label>
           </KartuSet>
 

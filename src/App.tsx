@@ -32,7 +32,8 @@ export default function App() {
         <Route path="/tukar-voucher" element={<TukarVoucherPage />} />
         <Route path="/tukar-voucher/baru" element={<TukarVoucherForm />} />
         <Route path="/tukar-voucher/:id/ubah" element={<TukarVoucherForm />} />
-        <Route path="/pengaturan" element={<PengaturanPage />} />
+        <Route path="/template-surat" element={<PengaturanPage />} />
+        <Route path="/pengaturan" element={<Navigate to="/template-surat" replace />} />
         <Route path="/akun" element={<AkunPage />} />
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Route>

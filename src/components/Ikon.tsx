@@ -4,6 +4,7 @@ const KELAS = {
   invoice: 'bi-file-earmark-text-fill',
   kuitansi: 'bi-receipt-cutoff',
   pengaturan: 'bi-gear-fill',
+  template: 'bi-file-earmark-richtext-fill',
   voucher: 'bi-ticket-perforated-fill',
   laba: 'bi-graph-up-arrow',
   excel: 'bi-file-earmark-spreadsheet',

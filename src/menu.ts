@@ -1,5 +1,5 @@
 // Daftar menu sidebar, dikelompokkan per bagian. Tambah menu baru cukup di sini + route di App.tsx.
-export type IkonMenu = 'dashboard' | 'invoice' | 'kuitansi' | 'voucher' | 'pengaturan'
+export type IkonMenu = 'dashboard' | 'invoice' | 'kuitansi' | 'voucher' | 'template'
 export type MenuItem = { path: string; label: string; ikon: IkonMenu }
 export type GrupMenu = { judul: string; item: MenuItem[] }
 
@@ -13,5 +13,6 @@ export const menu: GrupMenu[] = [
     ],
   },
   { judul: 'Transaksi', item: [{ path: '/tukar-voucher', label: 'Tukar Voucher', ikon: 'voucher' }] },
-  { judul: 'Sistem', item: [{ path: '/pengaturan', label: 'Pengaturan', ikon: 'pengaturan' }] },
+  // Kop surat, tanda tangan, stempel, dan data perusahaan yang tercetak di invoice & kuitansi
+  { judul: 'Pengaturan', item: [{ path: '/template-surat', label: 'Template Surat', ikon: 'template' }] },
 ]

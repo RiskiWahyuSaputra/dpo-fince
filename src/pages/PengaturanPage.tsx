@@ -87,7 +87,7 @@ export default function PengaturanPage() {
     if (await aksi.jalankan(async () => {
       await api.put('/pengaturan', form)
       setData(form)
-    })) setSukses('Pengaturan tersimpan')
+    })) setSukses('Template surat tersimpan')
   }
 
   const berubah = Boolean(data) && BAGIAN.some((b) => b.isian.some((i) => (form[i.k] ?? '') !== (data?.[i.k] ?? '')))
@@ -96,8 +96,8 @@ export default function PengaturanPage() {
   return (
     <section>
       <header className="page-head">
-        <h1>Pengaturan</h1>
-        <p>Data dan gambar yang tercetak di invoice dan kuitansi. Contoh dokumen di samping ikut berubah saat Anda mengetik.</p>
+        <h1>Template Surat</h1>
+        <p>Kop surat, tanda tangan, stempel, dan data perusahaan yang tercetak di invoice dan kuitansi. Contoh dokumen ikut berubah saat Anda mengetik.</p>
       </header>
       <div className="surat-grid pengaturan-grid">
         <div className="pengaturan-kolom">
