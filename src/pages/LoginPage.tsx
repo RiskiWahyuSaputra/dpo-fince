@@ -40,7 +40,7 @@ export default function LoginPage() {
       <main className="login-kolom">
         <form className="login-card" onSubmit={submit}>
           <div className="brand">
-            <img src="/favicon.svg" alt="" width={42} height={42} />
+            <img className="logo-aplikasi" src="/icons/logo.png" alt="" width={42} height={42} />
             <span><strong>DPO Finance</strong><small>Keuangan & voucher</small></span>
           </div>
 

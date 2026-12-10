@@ -8,7 +8,7 @@ import PenggantiTema from './PenggantiTema'
 function Merek() {
   return (
     <Link to="/dashboard" className="brand">
-      <img src="/favicon.svg" alt="" width={34} height={34} />
+      <img className="logo-aplikasi" src="/icons/logo.png" alt="" width={34} height={34} />
       <span>
         <strong>DPO Finance</strong>
         <small>Keuangan & voucher</small>
