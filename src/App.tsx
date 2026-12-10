@@ -3,10 +3,8 @@ import Layout from './components/Layout'
 import { useAuth } from './lib/auth'
 import AkunPage from './pages/AkunPage'
 import DashboardPage from './pages/DashboardPage'
-import InvoiceDetail from './pages/InvoiceDetail'
 import InvoiceForm from './pages/InvoiceForm'
 import InvoicePage from './pages/InvoicePage'
-import KuitansiDetail from './pages/KuitansiDetail'
 import KuitansiForm from './pages/KuitansiForm'
 import KuitansiPage from './pages/KuitansiPage'
 import LoginPage from './pages/LoginPage'
@@ -25,11 +23,11 @@ export default function App() {
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/invoice" element={<InvoicePage />} />
         <Route path="/invoice/baru" element={<InvoiceForm />} />
-        <Route path="/invoice/:id" element={<InvoiceDetail />} />
+        <Route path="/invoice/:id" element={<InvoicePage />} />
         <Route path="/invoice/:id/ubah" element={<InvoiceForm />} />
         <Route path="/kuitansi" element={<KuitansiPage />} />
         <Route path="/kuitansi/baru" element={<KuitansiForm />} />
-        <Route path="/kuitansi/:id" element={<KuitansiDetail />} />
+        <Route path="/kuitansi/:id" element={<KuitansiPage />} />
         <Route path="/kuitansi/:id/ubah" element={<KuitansiForm />} />
         <Route path="/tukar-voucher" element={<TukarVoucherPage />} />
         <Route path="/tukar-voucher/baru" element={<TukarVoucherForm />} />

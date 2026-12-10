@@ -97,6 +97,17 @@
 
 @page { size: A4; margin: 0; }
 @media print {
+  /* Pop-up dokumen terbuka: cetak isinya saja, sembunyikan halaman di belakangnya */
+  body.dialog-dok-terbuka .content > section > :not(dialog.dialog-dok) { display: none !important; }
+  .dialog-dok {
+    position: static !important; display: block !important; width: auto !important; height: auto !important;
+    max-width: none !important; max-height: none !important; margin: 0 !important; padding: 0 !important;
+    border: 0 !important; border-radius: 0 !important; box-shadow: none !important; overflow: visible !important;
+    background: #fff !important; animation: none !important;
+  }
+  .dialog-dok::backdrop { display: none; }
+  .dok-isi { padding: 0 !important; overflow: visible !important; }
+  .dok-isi > .pratinjau { max-width: none; }
   html, body, .shell, .content { background: #fff !important; }
   .sidebar, .bilah-atas, .tirai, .page-head, .layar-saja, .pesan-error { display: none !important; }
   .shell { display: block; }

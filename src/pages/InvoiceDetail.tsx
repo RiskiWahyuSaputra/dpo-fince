@@ -1,23 +1,32 @@
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
+import DialogDokumen from '../components/DialogDokumen'
+import Ikon from '../components/Ikon'
 import InvoiceDok from '../dokumen/InvoiceDok'
 import { Pesan, useAksi } from '../components/ui'
 import { api } from '../lib/api'
 import { angsuranBerikut, jadwalAngsuran, LABEL_STATUS } from '../lib/angsuran'
 import { cetak } from '../lib/cetak'
+import { useNotifikasi } from '../lib/notifikasi'
 import { rupiah, tanggalIndo } from '../lib/format'
 import type { Invoice, Pengaturan } from '../lib/types'
 import { useData } from '../lib/useData'
 import { statusInvoice } from './InvoicePage'
 
-export default function InvoiceDetail() {
+/** Pop-up detail invoice, dibuka dari daftar invoice lewat alamat /invoice/:id */
+export default function InvoiceDetail({ onTutup, onBerubah }: { onTutup: () => void; onBerubah: () => void }) {
   const { id } = useParams()
-  const nav = useNavigate()
   const { data: inv, error } = useData<Invoice>(`/invoice/${id}`)
   const { data: set } = useData<Pengaturan>('/pengaturan')
   const aksi = useAksi()
+  const { beritahu, konfirmasi } = useNotifikasi()
 
-  if (error) return <p className="pesan-error">{error}</p>
-  if (!inv || !set) return <p className="catatan">Memuat…</p>
+  if (error || !inv || !set) {
+    return (
+      <DialogDokumen judul="Invoice" onTutup={onTutup}>
+        {error ? <p className="pesan-error">{error}</p> : <p className="catatan">Memuat…</p>}
+      </DialogDokumen>
+    )
+  }
 
   const total = Number(inv.total), dibayar = Number(inv.dibayar)
   const jadwal = inv.angsuran_kali && inv.angsuran_mulai ? jadwalAngsuran(total, inv.angsuran_kali, inv.angsuran_mulai, dibayar) : []
@@ -29,23 +38,25 @@ export default function InvoiceDetail() {
   // Mengikuti nama file contoh: "001_F_INV_XII_2026 - Nama- Lokasi"
   const namaFile = `${inv.nomor.replaceAll('/', '_')} - ${inv.nama}${inv.lokasi ? `- ${inv.lokasi}` : ''}`
   const hapus = async () => {
-    if (!confirm(`Hapus invoice ${inv.nomor}? Kuitansi yang terkait tetap ada, tapi tidak lagi terhubung.`)) return
-    if (await aksi.jalankan(() => api.del(`/invoice/${inv.id}`))) nav('/invoice')
+    const ya = await konfirmasi({ judul: 'Hapus invoice?', pesan: <>Invoice <strong>{inv.nomor}</strong> ({inv.nama}) akan dihapus. Kuitansi yang terkait tetap ada, tapi tidak lagi terhubung.</> })
+    if (!ya || !(await aksi.jalankan(() => api.del(`/invoice/${inv.id}`)))) return
+    beritahu('Invoice dihapus', `${inv.nomor} · ${inv.nama}`)
+    onBerubah()
+    onTutup()
   }
 
   return (
-    <section>
-      <header className="page-head layar-saja">
-        <h1 className="mono">{inv.nomor}</h1>
-        <p>{inv.sapaan} {inv.nama} · {rupiah(inv.total)} · {statusInvoice(inv)}</p>
-        <div className={jadwal.length ? 'aksi-kepala hapus-sebaris' : 'aksi-kepala'}>
-          <button className="btn-utama" onClick={() => cetak(namaFile)}>Cetak / Simpan PDF</button>
-          {/* Kasbon: tombol bayar ada di panel jadwal angsuran */}
-          {!jadwal.length && <Link className="btn-kedua" to={`/kuitansi/baru?invoice=${inv.id}`}>Buat kuitansi</Link>}
-          <Link className="btn-kedua" to={`/invoice/${inv.id}/ubah`}>Ubah</Link>
-          <button className="btn-kedua btn-bahaya" onClick={hapus}>Hapus</button>
-        </div>
-      </header>
+    <DialogDokumen
+      judul={<span className="mono">{inv.nomor}</span>}
+      sub={<>{inv.sapaan} {inv.nama} · {rupiah(inv.total)} {statusInvoice(inv)}</>}
+      onTutup={onTutup}
+      aksi={<>
+        <button className="btn-utama" onClick={() => cetak(namaFile)}><Ikon nama="pdf" />Cetak / PDF</button>
+        {/* Kasbon: tombol bayar ada di panel jadwal angsuran */}
+        {!jadwal.length && <Link className="btn-kedua" to={`/kuitansi/baru?invoice=${inv.id}`}><Ikon nama="kuitansi" />Buat kuitansi</Link>}
+        <Link className="btn-kedua" to={`/invoice/${inv.id}/ubah`}><Ikon nama="ubah" />Ubah</Link>
+        <button className="btn-kedua btn-bahaya" onClick={hapus}><Ikon nama="hapus" />Hapus</button>
+      </>}>
       <Pesan error={aksi.error} />
       {jadwal.length > 0 && (
         <div className="panel layar-saja ruang-bawah-panel">
@@ -98,6 +109,6 @@ export default function InvoiceDetail() {
         </div>
       )}
       <InvoiceDok set={set} d={inv} />
-    </section>
+    </DialogDokumen>
   )
 }

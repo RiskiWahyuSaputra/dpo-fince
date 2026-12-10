@@ -722,3 +722,34 @@ html.tema-berganti, html.tema-berganti * {
   .angsuran-kepala .btn-utama { width: 100%; }
   .aksi-kepala.hapus-sebaris > .btn-bahaya { grid-column: auto; }
 }
+
+/* Pop-up dokumen (lihat invoice / kuitansi) */
+.dialog-dok {
+  border: 0; padding: 0; margin: auto; width: min(1100px, calc(100vw - 48px)); height: calc(100dvh - 48px);
+  max-width: none; max-height: none; border-radius: var(--radius); background: var(--bg); color: var(--text);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.25); overflow: hidden;
+}
+.dialog-dok[open] { display: flex; flex-direction: column; animation: dialog-masuk 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.15); }
+.dialog-dok::backdrop { background: var(--tirai); backdrop-filter: blur(3px); }
+.dok-kepala { display: flex; align-items: center; gap: 12px; padding: 14px 16px 14px 22px; background: var(--panel); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.dok-judul { flex: 1 1 260px; min-width: 0; }
+.dok-judul h2 { font-size: 1.1rem; overflow-wrap: anywhere; }
+.dok-sub { margin-top: 2px; color: var(--muted); font-size: 0.88rem; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.dok-aksi { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.dok-aksi :is(.btn-utama, .btn-kedua) { min-height: 38px; padding: 0 14px; font-size: 0.88rem; }
+.dok-aksi .ikon { font-size: 0.95rem; }
+.dok-tutup { border: 0; background: none; color: var(--muted); width: 38px; height: 38px; border-radius: var(--radius-kecil); cursor: pointer; display: grid; place-items: center; flex-shrink: 0; }
+.dok-tutup:hover { background: var(--nav-hover); color: var(--heading); }
+.dok-isi { flex: 1; overflow-y: auto; padding: 20px; overscroll-behavior: contain; }
+.dok-isi > .pratinjau { max-width: 794px; margin-inline: auto; }
+.dok-isi > .panel { max-width: 794px; margin-inline: auto; }
+@media (prefers-reduced-motion: reduce) { .dialog-dok[open] { animation: none; } }
+@media (max-width: 719px) {
+  .dialog-dok { width: 100vw; height: 100dvh; border-radius: 0; }
+  .dok-kepala { padding: 10px 8px 12px 14px; gap: 8px; }
+  .dok-judul { flex: 1 1 0; order: 1; }
+  .dok-tutup { order: 2; }
+  .dok-aksi { order: 3; flex-basis: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; }
+  .dok-aksi :is(.btn-utama, .btn-kedua) { padding: 0 8px; gap: 5px; font-size: 0.84rem; }
+  .dok-isi { padding: 12px; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+}

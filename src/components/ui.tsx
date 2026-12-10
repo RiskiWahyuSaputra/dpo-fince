@@ -74,7 +74,7 @@ export function AksiBaris({ dasar, nama, onHapus, onLihat }: { dasar: string; na
     <div className="aksi-baris">
       {onLihat
         ? <button type="button" className="tombol-ikon" onClick={onLihat} title="Lihat" aria-label={`Lihat ${nama}`}><Ikon nama="lihat" /><span>Lihat</span></button>
-        : <Link className="tombol-ikon" to={dasar} title="Lihat" aria-label={`Lihat ${nama}`}><Ikon nama="lihat" /><span>Lihat</span></Link>}
+        : <Link className="tombol-ikon" to={dasar} state={{ dariDaftar: true }} title="Lihat" aria-label={`Lihat ${nama}`}><Ikon nama="lihat" /><span>Lihat</span></Link>}
       <Link className="tombol-ikon" to={`${dasar}/ubah`} title="Ubah" aria-label={`Ubah ${nama}`}><Ikon nama="ubah" /><span>Ubah</span></Link>
       <button type="button" className="tombol-ikon bahaya" onClick={onHapus} title="Hapus" aria-label={`Hapus ${nama}`}><Ikon nama="hapus" /><span>Hapus</span></button>
     </div>

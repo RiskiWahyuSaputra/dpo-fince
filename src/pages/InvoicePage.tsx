@@ -1,11 +1,15 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
+import DialogEkspor from '../components/DialogEkspor'
+import Ikon from '../components/Ikon'
 import { AksiBaris, Field, KartuStat, Kosong } from '../components/ui'
 import { api } from '../lib/api'
 import { jadwalAngsuran } from '../lib/angsuran'
 import { rupiah, tanggalIndo } from '../lib/format'
 import type { Invoice } from '../lib/types'
-import { useData } from '../lib/useData'
+import { useNotifikasi } from '../lib/notifikasi'
+import { useData, useTutupDetail } from '../lib/useData'
+import InvoiceDetail from './InvoiceDetail'
 
 export function statusBayar(total: number, dibayar: number) {
   if (dibayar <= 0) return <span className="label-abu">Belum dibayar</span>
@@ -34,10 +38,18 @@ export default function InvoicePage() {
   const q = new URLSearchParams({ bulan, cari }).toString()
   const { data, error, muat } = useData<Invoice[]>(`/invoice?${q}`)
   const [gagal, setGagal] = useState('')
+  const { id: dilihat } = useParams()
+  const tutupDetail = useTutupDetail('/invoice')
+  const { beritahu, konfirmasi } = useNotifikasi()
   const hapus = async (x: Invoice) => {
-    if (!confirm(`Hapus invoice ${x.nomor} (${x.nama})? Kuitansi yang terkait tetap ada, tapi tidak lagi terhubung.`)) return
+    const ya = await konfirmasi({ judul: 'Hapus invoice?', pesan: <>Invoice <strong>{x.nomor}</strong> ({x.nama}) akan dihapus. Kuitansi yang terkait tetap ada, tapi tidak lagi terhubung.</> })
+    if (!ya) return
     setGagal('')
-    try { await api.del(`/invoice/${x.id}`); await muat() } catch (e) { setGagal((e as Error).message) }
+    try {
+      await api.del(`/invoice/${x.id}`)
+      beritahu('Invoice dihapus', `${x.nomor} · ${x.nama}`)
+      await muat()
+    } catch (e) { setGagal((e as Error).message) }
   }
   const total = data?.reduce((s, x) => s + Number(x.total), 0) ?? 0
   const dibayar = data?.reduce((s, x) => s + Math.min(Number(x.dibayar), Number(x.total)), 0) ?? 0
@@ -48,7 +60,10 @@ export default function InvoicePage() {
       <header className="page-head">
         <h1>Invoice</h1>
         <p>Tagihan ke mitra. Nomor otomatis, mis. 001/F/INV/XII/2026.</p>
-        <Link to="/invoice/baru" className="btn-utama">Buat invoice</Link>
+        <div className="aksi-kepala aksi-sebaris">
+          <DialogEkspor menu="/invoice" judul="rekap invoice" bulanAwal={bulan} />
+          <Link to="/invoice/baru" className="btn-utama"><Ikon nama="tambah" />Buat invoice</Link>
+        </div>
       </header>
       <div className="stat-grid">
         <KartuStat ikon="invoice" warna="ungu" label="Invoice" nilai={`${data?.length ?? 0} dokumen`} />
@@ -70,7 +85,7 @@ export default function InvoicePage() {
               <tbody>
                 {data?.map((x) => (
                   <tr key={x.id}>
-                    <td className="mono kartu-judul"><Link className="tautan" to={`/invoice/${x.id}`}>{x.nomor}</Link></td>
+                    <td className="mono kartu-judul"><Link className="tautan" to={`/invoice/${x.id}`} state={{ dariDaftar: true }}>{x.nomor}</Link></td>
                     <td className="nowrap" data-label="Tanggal">{tanggalIndo(x.tanggal)}</td>
                     <td data-label="Kepada"><span>{x.sapaan} {x.nama}{(x.lokasi || x.angsuran_kali) && <div className="sub">{[x.angsuran_kali && `Kasbon ${x.angsuran_kali}× angsuran`, x.lokasi].filter(Boolean).join(' · ')}</div>}</span></td>
                     <td className="angka" data-label="Total">{rupiah(x.total)}</td>
@@ -84,6 +99,7 @@ export default function InvoicePage() {
           </div>
         )}
       </div>
+      {dilihat && <InvoiceDetail key={dilihat} onTutup={tutupDetail} onBerubah={muat} />}
     </section>
   )
 }

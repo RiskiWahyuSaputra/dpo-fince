@@ -27,7 +27,7 @@ export default function LoginPage() {
       <form className="login-card" onSubmit={submit}>
         <div className="brand">
           <img src="/favicon.svg" alt="" width={40} height={40} />
-          <span><strong>DPO Fince</strong><small>Invoice & kuitansi</small></span>
+          <span><strong>DPO Finance</strong><small>Invoice & kuitansi</small></span>
         </div>
         <h1>Masuk.</h1>
         <p className="sambutan">Masuk dengan akun admin untuk membuat invoice dan kuitansi.</p>

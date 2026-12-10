@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import DetailVoucher from '../components/DetailVoucher'
-import EksporVoucher from '../components/EksporVoucher'
+import DialogEkspor from '../components/DialogEkspor'
 import Ikon from '../components/Ikon'
 import { AksiBaris, Field, KartuStat, Kosong } from '../components/ui'
 import { api } from '../lib/api'
@@ -43,7 +43,7 @@ export default function TukarVoucherPage() {
         <h1>Tukar Saldo Voucher</h1>
         <p>Saldo voucher ditukar uang dipotong admin fee. Admin fee dicatat sebagai laba.</p>
         <div className="aksi-kepala aksi-sebaris">
-          <EksporVoucher bulanAwal={bulan} />
+          <DialogEkspor menu="/tukar-voucher" judul="rekap tukar voucher" bulanAwal={bulan} />
           <Link to="/tukar-voucher/baru" className="btn-utama"><Ikon nama="tambah" />Tambah tukar voucher</Link>
         </div>
       </header>

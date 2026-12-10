@@ -3,7 +3,6 @@ import { Router } from 'express'
 import type { ResultSetHeader } from 'mysql2/promise'
 import { z } from 'zod'
 import { one, pool, rows } from '../db.ts'
-import { excelVoucher, labelPeriode, pdfVoucher, type BarisVoucher, type Periode } from '../lib/ekspor-voucher.ts'
 import { h, HttpError, idParam } from '../lib/http.ts'
 
 export const voucherRouter = Router()
@@ -45,35 +44,9 @@ function filterVoucher(q: Record<string, unknown>) {
 }
 
 const daftarVoucher = (f: ReturnType<typeof filterVoucher>) =>
-  rows<BarisVoucher>(`SELECT * FROM tukar_voucher ${f.sql} ORDER BY tanggal DESC, id DESC`, f.params)
+  rows(`SELECT * FROM tukar_voucher ${f.sql} ORDER BY tanggal DESC, id DESC`, f.params)
 
 voucherRouter.get('/tukar-voucher', h(async (req) => daftarVoucher(filterVoucher(req.query))))
-
-// Ekspor satu bulan (?bulan=2026-12) atau setahun dirinci per bulan (?tahun=2026), urut tanggal lama ke baru
-const EKSPOR = {
-  excel: { buat: excelVoucher, ext: 'xlsx', mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' },
-  pdf: { buat: pdfVoucher, ext: 'pdf', mime: 'application/pdf' },
-} as const
-
-voucherRouter.get('/tukar-voucher/ekspor/:format', h(async (req, res) => {
-  const fmt = EKSPOR[req.params.format as keyof typeof EKSPOR]
-  if (!fmt) throw new HttpError(404, 'Format tidak dikenal')
-  const { bulan, tahun } = req.query
-  let periode: Periode
-  if (typeof bulan === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(bulan)) periode = { bulan }
-  else if (typeof tahun === 'string' && /^\d{4}$/.test(tahun)) periode = { tahun }
-  else throw new HttpError(400, 'Pilih bulan atau tahun yang akan diekspor')
-
-  const data = await rows<BarisVoucher>(
-    `SELECT * FROM tukar_voucher WHERE ${'bulan' in periode ? `DATE_FORMAT(tanggal, '%Y-%m')` : 'YEAR(tanggal)'} = ? ORDER BY tanggal, id`,
-    ['bulan' in periode ? periode.bulan : Number(periode.tahun)])
-  const perusahaan = (await one<{ nilai: string }>(`SELECT nilai FROM pengaturan WHERE kunci = 'perusahaan_nama'`))?.nilai ?? ''
-  const isi = await fmt.buat(data, { perusahaan, periode })
-  const nama = `Rekap Tukar Voucher - ${labelPeriode(periode)}.${fmt.ext}`
-  res.setHeader('Content-Type', fmt.mime)
-  res.setHeader('Content-Disposition', `attachment; filename="${nama}"; filename*=UTF-8''${encodeURIComponent(nama)}`)
-  res.send(isi)
-}))
 
 // Penukar yang pernah dicatat: untuk mengisi otomatis nama, bank, dan rekening di form
 voucherRouter.get('/tukar-voucher/penukar', h(async () => rows(

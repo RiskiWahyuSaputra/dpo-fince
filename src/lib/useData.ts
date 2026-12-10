@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { api } from './api'
 
 /** Ambil data GET dan sediakan fungsi muat ulang */
@@ -25,4 +26,12 @@ export function useData<T>(url: string | null) {
   }, [muat])
 
   return { data, error, memuat, muat, setData }
+}
+
+/** Tutup pop-up detail (/invoice/:id): Back bila dibuka dari daftar, selain itu pindah ke daftar tanpa menambah riwayat */
+export function useTutupDetail(daftar: string) {
+  const nav = useNavigate()
+  const lokasi = useLocation()
+  const dariDaftar = (lokasi.state as { dariDaftar?: boolean } | null)?.dariDaftar
+  return () => (dariDaftar ? nav(-1) : nav(daftar, { replace: true }))
 }

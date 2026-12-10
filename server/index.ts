@@ -13,4 +13,6 @@ if (existsSync(dist)) {
 }
 
 const port = Number(process.env.PORT ?? 3001)
-app.listen(port, () => console.log(`API DPO Fince jalan di http://localhost:${port}`))
+// Di VPS isi HOST=127.0.0.1 agar hanya bisa diakses lewat Nginx, bukan langsung dari internet
+const host = process.env.HOST || undefined
+app.listen(port, host as string, () => console.log(`API DPO Finance jalan di http://${host ?? 'localhost'}:${port}`))

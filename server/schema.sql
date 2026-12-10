@@ -1,4 +1,4 @@
--- Skema DPO Fince. Dijalankan oleh `npm run db:migrate` (idempoten).
+-- Skema DPO Finance. Dijalankan oleh `npm run db:migrate` (idempoten).
 
 CREATE TABLE IF NOT EXISTS pengguna (
   id INT AUTO_INCREMENT PRIMARY KEY,

@@ -1,4 +1,4 @@
-# DPO Fince
+# DPO Finance
 
 Aplikasi keuangan untuk membuat **invoice** dan **kuitansi** dengan format resmi perusahaan,
 nomor otomatis, dan cetak / simpan PDF langsung dari browser.
@@ -44,3 +44,15 @@ ruang yang diatur di Pengaturan → Ruang kop surat (bawaan 55 mm atas, 38 mm ba
 
 Nomor dibuat otomatis: nomor urut terbesar yang sudah ada + 1, lalu bulan (Romawi) dan tahun dari tanggal dokumen.
 Invoice `001/F/INV/XII/2026`, kuitansi `001/F/KUI/XII/2026`. Mengubah dokumen tidak mengubah nomor urutnya.
+
+## Deploy (VPS)
+
+Aplikasi berjalan di `/var/www/dpo-finance` (Node 22 lewat supervisor, program `dpo-finance`, di belakang Nginx + SSL Let's Encrypt).
+Untuk update setelah `git push` ke `main`, jalankan di VPS:
+
+```
+bash /var/www/dpo-finance/deploy.sh
+```
+
+Skrip ini menarik kode terbaru dari GitHub, menjalankan `npm ci`, migrasi database, build, lalu me-restart aplikasi. `.env` di server tidak ikut berubah.
+Log aplikasi: `tail -f /var/log/dpo-finance.log`.

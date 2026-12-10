@@ -4,6 +4,7 @@ import { authRouter, wajibLogin } from './routes/auth.ts'
 import { errorHandler } from './lib/http.ts'
 import { berkasRouter } from './routes/berkas.ts'
 import { dokumenRouter } from './routes/dokumen.ts'
+import { eksporRouter } from './routes/ekspor.ts'
 import { masterRouter } from './routes/master.ts'
 import { rekapRouter } from './routes/rekap.ts'
 import { voucherRouter } from './routes/voucher.ts'
@@ -20,6 +21,7 @@ export function buatApp() {
   api.use(dokumenRouter)
   api.use(berkasRouter)
   api.use(rekapRouter)
+  api.use(eksporRouter)
   api.use(voucherRouter)
   app.use('/api', api)
 
