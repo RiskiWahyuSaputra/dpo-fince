@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import DialogEkspor from '../components/DialogEkspor'
 import Ikon from '../components/Ikon'
+import ProgresAngsuran from '../components/ProgresAngsuran'
 import { AksiBaris, Field, KartuStat, Kosong } from '../components/ui'
 import { api } from '../lib/api'
 import { jadwalAngsuran } from '../lib/angsuran'
@@ -30,6 +31,12 @@ export function statusInvoice(x: Invoice) {
       {telat && <span className="label-merah">Terlambat</span>}
     </span>
   )
+}
+
+/** Kolom status di daftar: kasbon sebagai progress bar angsuran, invoice biasa sebagai label */
+function kolomStatus(x: Invoice) {
+  if (!x.angsuran_kali || !x.angsuran_mulai) return statusBayar(Number(x.total), Number(x.dibayar))
+  return <ProgresAngsuran ringkas jadwal={jadwalAngsuran(Number(x.total), x.angsuran_kali, x.angsuran_mulai, Number(x.dibayar))} />
 }
 
 export default function InvoicePage() {
@@ -90,7 +97,7 @@ export default function InvoicePage() {
                     <td data-label="Kepada"><span>{x.sapaan} {x.nama}{(x.lokasi || x.angsuran_kali) && <div className="sub">{[x.angsuran_kali && `Kasbon ${x.angsuran_kali}× angsuran`, x.lokasi].filter(Boolean).join(' · ')}</div>}</span></td>
                     <td className="angka" data-label="Total">{rupiah(x.total)}</td>
                     <td className="angka" data-label="Dibayar">{rupiah(x.dibayar)}</td>
-                    <td data-label="Status">{statusInvoice(x)}</td>
+                    <td data-label="Status" className="kolom-status">{kolomStatus(x)}</td>
                     <td className="kolom-aksi"><AksiBaris dasar={`/invoice/${x.id}`} nama={`invoice ${x.nomor}`} onHapus={() => hapus(x)} /></td>
                   </tr>
                 ))}

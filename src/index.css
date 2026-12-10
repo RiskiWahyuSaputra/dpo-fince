@@ -784,8 +784,49 @@ html.tema-berganti, html.tema-berganti * {
 .ringkas-angsuran { display: grid; gap: 2px; padding: 12px 14px; border-radius: var(--radius-kecil); background: var(--primary-soft); color: var(--primary-soft-text); }
 .ringkas-angsuran strong { font-size: 1.1rem; color: var(--heading); }
 .ringkas-angsuran small { color: var(--muted); }
-.progres-bayar { height: 8px; border-radius: 99px; background: var(--line-soft); overflow: hidden; }
-.progres-bayar > span { display: block; height: 100%; border-radius: inherit; background: var(--sukses); transition: width 0.3s; }
+/* Progres angsuran kasbon: bar bersegmen, satu segmen = satu angsuran */
+.progres-angsuran { display: flex; gap: 3px; height: 10px; }
+.progres-angsuran .segmen { position: relative; flex: 1 1 0; min-width: 4px; border-radius: 3px; background: var(--netral-soft); overflow: hidden; }
+.progres-angsuran .segmen:first-child { border-radius: 99px 3px 3px 99px; }
+.progres-angsuran .segmen:last-child { border-radius: 3px 99px 99px 3px; }
+.progres-angsuran .segmen:only-child { border-radius: 99px; }
+.progres-angsuran .segmen > span { position: absolute; inset: 0 auto 0 0; background: var(--sukses); transition: width 0.4s ease; }
+.progres-angsuran .segmen-terlambat { background: var(--bahaya-soft); box-shadow: inset 0 0 0 1px var(--bahaya); }
+.progres-angsuran .segmen-berikut { box-shadow: inset 0 0 0 2px var(--primary); }
+.progres-angsuran .segmen-terlambat.segmen-berikut { box-shadow: inset 0 0 0 2px var(--bahaya); }
+
+.progres-ringkas { display: grid; gap: 6px; min-width: 150px; max-width: 220px; }
+.progres-ringkas-teks { display: flex; align-items: baseline; gap: 6px; font-size: 0.82rem; color: var(--muted); white-space: nowrap; }
+.progres-ringkas-teks strong { font-size: 0.95rem; color: var(--heading); font-weight: 800; }
+.progres-ringkas-teks .label-merah { margin-left: auto; }
+.progres-ringkas .progres-angsuran { height: 8px; gap: 2px; }
+
+.progres-lengkap { display: grid; gap: 10px; margin: 14px 0 6px; }
+.progres-angka { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px 16px; flex-wrap: wrap; }
+.progres-angka > div:first-child { display: grid; }
+.progres-persen { font-size: 2rem; font-weight: 800; line-height: 1.1; color: var(--heading); }
+.progres-sub { font-size: 0.9rem; color: var(--muted); }
+.progres-hitung { display: flex; align-items: center; gap: 8px; font-size: 0.92rem; color: var(--muted); }
+.progres-hitung strong { font-size: 1.1rem; color: var(--sukses-text); }
+.progres-lengkap .progres-angsuran { height: 16px; gap: 4px; }
+.progres-nomor { display: grid; gap: 4px; margin-top: -4px; font-size: 0.72rem; font-weight: 700; color: var(--muted); text-align: center; }
+.progres-nomor .aktif { color: var(--primary); }
+.progres-legenda { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; font-size: 0.82rem; color: var(--muted); }
+.progres-legenda > span { display: inline-flex; align-items: center; gap: 6px; }
+.progres-legenda i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.titik-lunas { background: var(--sukses); }
+.titik-terlambat { background: var(--bahaya-soft); box-shadow: inset 0 0 0 1px var(--bahaya); }
+.titik-belum { background: var(--netral-soft); }
+.progres-berikut { margin-left: auto; font-weight: 700; color: var(--heading); }
+.judul-jadwal { margin: 18px 0 4px; font-size: 0.95rem; color: var(--heading); }
+@media (prefers-reduced-motion: reduce) { .progres-angsuran .segmen > span { transition: none; } }
+:root[data-theme='dark'] :is(.progres-angsuran .segmen, .titik-belum) { background: rgb(255 255 255 / 0.14); }
+:root[data-theme='dark'] .progres-angsuran .segmen-terlambat { background: var(--bahaya-soft); }
+@media (max-width: 719px) {
+  .kolom-status .progres-ringkas { margin-left: auto; width: min(220px, 60vw); }
+  .progres-berikut { margin-left: 0; flex-basis: 100%; }
+  .progres-persen { font-size: 1.7rem; }
+}
 .angsuran-kepala { display: flex; justify-content: space-between; align-items: end; gap: 12px; flex-wrap: wrap; }
 .angsuran-kepala p { margin: 2px 0 0; color: var(--muted); font-size: 0.9rem; }
 .tabel tr.angsuran-berikut td { background: var(--primary-soft); }

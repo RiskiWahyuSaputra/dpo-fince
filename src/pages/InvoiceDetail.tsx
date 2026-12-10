@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import DialogDokumen from '../components/DialogDokumen'
 import Ikon from '../components/Ikon'
+import ProgresAngsuran from '../components/ProgresAngsuran'
 import InvoiceDok from '../dokumen/InvoiceDok'
 import { Pesan, useAksi } from '../components/ui'
 import { api } from '../lib/api'
@@ -31,9 +32,6 @@ export default function InvoiceDetail({ onTutup, onBerubah }: { onTutup: () => v
   const total = Number(inv.total), dibayar = Number(inv.dibayar)
   const jadwal = inv.angsuran_kali && inv.angsuran_mulai ? jadwalAngsuran(total, inv.angsuran_kali, inv.angsuran_mulai, dibayar) : []
   const berikut = angsuranBerikut(jadwal)
-  const lunasKe = jadwal.filter((a) => a.status === 'lunas').length
-  const terlambat = jadwal.filter((a) => a.status === 'terlambat').length
-  const persenBayar = total > 0 ? Math.min(100, Math.round((dibayar / total) * 100)) : 0
 
   // Mengikuti nama file contoh: "001_F_INV_XII_2026 - Nama- Lokasi"
   const namaFile = `${inv.nomor.replaceAll('/', '_')} - ${inv.nama}${inv.lokasi ? `- ${inv.lokasi}` : ''}`
@@ -61,20 +59,13 @@ export default function InvoiceDetail({ onTutup, onBerubah }: { onTutup: () => v
       {jadwal.length > 0 && (
         <div className="panel layar-saja ruang-bawah-panel">
           <div className="angsuran-kepala">
-            <div>
-              <h2 className="judul-panel">Jadwal angsuran kasbon</h2>
-              <p>
-                {lunasKe} dari {jadwal.length} angsuran lunas · dibayar {rupiah(Math.min(dibayar, total))} dari {rupiah(total)}
-                {terlambat > 0 && <> · <span className="label-merah">{terlambat} terlambat</span></>}
-              </p>
-            </div>
+            <h2 className="judul-panel">Progres angsuran kasbon</h2>
             {berikut
               ? <Link className="btn-utama" to={`/kuitansi/baru?invoice=${inv.id}`}>Bayar angsuran ke-{berikut.ke}</Link>
               : <span className="label-hijau">Kasbon lunas</span>}
           </div>
-          <div className="progres-bayar" role="progressbar" aria-valuenow={persenBayar} aria-valuemin={0} aria-valuemax={100} aria-label="Progres pembayaran">
-            <span style={{ width: `${persenBayar}%` }} />
-          </div>
+          <ProgresAngsuran jadwal={jadwal} />
+          <h3 className="judul-jadwal">Jadwal angsuran</h3>
           <div className="tabel-wrap"><table className="tabel tabel-kartu">
             <thead><tr><th>Angsuran</th><th>Jatuh tempo</th><th className="angka">Jumlah</th><th className="angka">Terbayar</th><th>Status</th></tr></thead>
             <tbody>
