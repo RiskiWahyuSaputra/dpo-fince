@@ -23,6 +23,12 @@ const KELAS = {
   jam: 'bi-hourglass-split',
   tambah: 'bi-plus-lg',
   panah: 'bi-chevron-right',
+  pengguna: 'bi-person',
+  kunci: 'bi-lock',
+  sembunyi: 'bi-eye-slash',
+  masuk: 'bi-box-arrow-in-right',
+  perisai: 'bi-shield-lock',
+  peringatan: 'bi-exclamation-triangle-fill',
 } as const
 
 export type NamaIkon = keyof typeof KELAS
