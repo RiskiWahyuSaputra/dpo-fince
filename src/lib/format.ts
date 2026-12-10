@@ -32,6 +32,14 @@ export function tanggalIndo(iso: string): string {
   return new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }).format(d)
 }
 
+/** "2026-12-08" -> "8 Des 2026" (untuk tabel yang sempit) */
+export function tanggalPendek(iso: string): string {
+  if (!iso) return ''
+  const d = new Date(`${iso}T00:00:00`)
+  if (Number.isNaN(d.getTime())) return iso
+  return new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }).format(d).replace('.', '')
+}
+
 export function hariIni(): string {
   const d = new Date()
   const pad = (x: number) => String(x).padStart(2, '0')
