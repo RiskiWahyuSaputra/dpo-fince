@@ -3,11 +3,13 @@ import { Link } from 'react-router-dom'
 import DetailVoucher from '../components/DetailVoucher'
 import DialogEkspor from '../components/DialogEkspor'
 import Ikon from '../components/Ikon'
+import Paginasi from '../components/Paginasi'
 import { AksiBaris, Field, KartuStat, Kosong } from '../components/ui'
 import { api } from '../lib/api'
 import { ADMIN_FEE_VOUCHER, persen, rupiah, tanggalIndo } from '../lib/format'
 import type { TukarVoucher } from '../lib/types'
 import { useNotifikasi } from '../lib/notifikasi'
+import { usePaginasi } from '../lib/paginasi'
 import { useData } from '../lib/useData'
 
 export default function TukarVoucherPage() {
@@ -18,6 +20,7 @@ export default function TukarVoucherPage() {
   const [gagal, setGagal] = useState('')
   const { beritahu, konfirmasi } = useNotifikasi()
   const [dilihat, setDilihat] = useState<TukarVoucher | null>(null)
+  const pag = usePaginasi(data, q)
 
   const hapus = async (x: TukarVoucher) => {
     setDilihat(null)
@@ -54,7 +57,7 @@ export default function TukarVoucherPage() {
         <KartuStat ikon="laba" warna="hijau" label="Total laba admin fee" nilai={rupiah(jml('laba'))} />
       </div>
 
-      <div className="panel">
+      <div className="panel panel-daftar">
         <div className="form-baris">
           <Field label="Bulan"><input type="month" value={bulan} onChange={(e) => setBulan(e.target.value)} /></Field>
           <Field label="Cari nama / bank / rekening"><input type="search" value={cari} onChange={(e) => setCari(e.target.value)} /></Field>
@@ -68,7 +71,7 @@ export default function TukarVoucherPage() {
                 <tr><th>Nama</th><th>Tanggal</th><th>Rekening</th><th className="angka">Saldo</th><th className="angka">Admin fee</th><th className="angka">Laba</th><th className="angka">Ditransfer</th><th className="kolom-aksi"><span className="sr-only">Aksi</span></th></tr>
               </thead>
               <tbody>
-                {data?.map((x) => (
+                {pag.isi.map((x) => (
                   <tr key={x.id}>
                     <td className="kartu-judul"><span><button type="button" className="tautan tombol-tautan nama-kartu" onClick={() => setDilihat(x)}>{x.nama}</button>{x.catatan && <div className="sub">{x.catatan}</div>}</span></td>
                     <td className="nowrap" data-label="Tanggal">{tanggalIndo(x.tanggal)}</td>
@@ -96,6 +99,7 @@ export default function TukarVoucherPage() {
             </table>
           </div>
         )}
+        <Paginasi p={pag} satuan="transaksi" />
         {perFee.length > 0 && (
           <p className="catatan">Laba per admin fee: {perFee.map((x) => `${persen(x.d)} · ${x.n} transaksi · ${rupiah(x.laba)}`).join(' — ')}</p>
         )}

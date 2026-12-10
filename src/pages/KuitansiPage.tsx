@@ -1,14 +1,33 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import DialogEkspor from '../components/DialogEkspor'
 import Ikon from '../components/Ikon'
+import Paginasi from '../components/Paginasi'
 import { AksiBaris, Field, KartuStat, Kosong } from '../components/ui'
 import { api } from '../lib/api'
 import { rupiah, tanggalIndo } from '../lib/format'
 import type { Kuitansi } from '../lib/types'
 import { useNotifikasi } from '../lib/notifikasi'
+import { usePaginasi } from '../lib/paginasi'
 import { useData, useTutupDetail } from '../lib/useData'
 import KuitansiDetail from './KuitansiDetail'
+
+type Penerima = { kunci: string; nama: string; kuitansi: Kuitansi[]; total: number; terakhir: string; terkait: number }
+
+/** Kuitansi dikelompokkan per orang (nama penerima, tanpa beda huruf besar/kecil dan spasi). Data sudah urut terbaru dulu. */
+function kelompokkan(data: Kuitansi[]): Penerima[] {
+  const peta = new Map<string, Penerima>()
+  for (const k of data) {
+    const kunci = k.nama.trim().replace(/\s+/g, ' ').toLowerCase()
+    const g = peta.get(kunci) ?? { kunci, nama: k.nama.trim(), kuitansi: [], total: 0, terakhir: k.tanggal, terkait: 0 }
+    g.kuitansi.push(k)
+    g.total += Number(k.jumlah)
+    if (k.invoice_id) g.terkait++
+    if (k.tanggal > g.terakhir) g.terakhir = k.tanggal
+    peta.set(kunci, g)
+  }
+  return [...peta.values()].sort((a, b) => b.terakhir.localeCompare(a.terakhir) || a.nama.localeCompare(b.nama))
+}
 
 export default function KuitansiPage() {
   const [bulan, setBulan] = useState('')
@@ -30,7 +49,12 @@ export default function KuitansiPage() {
     } catch (e) { setGagal((e as Error).message) }
   }
   const total = data?.reduce((s, x) => s + Number(x.jumlah), 0) ?? 0
-  const terkait = data?.filter((x) => x.invoice_id).length ?? 0
+  const penerima = data ? kelompokkan(data) : undefined
+  const pag = usePaginasi(penerima, q)
+  const [terbuka, setTerbuka] = useState<Set<string>>(new Set())
+  // Saat mencari, semua kelompok langsung terbuka agar kuitansi yang cocok terlihat
+  const buka = (k: string) => !!cari.trim() || terbuka.has(k)
+  const alih = (k: string) => setTerbuka((s) => { const n = new Set(s); if (n.has(k)) n.delete(k); else n.add(k); return n })
 
   return (
     <section>
@@ -45,33 +69,70 @@ export default function KuitansiPage() {
       <div className="stat-grid">
         <KartuStat ikon="kuitansi" warna="ungu" label="Kuitansi" nilai={`${data?.length ?? 0} dokumen`} />
         <KartuStat ikon="dompet" warna="hijau" label="Uang diterima" nilai={rupiah(total)} />
-        <KartuStat ikon="invoice" warna="biru" label="Terkait invoice" nilai={`${terkait} kuitansi`} />
+        <KartuStat ikon="orang" warna="biru" label="Penerima" nilai={`${penerima?.length ?? 0} orang`} />
       </div>
-      <div className="panel">
+      <div className="panel panel-daftar">
         <div className="form-baris">
           <Field label="Bulan"><input type="month" value={bulan} onChange={(e) => setBulan(e.target.value)} /></Field>
           <Field label="Cari nama / nomor / keperluan"><input type="search" value={cari} onChange={(e) => setCari(e.target.value)} /></Field>
-          <div className="ringkas"><span>{data?.length ?? 0} kuitansi<span className="titik"> ·</span></span><strong>{rupiah(total)}</strong></div>
+          <div className="ringkas"><span>{penerima?.length ?? 0} orang · {data?.length ?? 0} kuitansi<span className="titik"> ·</span></span><strong>{rupiah(total)}</strong></div>
         </div>
         {(error || gagal) && <p className="pesan-error">{error || gagal}</p>}
         {data?.length === 0 ? <Kosong>{bulan || cari ? 'Tidak ada kuitansi yang cocok dengan filter.' : 'Belum ada kuitansi. Buat dari halaman invoice, atau klik “Buat kuitansi”.'}</Kosong> : (
+          <>
           <div className="tabel-wrap">
-            <table className="tabel tabel-kartu">
-              <thead><tr><th>Nomor</th><th>Tanggal</th><th>Diterima dari</th><th>Untuk pembayaran</th><th className="angka">Jumlah</th><th className="kolom-aksi"><span className="sr-only">Aksi</span></th></tr></thead>
+            <table className="tabel tabel-kartu tabel-penerima">
+              <thead><tr><th>Diterima dari</th><th className="angka">Kuitansi</th><th>Terakhir</th><th className="angka">Total diterima</th><th className="kolom-aksi"><span className="sr-only">Rincian</span></th></tr></thead>
               <tbody>
-                {data?.map((x) => (
-                  <tr key={x.id}>
-                    <td className="mono kartu-judul"><Link className="tautan" to={`/kuitansi/${x.id}`} state={{ dariDaftar: true }}>{x.nomor}</Link></td>
-                    <td className="nowrap" data-label="Tanggal">{tanggalIndo(x.tanggal)}</td>
-                    <td data-label="Diterima dari">{x.nama}</td>
-                    <td data-label="Untuk"><span>{x.untuk_pembayaran}{x.nomor_invoice && <div className="sub mono">{x.nomor_invoice}</div>}</span></td>
-                    <td className="angka" data-label="Jumlah">{rupiah(x.jumlah)}</td>
-                    <td className="kolom-aksi"><AksiBaris dasar={`/kuitansi/${x.id}`} nama={`kuitansi ${x.nomor}`} onHapus={() => hapus(x)} /></td>
-                  </tr>
-                ))}
+                {pag.isi.map((g) => {
+                  const terbukaG = buka(g.kunci)
+                  const idRincian = `rincian-${g.kunci.replace(/[^a-z0-9]+/g, '-')}`
+                  return (
+                    <Fragment key={g.kunci}>
+                      <tr className={terbukaG ? 'baris-penerima terbuka' : 'baris-penerima'} onClick={() => alih(g.kunci)}>
+                        <td className="kartu-judul">
+                          <span className="penerima-nama">
+                            <span className="avatar-kecil" aria-hidden="true">{g.nama.charAt(0).toUpperCase()}</span>
+                            <span>{g.nama}{g.terkait > 0 && <div className="sub">{g.terkait} untuk invoice</div>}</span>
+                          </span>
+                        </td>
+                        <td className="angka" data-label="Kuitansi">{g.kuitansi.length}×</td>
+                        <td className="nowrap" data-label="Terakhir">{tanggalIndo(g.terakhir)}</td>
+                        <td className="angka" data-label="Total diterima"><strong>{rupiah(g.total)}</strong></td>
+                        <td className="kolom-aksi">
+                          <button type="button" className="tombol-rincian" aria-expanded={terbukaG} aria-controls={idRincian}
+                            onClick={(e) => { e.stopPropagation(); alih(g.kunci) }}>
+                            <span>{terbukaG ? 'Tutup' : 'Rincian'}</span><Ikon nama="bawah" />
+                          </button>
+                        </td>
+                      </tr>
+                      {terbukaG && (
+                        <tr className="baris-rincian" id={idRincian}>
+                          <td colSpan={5}>
+                            <ul className="daftar-kuitansi-orang">
+                              {g.kuitansi.map((x) => (
+                                <li key={x.id}>
+                                  <div className="rk-info">
+                                    <Link className="tautan mono" to={`/kuitansi/${x.id}`} state={{ dariDaftar: true }}>{x.nomor}</Link>
+                                    <span className="rk-untuk">{x.untuk_pembayaran}{x.nomor_invoice && <span className="mono"> · {x.nomor_invoice}</span>}</span>
+                                  </div>
+                                  <span className="rk-tanggal">{tanggalIndo(x.tanggal)}</span>
+                                  <strong className="rk-jumlah">{rupiah(x.jumlah)}</strong>
+                                  <AksiBaris dasar={`/kuitansi/${x.id}`} nama={`kuitansi ${x.nomor}`} onHapus={() => hapus(x)} />
+                                </li>
+                              ))}
+                            </ul>
+                          </td>
+                        </tr>
+                      )}
+                    </Fragment>
+                  )
+                })}
               </tbody>
             </table>
           </div>
+          <Paginasi p={pag} satuan="penerima" />
+          </>
         )}
       </div>
       {dilihat && <KuitansiDetail key={dilihat} onTutup={tutupDetail} onBerubah={muat} />}

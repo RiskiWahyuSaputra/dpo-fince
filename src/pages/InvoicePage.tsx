@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import DialogEkspor from '../components/DialogEkspor'
 import Ikon from '../components/Ikon'
+import Paginasi from '../components/Paginasi'
 import ProgresAngsuran from '../components/ProgresAngsuran'
 import { AksiBaris, Field, KartuStat, Kosong } from '../components/ui'
 import { api } from '../lib/api'
@@ -9,6 +10,7 @@ import { jadwalAngsuran } from '../lib/angsuran'
 import { rupiah, tanggalIndo } from '../lib/format'
 import type { Invoice } from '../lib/types'
 import { useNotifikasi } from '../lib/notifikasi'
+import { usePaginasi } from '../lib/paginasi'
 import { useData, useTutupDetail } from '../lib/useData'
 import InvoiceDetail from './InvoiceDetail'
 
@@ -60,6 +62,7 @@ export default function InvoicePage() {
   }
   const total = data?.reduce((s, x) => s + Number(x.total), 0) ?? 0
   const dibayar = data?.reduce((s, x) => s + Math.min(Number(x.dibayar), Number(x.total)), 0) ?? 0
+  const pag = usePaginasi(data, q)
   const lunas = data?.filter((x) => Number(x.dibayar) >= Number(x.total) && Number(x.total) > 0).length ?? 0
 
   return (
@@ -78,7 +81,7 @@ export default function InvoicePage() {
         <KartuStat ikon="cek" warna="hijau" label={`Dibayar · ${lunas} lunas`} nilai={rupiah(dibayar)} />
         <KartuStat ikon="jam" warna="merah" label="Sisa tagihan" nilai={rupiah(Math.max(0, total - dibayar))} />
       </div>
-      <div className="panel">
+      <div className="panel panel-daftar">
         <div className="form-baris">
           <Field label="Bulan"><input type="month" value={bulan} onChange={(e) => setBulan(e.target.value)} /></Field>
           <Field label="Cari nama / nomor / lokasi"><input type="search" value={cari} onChange={(e) => setCari(e.target.value)} /></Field>
@@ -90,7 +93,7 @@ export default function InvoicePage() {
             <table className="tabel tabel-kartu">
               <thead><tr><th>Nomor</th><th>Tanggal</th><th>Kepada</th><th className="angka">Total</th><th className="angka">Dibayar</th><th>Status</th><th className="kolom-aksi"><span className="sr-only">Aksi</span></th></tr></thead>
               <tbody>
-                {data?.map((x) => (
+                {pag.isi.map((x) => (
                   <tr key={x.id}>
                     <td className="mono kartu-judul"><Link className="tautan" to={`/invoice/${x.id}`} state={{ dariDaftar: true }}>{x.nomor}</Link></td>
                     <td className="nowrap" data-label="Tanggal">{tanggalIndo(x.tanggal)}</td>
@@ -105,6 +108,7 @@ export default function InvoicePage() {
             </table>
           </div>
         )}
+        <Paginasi p={pag} satuan="invoice" />
       </div>
       {dilihat && <InvoiceDetail key={dilihat} onTutup={tutupDetail} onBerubah={muat} />}
     </section>

@@ -875,3 +875,73 @@ html.tema-berganti, html.tema-berganti * {
 /* Logo aplikasi (PNG transparan). Mode gelap: dicerahkan agar biru tuanya tetap terlihat */
 .logo-aplikasi { object-fit: contain; }
 :root[data-theme='dark'] .logo-aplikasi { filter: brightness(1.6) saturate(1.1); }
+
+/* ---------- Pagination ---------- */
+.paginasi { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line-soft); }
+.paginasi-info { margin: 0; font-size: 0.9rem; color: var(--muted); }
+.paginasi-info strong { color: var(--heading); }
+.paginasi-tombol { display: flex; align-items: center; gap: 4px; }
+.hal-btn {
+  min-width: 38px; height: 38px; padding: 0 10px; border: 1px solid var(--line); border-radius: var(--radius-kecil);
+  background: var(--panel); color: var(--heading); font: inherit; font-weight: 700; font-size: 0.9rem; cursor: pointer;
+  display: inline-grid; place-items: center; transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+.hal-btn:hover:not(:disabled):not(.aktif) { background: var(--primary-soft); border-color: var(--primary-soft); color: var(--primary-soft-text); }
+.hal-btn.aktif { background: var(--primary); border-color: var(--primary); color: #fff; }
+.hal-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.hal-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.hal-titik { min-width: 22px; text-align: center; color: var(--muted); }
+.hal-ringkas { display: none; min-width: 64px; text-align: center; font-weight: 700; color: var(--heading); }
+.paginasi-per { display: inline-flex; align-items: center; gap: 8px; font-size: 0.88rem; color: var(--muted); }
+.paginasi-per select { height: 38px; padding: 0 28px 0 10px; border: 1px solid var(--line); border-radius: var(--radius-kecil); background-color: var(--input-bg); color: var(--heading); font: inherit; font-size: 0.9rem; }
+
+/* ---------- Kuitansi per orang ---------- */
+.tabel-penerima .baris-penerima { cursor: pointer; }
+.tabel-penerima .baris-penerima.terbuka > td { background: var(--primary-soft); border-bottom-color: transparent; }
+.penerima-nama { display: flex; align-items: center; gap: 12px; font-weight: 700; color: var(--heading); }
+.avatar-kecil { width: 34px; height: 34px; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; background: var(--primary-soft); color: var(--primary-soft-text); font-weight: 800; font-size: 0.95rem; }
+.baris-penerima.terbuka .avatar-kecil { background: var(--primary); color: #fff; }
+.tombol-rincian {
+  display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border: 1px solid var(--line); border-radius: 99px;
+  background: var(--panel); color: var(--heading); font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+}
+.tombol-rincian:hover { border-color: var(--primary); color: var(--primary); }
+.tombol-rincian .ikon { transition: rotate 0.2s; }
+.tombol-rincian[aria-expanded='true'] .ikon { rotate: 180deg; }
+.baris-rincian > td { padding: 0 0 12px !important; background: var(--primary-soft); }
+.daftar-kuitansi-orang { list-style: none; margin: 0 12px; padding: 4px 0; display: grid; gap: 6px; }
+.daftar-kuitansi-orang li {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 8px 18px;
+  padding: 10px 14px; border-radius: var(--radius-kecil); background: var(--panel); border: 1px solid var(--line-soft);
+}
+.rk-info { display: grid; min-width: 0; gap: 2px; }
+.rk-info .tautan { font-size: 0.88rem; font-weight: 700; }
+.rk-untuk { font-size: 0.85rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rk-tanggal { font-size: 0.88rem; color: var(--muted); white-space: nowrap; }
+.rk-jumlah { color: var(--heading); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .tombol-rincian .ikon { transition: none; } }
+
+@media (max-width: 719px) {
+  .paginasi { justify-content: center; }
+  .paginasi-info { order: 1; flex-basis: 100%; text-align: center; }
+  .paginasi-tombol { order: 2; }
+  .paginasi-per { order: 3; }
+  .paginasi-tombol > .hal-btn:not(:first-child):not(:last-child), .hal-titik { display: none; }
+  .hal-ringkas { display: inline-block; }
+
+  /* Kartu per orang di HP: tombol rincian selebar kartu, rincian di dalam kartu yang sama */
+  .tabel-penerima tbody { gap: 10px; }
+  .tabel-penerima .baris-penerima.terbuka { border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom: 0; background: var(--primary-soft); }
+  .tabel-penerima .baris-penerima.terbuka > td { background: none; }
+  .tabel-penerima .kolom-aksi { padding-top: 8px; }
+  .tombol-rincian { width: 100%; justify-content: center; height: 40px; }
+  .baris-rincian { margin-top: -10px; border-top: 0 !important; border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; padding: 0 10px 10px !important; background: var(--primary-soft); }
+  .baris-rincian > td { display: block !important; padding: 0 !important; background: none; }
+  .baris-rincian > td::before { content: none !important; }
+  .daftar-kuitansi-orang { margin: 0; text-align: left; }
+  .daftar-kuitansi-orang li { grid-template-columns: minmax(0, 1fr) auto; padding: 10px 12px; }
+  .rk-tanggal { grid-column: 1; grid-row: 2; }
+  .rk-jumlah { grid-column: 2; grid-row: 1; }
+  .daftar-kuitansi-orang .aksi-baris { grid-column: 1 / -1; }
+  .rk-untuk { white-space: normal; }
+}
