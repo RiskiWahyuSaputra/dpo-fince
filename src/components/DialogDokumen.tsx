@@ -13,9 +13,12 @@ export default function DialogDokumen({ judul, sub, aksi, onTutup, children }: {
   children: ReactNode
 }) {
   const ref = useRef<HTMLDialogElement>(null)
+  const isi = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const d = ref.current
     if (d && !d.open) d.showModal()
+    // Fokus awal ke isi dokumen (bisa di-scroll dengan keyboard), bukan ke tombol tutup
+    isi.current?.focus({ preventScroll: true })
     document.body.classList.add('dialog-dok-terbuka')
     return () => document.body.classList.remove('dialog-dok-terbuka')
   }, [])
@@ -32,7 +35,7 @@ export default function DialogDokumen({ judul, sub, aksi, onTutup, children }: {
         {aksi && <div className="dok-aksi">{aksi}</div>}
         <button type="button" className="dok-tutup" onClick={onTutup} aria-label="Tutup"><Ikon nama="tutup" /></button>
       </header>
-      <div className="dok-isi">{children}</div>
+      <div ref={isi} className="dok-isi" tabIndex={-1}>{children}</div>
     </dialog>
   )
 }

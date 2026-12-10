@@ -51,7 +51,7 @@ export default function KuitansiPage() {
         <div className="form-baris">
           <Field label="Bulan"><input type="month" value={bulan} onChange={(e) => setBulan(e.target.value)} /></Field>
           <Field label="Cari nama / nomor / keperluan"><input type="search" value={cari} onChange={(e) => setCari(e.target.value)} /></Field>
-          <div className="ringkas">{data?.length ?? 0} kuitansi · <strong>{rupiah(total)}</strong></div>
+          <div className="ringkas"><span>{data?.length ?? 0} kuitansi<span className="titik"> ·</span></span><strong>{rupiah(total)}</strong></div>
         </div>
         {(error || gagal) && <p className="pesan-error">{error || gagal}</p>}
         {data?.length === 0 ? <Kosong>{bulan || cari ? 'Tidak ada kuitansi yang cocok dengan filter.' : 'Belum ada kuitansi. Buat dari halaman invoice, atau klik “Buat kuitansi”.'}</Kosong> : (

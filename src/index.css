@@ -238,6 +238,7 @@ img { max-width: 100%; }
 .ringkas { margin-left: auto; min-height: var(--tinggi-kontrol); display: flex; align-items: center; gap: 6px; color: var(--muted); }
 .ringkas strong, .total-kartu strong, .nominal-perunggu { color: var(--heading); font-weight: 800; }
 .ringkas strong { font-size: 1.15rem; }
+.dok-isi:focus { outline: none; }
 .label-abu, .label-kuning, .label-hijau, .label-merah { display: inline-block; font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; white-space: nowrap; }
 .label-abu { background: var(--netral-soft); color: var(--netral-text); }
 .label-kuning { background: var(--peringatan-soft); color: var(--peringatan-text); }
@@ -448,6 +449,7 @@ body.laci-terbuka { overflow: hidden; }
   .form-aksi > .btn-utama { flex: 1 1 100%; }
   .form-aksi > .btn-kedua { flex: 1 1 auto; }
   .ringkas { margin-left: 0; width: 100%; justify-content: space-between; border-top: 1px solid var(--line-soft); }
+  .ringkas .titik { display: none; }
   .jenis { display: flex; }
   .jenis .chip { flex: 1; justify-content: center; }
   .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
@@ -490,14 +492,22 @@ body.laci-terbuka { overflow: hidden; }
 @media (max-width: 379px) {
   .bilah-atas .brand small { display: none; }
   .aksi-kepala { grid-template-columns: 1fr; }
-  .stat-grid { grid-template-columns: minmax(0, 1fr); }
-  .stat { flex-direction: row; align-items: center; }
+  .stat-grid { gap: 10px; }
+  .stat { padding: 14px; }
+  .stat strong { font-size: 0.95rem; }
 }
 
 /* Kepala sidebar: logo kiri, tombol tema kanan (subjudul cukup di bilah atas & login) */
 .sidebar-kepala .brand small { display: none; }
-.sidebar-kepala .brand strong { font-size: 1.2rem; white-space: nowrap; }
+.sidebar-kepala .brand { flex: 1 1 auto; }
+.sidebar-kepala .brand span { min-width: 0; }
+.sidebar-kepala .brand strong { font-size: 1.2rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sidebar-kepala .pengganti-tema { margin-left: auto; }
+@media (max-width: 1199px) {
+  .sidebar-kepala { gap: 6px; padding-right: 0; }
+  .sidebar-kepala .brand strong { font-size: 1.1rem; }
+  .sidebar-kepala .pengganti-tema { width: 38px; height: 38px; font-size: 1rem; }
+}
 @media (max-width: 1199px) { .sidebar { padding-left: 18px; padding-right: 18px; } }
 
 /* Ikon font (Bootstrap Icons) */
@@ -814,8 +824,10 @@ html.tema-berganti, html.tema-berganti * {
   .dok-kepala { padding: 10px 8px 12px 14px; gap: 8px; }
   .dok-judul { flex: 1 1 0; order: 1; }
   .dok-tutup { order: 2; }
-  .dok-aksi { order: 3; flex-basis: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; }
-  .dok-aksi :is(.btn-utama, .btn-kedua) { padding: 0 8px; gap: 5px; font-size: 0.84rem; }
+  /* 4 tombol (invoice) jadi 2x2, 3 tombol (kuitansi / kasbon) satu baris */
+  .dok-aksi { order: 3; flex-basis: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .dok-aksi:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dok-aksi :is(.btn-utama, .btn-kedua) { justify-content: center; padding: 0 8px; gap: 6px; font-size: 0.86rem; white-space: nowrap; }
   .dok-isi { padding: 12px; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
 }
 
