@@ -7,8 +7,11 @@
   width: 210mm; min-height: 297mm; margin: 0 auto; padding: 0;
   background: #fff; color: #000; position: relative; overflow: hidden;
   box-shadow: 0 1px 2px rgb(11 22 48 / 0.08), 0 10px 30px rgb(11 22 48 / 0.08);
-  zoom: var(--skala, 1);
+  transform: scale(var(--skala, 1)); transform-origin: top left;
+  -webkit-text-size-adjust: none; text-size-adjust: none; /* jangan biarkan iOS membesarkan teks dokumen */
 }
+.pratinjau.diperkecil { overflow: hidden; }
+.pratinjau.diperkecil > .kertas { margin: 0; }
 .kop-latar { position: absolute; top: 0; left: 0; width: 210mm; height: 297mm; z-index: 0; pointer-events: none; }
 .halaman-kop { position: relative; z-index: 1; width: 100%; border-collapse: collapse; table-layout: fixed; }
 .halaman-kop > thead td, .halaman-kop > tfoot td { padding: 0; }
@@ -112,7 +115,8 @@
   .sidebar, .bilah-atas, .tirai, .page-head, .layar-saja, .pesan-error { display: none !important; }
   .shell { display: block; }
   .content { padding: 0; }
-  .kertas { box-shadow: none; margin: 0; zoom: 1 !important; min-height: 0; overflow: visible; }
+  .kertas { box-shadow: none; margin: 0; transform: none !important; min-height: 0; overflow: visible; }
+  .pratinjau { height: auto !important; overflow: visible !important; }
   .kop-latar { position: fixed; }
   .inv-kode { position: fixed; }
 }

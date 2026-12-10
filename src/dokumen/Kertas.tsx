@@ -24,21 +24,31 @@ function mm(v: string | undefined, bawaan: number) {
 
 export function Kertas({ kop, kelas, set, children }: { kop: string; kelas: string; set: Record<string, string>; children: ReactNode }) {
   // Di layar, kertas A4 (210 mm ≈ 794 px) diperkecil mengikuti lebar wadah; saat dicetak tetap 100%.
+  // Pakai transform: scale (bukan CSS zoom): Safari iPhone tidak mengecilkan semua teks dengan zoom,
+  // sehingga teks tebal tetap besar dan tata letak berantakan. Tinggi wadah diatur manual karena
+  // transform tidak mengubah ruang yang ditempati elemen.
   const wadah = useRef<HTMLDivElement>(null)
+  const kertas = useRef<HTMLElement>(null)
   const [skala, setSkala] = useState(1)
+  const [tinggi, setTinggi] = useState<number>()
   useLayoutEffect(() => {
-    const el = wadah.current
-    if (!el) return
-    const ukur = () => setSkala(Math.min(1, el.clientWidth / 794))
+    const el = wadah.current, k = kertas.current
+    if (!el || !k) return
+    const ukur = () => {
+      const s = Math.min(1, el.clientWidth / 794)
+      setSkala(s)
+      setTinggi(s < 1 ? k.offsetHeight * s : undefined)
+    }
     ukur()
     const ro = new ResizeObserver(ukur)
     ro.observe(el)
+    ro.observe(k)
     return () => ro.disconnect()
   }, [])
 
   return (
-    <div ref={wadah} className="pratinjau">
-    <article className={`kertas dok ${kelas}`} aria-label="Pratinjau dokumen" style={{ '--skala': skala, '--kop-atas': mm(set.kop_ruang_atas, 55), '--kop-bawah': mm(set.kop_ruang_bawah, 38), '--kop-samping': mm(set.kop_ruang_samping, 25) } as CSSProperties}>
+    <div ref={wadah} className={skala < 1 ? 'pratinjau diperkecil' : 'pratinjau'} style={{ height: tinggi }}>
+    <article ref={kertas} className={`kertas dok ${kelas}`} aria-label="Pratinjau dokumen" style={{ '--skala': skala, '--kop-atas': mm(set.kop_ruang_atas, 55), '--kop-bawah': mm(set.kop_ruang_bawah, 38), '--kop-samping': mm(set.kop_ruang_samping, 25) } as CSSProperties}>
       {kop && <img src={kop} alt="" className="kop-latar" />}
       <table className="halaman-kop">
         <thead><tr><td className="ruang-atas" /></tr></thead>
