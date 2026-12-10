@@ -819,5 +819,6 @@ html.tema-berganti, html.tema-berganti * {
   .dok-isi { padding: 12px; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
 }
 
-/* Logo aplikasi (ikon putih bersudut bulat): garis tipis agar tetap terlihat di latar putih */
-.logo-aplikasi { border-radius: 22%; box-shadow: 0 0 0 1px var(--line), 0 2px 6px rgb(37 57 111 / 0.12); background: #fff; }
+/* Logo aplikasi (PNG transparan). Mode gelap: dicerahkan agar biru tuanya tetap terlihat */
+.logo-aplikasi { object-fit: contain; }
+:root[data-theme='dark'] .logo-aplikasi { filter: brightness(1.6) saturate(1.1); }
