@@ -18,7 +18,8 @@ function Merek() {
 }
 
 export default function Layout() {
-  const { pengguna, logout } = useAuth()
+  const { pengguna, admin, logout } = useAuth()
+  const menuTampil = menu.map((g) => ({ ...g, item: g.item.filter((m) => !m.admin || admin) })).filter((g) => g.item.length)
   const [buka, setBuka] = useState(false)
   const lokasi = useLocation()
   const tombolTutup = useRef<HTMLButtonElement>(null)
@@ -59,7 +60,7 @@ export default function Layout() {
           </button>
         </div>
         <nav aria-label="Menu utama">
-          {menu.map((g) => (
+          {menuTampil.map((g) => (
             <div key={g.judul} className="nav-grup" role="group" aria-labelledby={`nav-${g.judul}`}>
               <span className="nav-judul" id={`nav-${g.judul}`}>{g.judul}</span>
               {g.item.map((m) => (
@@ -76,7 +77,7 @@ export default function Layout() {
             <span className="inisial" aria-hidden="true">{inisial}</span>
             <span>
               <strong>{pengguna?.nama}</strong>
-              <small>Akun & password</small>
+              <small>{admin ? 'Admin' : 'Staf'} · Akun saya</small>
             </span>
           </Link>
           <button className="btn-keluar" onClick={logout} title="Keluar" aria-label="Keluar">

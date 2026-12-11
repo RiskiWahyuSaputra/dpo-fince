@@ -64,7 +64,7 @@ export default function TukarVoucherPage() {
 
   const hapus = async (x: TukarVoucher) => {
     setDilihat(null)
-    const ya = await konfirmasi({ judul: 'Hapus tukar voucher?', pesan: <>Data <strong>{x.nama}</strong> sebesar {rupiah(x.jumlah)} akan dihapus dan tidak bisa dikembalikan.</> })
+    const ya = await konfirmasi({ judul: 'Hapus tukar voucher?', pesan: <>Data <strong>{x.nama}</strong> sebesar {rupiah(x.jumlah)} akan dipindah ke tempat sampah dan masih bisa dipulihkan admin selama 30 hari.</> })
     if (!ya) return
     setGagal('')
     try {

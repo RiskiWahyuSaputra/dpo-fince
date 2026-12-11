@@ -16,6 +16,20 @@ main() {
   npm run db:migrate
   npm run build
 
+  echo "== Jadwal backup harian database (02.30 WIB, disimpan 14 hari)"
+  local cron=/etc/cron.d/dpo-finance-backup
+  # 02.30 WIB, dikonversi ke zona waktu server (mis. server UTC -> 19.30 hari sebelumnya)
+  local off sign jam_server
+  off="$(date +%z)"; sign="${off:0:1}"; jam_server=$((10#${off:1:2}))
+  [ "$sign" = "-" ] && jam_server=$((-jam_server))
+  local jam=$(( ((2 - 7 + jam_server) % 24 + 24) % 24 ))
+  local isi="30 $jam * * * root bash $(pwd)/scripts/backup-harian.sh >> /var/log/dpo-finance-backup.log 2>&1"
+  if [ "$(cat "$cron" 2>/dev/null)" != "$isi" ]; then
+    printf '%s\n' "$isi" > "$cron"
+    chmod 644 "$cron"
+    echo "   jadwal dipasang: $cron"
+  fi
+
   echo "== Restart aplikasi"
   supervisorctl restart dpo-finance
   echo "Selesai: $(git log -1 --format='%h %s')"

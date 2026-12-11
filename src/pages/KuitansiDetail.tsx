@@ -9,6 +9,7 @@ import { cetak } from '../lib/cetak'
 import { rupiah, tanggalIndo } from '../lib/format'
 import { useNotifikasi } from '../lib/notifikasi'
 import type { Kuitansi, Pengaturan } from '../lib/types'
+import { useAuth } from '../lib/auth'
 import { useData } from '../lib/useData'
 import { pesanKuitansi } from '../lib/wa'
 
@@ -18,6 +19,7 @@ export default function KuitansiDetail({ onTutup, onBerubah }: { onTutup: () => 
   const { data: k, error } = useData<Kuitansi>(`/kuitansi/${id}`)
   const { data: set } = useData<Pengaturan>('/pengaturan')
   const aksi = useAksi()
+  const { admin } = useAuth()
   const { beritahu, konfirmasi } = useNotifikasi()
 
   if (error || !k || !set) {
@@ -31,7 +33,7 @@ export default function KuitansiDetail({ onTutup, onBerubah }: { onTutup: () => 
   // Mengikuti nama file contoh: "261030_KW192_Nama"
   const namaFile = `${k.tanggal.slice(2).replaceAll('-', '')}_KW${k.nomor_urut}_${k.nama}`
   const hapus = async () => {
-    const ya = await konfirmasi({ judul: 'Hapus kuitansi?', pesan: <>Kuitansi <strong>{k.nomor}</strong> ({k.nama}, {rupiah(k.jumlah)}) akan dihapus dan tidak bisa dikembalikan.</> })
+    const ya = await konfirmasi({ judul: 'Hapus kuitansi?', pesan: <>Kuitansi <strong>{k.nomor}</strong> ({k.nama}, {rupiah(k.jumlah)}) akan dipindah ke tempat sampah dan masih bisa dipulihkan admin selama 30 hari.</> })
     if (!ya || !(await aksi.jalankan(() => api.del(`/kuitansi/${k.id}`)))) return
     beritahu('Kuitansi dihapus', `${k.nomor} · ${k.nama}`)
     onBerubah()
@@ -50,7 +52,7 @@ export default function KuitansiDetail({ onTutup, onBerubah }: { onTutup: () => 
         <button className="btn-utama" onClick={() => cetak(namaFile)}><Ikon nama="pdf" />Cetak / PDF</button>
         <TombolWA nomor={k.telepon_invoice} pesan={pesanKuitansi(k, set)} label="Kirim WA" />
         <Link className="btn-kedua" to={`/kuitansi/${k.id}/ubah`}><Ikon nama="ubah" />Ubah</Link>
-        <button className="btn-kedua btn-bahaya" onClick={hapus}><Ikon nama="hapus" />Hapus</button>
+        {admin && <button className="btn-kedua btn-bahaya" onClick={hapus}><Ikon nama="hapus" />Hapus</button>}
       </>}>
       <Pesan error={aksi.error} />
       <KuitansiDok set={set} d={k} />

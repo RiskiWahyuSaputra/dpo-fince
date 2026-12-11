@@ -1,7 +1,9 @@
 import { Router } from 'express'
 import multer from 'multer'
 import { exec, one, rows } from '../db.ts'
+import { catat } from '../lib/aktivitas.ts'
 import { h, HttpError } from '../lib/http.ts'
+import { wajibAdmin } from './auth.ts'
 
 export const berkasRouter = Router()
 
@@ -25,14 +27,17 @@ berkasRouter.get('/berkas/:kunci', h(async (req, res) => {
   res.end(b.isi)
 }))
 
-berkasRouter.put('/berkas/:kunci', upload.single('file'), h(async (req) => {
+berkasRouter.put('/berkas/:kunci', wajibAdmin, upload.single('file'), h(async (req) => {
   const kunci = kunciParam(req.params.kunci)
   if (!req.file) throw new HttpError(400, 'Pilih gambar dulu.')
   if (!MIME.includes(req.file.mimetype)) throw new HttpError(400, 'Gambar harus PNG, JPG, atau WEBP.')
   await exec('INSERT INTO berkas (kunci, mime, isi) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE mime = VALUES(mime), isi = VALUES(isi)',
     [kunci, req.file.mimetype, req.file.buffer])
+  await catat(req, 'ubah', 'berkas', null, `Gambar ${kunci} diunggah`)
 }))
 
-berkasRouter.delete('/berkas/:kunci', h(async (req) => {
-  await exec('DELETE FROM berkas WHERE kunci = ?', [kunciParam(req.params.kunci)])
+berkasRouter.delete('/berkas/:kunci', wajibAdmin, h(async (req) => {
+  const kunci = kunciParam(req.params.kunci)
+  await exec('DELETE FROM berkas WHERE kunci = ?', [kunci])
+  await catat(req, 'hapus', 'berkas', null, `Gambar ${kunci} dihapus`)
 }))

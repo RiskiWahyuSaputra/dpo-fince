@@ -5,6 +5,9 @@ import { z } from 'zod'
 import { one, pool, rows } from '../db.ts'
 import { h, HttpError, idParam } from '../lib/http.ts'
 import { formatNomor, urutBerikut } from '../lib/nomor.ts'
+import { catat, rupiah } from '../lib/aktivitas.ts'
+import { buang } from '../lib/sampah.ts'
+import { wajibAdmin } from './auth.ts'
 
 export const dokumenRouter = Router()
 
@@ -123,6 +126,7 @@ dokumenRouter.post('/invoice', h(async (req) => {
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [n.urut, n.nomor, d.tanggal, d.jatuh_tempo ?? null, d.sapaan, d.nama, d.alamat, d.lokasi, d.telepon, d.ttd_digital, ...angsuran(d)])
     await simpanItem(c, r.insertId, d.item)
+    await catat(req, 'buat', 'invoice', r.insertId, `${n.nomor} · ${d.nama} · ${rupiah(d.item.reduce((s, it) => s + it.jumlah, 0))}`, c)
     return r.insertId
   })
   return { id }
@@ -141,12 +145,11 @@ dokumenRouter.put('/invoice/:id', h(async (req) => {
        WHERE id = ?`,
       [n.urut, n.nomor, d.tanggal, d.jatuh_tempo ?? null, d.sapaan, d.nama, d.alamat, d.lokasi, d.telepon, d.ttd_digital, ...angsuran(d), id])
     await simpanItem(c, id, d.item)
+    await catat(req, 'ubah', 'invoice', id, `${n.nomor} · ${d.nama} · ${rupiah(d.item.reduce((s, it) => s + it.jumlah, 0))}`, c)
   })
 }))
 
-dokumenRouter.delete('/invoice/:id', h(async (req) => {
-  await pool.query('DELETE FROM invoice WHERE id = ?', [idParam(req)])
-}))
+dokumenRouter.delete('/invoice/:id', wajibAdmin, h(async (req) => buang(req, 'invoice', idParam(req))))
 
 // ---------- Kuitansi ----------
 
@@ -183,6 +186,7 @@ dokumenRouter.post('/kuitansi', h(async (req) => {
     const [r] = await c.query<ResultSetHeader>(
       `INSERT INTO kuitansi (nomor_urut, nomor, tanggal, nama, jumlah, untuk_pembayaran, catatan, invoice_id, ttd_digital)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`, kolomKuitansi(d, n))
+    await catat(req, 'buat', 'kuitansi', r.insertId, `${n.nomor} · ${d.nama} · ${rupiah(d.jumlah)}`, c)
     return r.insertId
   })
   return { id }
@@ -198,9 +202,8 @@ dokumenRouter.put('/kuitansi/:id', h(async (req) => {
     await c.query(
       `UPDATE kuitansi SET nomor_urut = ?, nomor = ?, tanggal = ?, nama = ?, jumlah = ?, untuk_pembayaran = ?, catatan = ?, invoice_id = ?, ttd_digital = ?
        WHERE id = ?`, [...kolomKuitansi(d, n), id])
+    await catat(req, 'ubah', 'kuitansi', id, `${n.nomor} · ${d.nama} · ${rupiah(d.jumlah)}`, c)
   })
 }))
 
-dokumenRouter.delete('/kuitansi/:id', h(async (req) => {
-  await pool.query('DELETE FROM kuitansi WHERE id = ?', [idParam(req)])
-}))
+dokumenRouter.delete('/kuitansi/:id', wajibAdmin, h(async (req) => buang(req, 'kuitansi', idParam(req))))

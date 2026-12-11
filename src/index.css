@@ -1029,3 +1029,72 @@ html.tema-berganti, html.tema-berganti * {
   .rincian-kepala .btn-kecil { width: 100%; justify-content: center; min-height: 40px; }
   .tabel-penukar .kolom-aksi .tombol-rincian { width: 100%; justify-content: center; height: 40px; }
 }
+
+/* ---------- Kartu statistik: angka tetap satu baris, ukuran mengikuti lebar kartu ---------- */
+.stat > div { flex: 1; min-width: 0; container-type: inline-size; }
+.stat strong { display: block; overflow-wrap: normal; white-space: nowrap; font-size: min(1.15rem, 12.5cqi); }
+@media (max-width: 1199px) { .stat strong { font-size: min(1rem, 12.5cqi); } }
+
+/* ---------- Pengguna & hak akses ---------- */
+.pengguna-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px; align-items: start; margin-bottom: 24px; }
+.pengguna-grid .form-kartu { display: grid; gap: 0; }
+.input-tombol { position: relative; display: block; }
+.input-tombol input { width: 100%; padding-right: 52px; }
+.input-tombol .tombol-ikon { position: absolute; right: 4px; top: 50%; translate: 0 -50%; }
+.pilih-peran { border: 0; padding: 0; margin: 16px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pilih-peran legend { font-weight: 700; color: var(--heading); margin-bottom: 8px; font-size: 0.92rem; }
+.peran-opsi { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-kecil); cursor: pointer; }
+.peran-opsi.dipilih { border-color: var(--primary); background: var(--primary-soft); }
+.peran-opsi input { margin: 3px 0 0; accent-color: var(--primary); }
+.peran-opsi span { display: grid; gap: 2px; }
+.peran-opsi strong { color: var(--heading); }
+.peran-opsi small { color: var(--muted); font-size: 0.82rem; line-height: 1.35; }
+.pengguna-grid .aksi-sebaris { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; }
+.pengguna-grid .pesan-error { margin-top: 12px; }
+.tabel-hak td { padding-block: 10px; }
+.tabel-hak th:not(:first-child), .hak-tanda { text-align: center; width: 70px; }
+.label-anda { margin-left: 8px; vertical-align: middle; }
+.baris-nonaktif td { opacity: 0.6; }
+
+/* ---------- Riwayat & backup ---------- */
+.daftar-aktivitas { list-style: none; margin: 8px 0 0; padding: 0; display: grid; }
+.daftar-aktivitas li { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 14px; padding: 12px 0; border-top: 1px solid var(--line-soft); }
+.daftar-aktivitas li:first-child { border-top: 0; }
+.akt-waktu { color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; padding-top: 3px; }
+.akt-isi { display: grid; gap: 4px; min-width: 0; }
+.akt-kepala { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.akt-kepala strong { color: var(--heading); }
+.akt-jenis { color: var(--muted); font-size: 0.85rem; }
+.akt-ringkas { font-size: 0.92rem; overflow-wrap: anywhere; }
+.aksi-sampah { display: inline-flex; gap: 8px; }
+.btn-kecil-bahaya { color: var(--bahaya-text); }
+.btn-kecil-bahaya:hover { border-color: var(--bahaya); background: var(--bahaya-soft); }
+.btn-kecil:disabled { opacity: 0.6; cursor: wait; }
+.backup-isi { display: grid; gap: 16px; margin-top: 8px; }
+.backup-kartu { display: flex; gap: 16px; align-items: flex-start; padding: 18px; border: 1px solid var(--line); border-radius: var(--radius-kecil); }
+.backup-kartu h3 { margin: 0 0 6px; color: var(--heading); font-size: 1.05rem; }
+.backup-kartu p { margin: 0 0 14px; color: var(--muted); line-height: 1.5; max-width: 70ch; }
+.backup-kartu p:last-child { margin-bottom: 0; }
+.backup-kartu .btn-utama { display: inline-flex; }
+.aksi-baris.tanpa-hapus { grid-template-columns: repeat(2, 1fr); }
+.aksi-baris.tanpa-hapus:has(.tombol-bayar) { grid-template-columns: repeat(3, 1fr); }
+
+@media (max-width: 1023px) {
+  .pengguna-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 719px) {
+  .pilih-peran { grid-template-columns: minmax(0, 1fr); }
+  .daftar-aktivitas li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .aksi-sampah { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .aksi-sampah .btn-kecil { justify-content: center; min-height: 40px; }
+  .backup-kartu { flex-direction: column; }
+
+  /* Kolom pencarian tetap terlihat saat menggulir daftar panjang. Baris filter "dibuka" (display: contents)
+     agar kolom cari bisa lengket di dalam panel; filter lain ikut tergulir seperti biasa. */
+  .panel-daftar > .form-baris { display: contents; }
+  .panel-daftar > .form-baris > .field:has(input[type=search]) {
+    position: sticky; top: calc(60px + env(safe-area-inset-top)); z-index: 15; order: -1;
+    margin: -8px -16px 0; padding: 8px 16px 10px; background: var(--panel);
+    border-bottom: 1px solid var(--line-soft);
+  }
+}

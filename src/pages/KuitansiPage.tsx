@@ -40,7 +40,7 @@ export default function KuitansiPage() {
   const tutupDetail = useTutupDetail('/kuitansi')
   const { beritahu, konfirmasi } = useNotifikasi()
   const hapus = async (x: Kuitansi) => {
-    const ya = await konfirmasi({ judul: 'Hapus kuitansi?', pesan: <>Kuitansi <strong>{x.nomor}</strong> ({x.nama}, {rupiah(x.jumlah)}) akan dihapus dan tidak bisa dikembalikan.</> })
+    const ya = await konfirmasi({ judul: 'Hapus kuitansi?', pesan: <>Kuitansi <strong>{x.nomor}</strong> ({x.nama}, {rupiah(x.jumlah)}) akan dipindah ke tempat sampah dan masih bisa dipulihkan admin selama 30 hari.</> })
     if (!ya) return
     setGagal('')
     try {

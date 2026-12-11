@@ -5,6 +5,8 @@ CREATE TABLE IF NOT EXISTS pengguna (
   username VARCHAR(50) NOT NULL UNIQUE,
   nama VARCHAR(100) NOT NULL,
   password_hash VARCHAR(255) NOT NULL,
+  peran VARCHAR(10) NOT NULL DEFAULT 'admin', -- admin: semua akses; staf: input dan ubah, tanpa hapus/pengaturan
+  aktif TINYINT(1) NOT NULL DEFAULT 1,
   dibuat_pada TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -88,4 +90,30 @@ CREATE TABLE IF NOT EXISTS tukar_voucher (
   catatan VARCHAR(255) NOT NULL DEFAULT '',
   dibuat_pada TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX (tanggal)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Riwayat aktivitas: siapa membuat / mengubah / menghapus apa dan kapan
+CREATE TABLE IF NOT EXISTS aktivitas (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  waktu TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  pengguna_id INT NULL,
+  pengguna_nama VARCHAR(100) NOT NULL DEFAULT '', -- disimpan agar tetap terbaca walau pengguna dinonaktifkan
+  aksi VARCHAR(20) NOT NULL,      -- buat, ubah, hapus, pulihkan, hapus_permanen, login, unduh_backup
+  jenis VARCHAR(20) NOT NULL,     -- invoice, kuitansi, tukar_voucher, pengaturan, berkas, pengguna, sistem
+  objek_id INT NULL,
+  ringkasan VARCHAR(255) NOT NULL DEFAULT '',
+  INDEX (waktu),
+  INDEX (jenis, objek_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Tempat sampah: salinan lengkap data yang dihapus (JSON), bisa dipulihkan selama 30 hari
+CREATE TABLE IF NOT EXISTS tempat_sampah (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  jenis VARCHAR(20) NOT NULL,     -- invoice, kuitansi, tukar_voucher
+  objek_id INT NOT NULL,
+  ringkasan VARCHAR(255) NOT NULL DEFAULT '',
+  data LONGTEXT NOT NULL,
+  dihapus_oleh VARCHAR(100) NOT NULL DEFAULT '',
+  dihapus_pada TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX (dihapus_pada)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

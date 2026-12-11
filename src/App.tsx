@@ -9,11 +9,15 @@ import KuitansiForm from './pages/KuitansiForm'
 import KuitansiPage from './pages/KuitansiPage'
 import LoginPage from './pages/LoginPage'
 import PengaturanPage from './pages/PengaturanPage'
+import PenggunaPage from './pages/PenggunaPage'
+import RiwayatPage from './pages/RiwayatPage'
 import TukarVoucherForm from './pages/TukarVoucherForm'
 import TukarVoucherPage from './pages/TukarVoucherPage'
 
 export default function App() {
-  const { pengguna, memuat } = useAuth()
+  const { pengguna, admin, memuat } = useAuth()
+  // Halaman khusus admin; staf diarahkan ke dashboard
+  const khususAdmin = (el: React.ReactNode) => (admin ? el : <Navigate to="/dashboard" replace />)
   if (memuat) return <div className="memuat-layar">Memuat…</div>
   if (!pengguna) return <LoginPage />
 
@@ -32,7 +36,9 @@ export default function App() {
         <Route path="/tukar-voucher" element={<TukarVoucherPage />} />
         <Route path="/tukar-voucher/baru" element={<TukarVoucherForm />} />
         <Route path="/tukar-voucher/:id/ubah" element={<TukarVoucherForm />} />
-        <Route path="/template-surat" element={<PengaturanPage />} />
+        <Route path="/template-surat" element={khususAdmin(<PengaturanPage />)} />
+        <Route path="/pengguna" element={khususAdmin(<PenggunaPage />)} />
+        <Route path="/riwayat" element={khususAdmin(<RiwayatPage />)} />
         <Route path="/pengaturan" element={<Navigate to="/template-surat" replace />} />
         <Route path="/akun" element={<AkunPage />} />
         <Route path="*" element={<Navigate to="/dashboard" replace />} />

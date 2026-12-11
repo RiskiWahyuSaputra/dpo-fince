@@ -16,6 +16,10 @@ await conn.query('ALTER TABLE invoice ADD COLUMN IF NOT EXISTS angsuran_mulai DA
 // Nomor WhatsApp penerima untuk tombol kirim / ingatkan lewat WA
 await conn.query("ALTER TABLE invoice ADD COLUMN IF NOT EXISTS telepon VARCHAR(30) NOT NULL DEFAULT '' AFTER lokasi")
 
+// Peran pengguna (admin/staf) dan status aktif; pengguna lama menjadi admin
+await conn.query("ALTER TABLE pengguna ADD COLUMN IF NOT EXISTS peran VARCHAR(10) NOT NULL DEFAULT 'admin' AFTER password_hash")
+await conn.query('ALTER TABLE pengguna ADD COLUMN IF NOT EXISTS aktif TINYINT(1) NOT NULL DEFAULT 1 AFTER peran')
+
 // Kolom lama "diskon" pada tukar voucher berganti nama menjadi "admin fee"
 const [kolomLama] = await conn.query<mysql.RowDataPacket[]>(
   `SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'tukar_voucher' AND COLUMN_NAME = 'diskon_persen'`, [config.database])

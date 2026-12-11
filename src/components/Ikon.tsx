@@ -37,6 +37,9 @@ const KELAS = {
   salin: 'bi-copy',
   tersalin: 'bi-clipboard-check',
   cetak: 'bi-printer',
+  riwayat: 'bi-clock-history',
+  pulihkan: 'bi-arrow-counterclockwise',
+  sampah: 'bi-trash3-fill',
   bayar: 'bi-cash-coin',
   kalender: 'bi-calendar-event',
 } as const

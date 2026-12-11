@@ -12,6 +12,7 @@ import { useNotifikasi } from '../lib/notifikasi'
 import { rupiah, tanggalIndo } from '../lib/format'
 import type { Invoice, Pengaturan } from '../lib/types'
 import { infoTagihan } from '../lib/tagihan'
+import { useAuth } from '../lib/auth'
 import { useData } from '../lib/useData'
 import { pesanInvoice, pesanPengingat } from '../lib/wa'
 import { statusInvoice } from './InvoicePage'
@@ -22,6 +23,7 @@ export default function InvoiceDetail({ onTutup, onBerubah }: { onTutup: () => v
   const { data: inv, error } = useData<Invoice>(`/invoice/${id}`)
   const { data: set } = useData<Pengaturan>('/pengaturan')
   const aksi = useAksi()
+  const { admin } = useAuth()
   const { beritahu, konfirmasi } = useNotifikasi()
 
   if (error || !inv || !set) {
@@ -38,7 +40,7 @@ export default function InvoiceDetail({ onTutup, onBerubah }: { onTutup: () => v
   // Mengikuti nama file contoh: "001_F_INV_XII_2026 - Nama- Lokasi"
   const namaFile = `${inv.nomor.replaceAll('/', '_')} - ${inv.nama}${inv.lokasi ? `- ${inv.lokasi}` : ''}`
   const hapus = async () => {
-    const ya = await konfirmasi({ judul: 'Hapus invoice?', pesan: <>Invoice <strong>{inv.nomor}</strong> ({inv.nama}) akan dihapus. Kuitansi yang terkait tetap ada, tapi tidak lagi terhubung.</> })
+    const ya = await konfirmasi({ judul: 'Hapus invoice?', pesan: <>Invoice <strong>{inv.nomor}</strong> ({inv.nama}) akan dipindah ke tempat sampah (bisa dipulihkan 30 hari). Kuitansi yang terkait tetap ada; tautannya kembali bila invoice dipulihkan.</> })
     if (!ya || !(await aksi.jalankan(() => api.del(`/invoice/${inv.id}`)))) return
     beritahu('Invoice dihapus', `${inv.nomor} · ${inv.nama}`)
     onBerubah()
@@ -58,7 +60,7 @@ export default function InvoiceDetail({ onTutup, onBerubah }: { onTutup: () => v
         {t.sisa > 0 && <TombolWA nomor={inv.telepon} pesan={pesanPengingat(inv, t, set)} label={t.terlambat ? 'Tagih via WA' : 'Ingatkan via WA'} />}
         <Link className="btn-kedua" to={`/invoice/baru?dari=${inv.id}`} title="Buat invoice baru dengan isi yang sama"><Ikon nama="salin" />Duplikat</Link>
         <Link className="btn-kedua" to={`/invoice/${inv.id}/ubah`}><Ikon nama="ubah" />Ubah</Link>
-        <button className="btn-kedua btn-bahaya" onClick={hapus}><Ikon nama="hapus" />Hapus</button>
+        {admin && <button className="btn-kedua btn-bahaya" onClick={hapus}><Ikon nama="hapus" />Hapus</button>}
       </>}>
       <Pesan error={aksi.error} />
       {jadwal.length > 0 && (

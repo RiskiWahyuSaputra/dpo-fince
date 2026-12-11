@@ -3,7 +3,10 @@ import { Router } from 'express'
 import type { ResultSetHeader } from 'mysql2/promise'
 import { z } from 'zod'
 import { one, pool, rows } from '../db.ts'
+import { catat, rupiah } from '../lib/aktivitas.ts'
 import { h, HttpError, idParam } from '../lib/http.ts'
+import { buang } from '../lib/sampah.ts'
+import { wajibAdmin } from './auth.ts'
 
 export const voucherRouter = Router()
 
@@ -59,21 +62,25 @@ voucherRouter.get('/tukar-voucher/:id', h(async (req) => {
   return v
 }))
 
+const ringkasVoucher = (d: z.infer<typeof voucherSchema>) => `${d.nama} · ${d.bank} · ${rupiah(d.jumlah)} (fee ${d.admin_fee_persen}%)`
+
 voucherRouter.post('/tukar-voucher', h(async (req) => {
+  const d = voucherSchema.parse(req.body)
   const [r] = await pool.query<ResultSetHeader>(
     `INSERT INTO tukar_voucher (tanggal, nama, bank, no_rekening, jumlah, admin_fee_persen, laba, dibayarkan, catatan)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`, kolom(voucherSchema.parse(req.body)))
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`, kolom(d))
+  await catat(req, 'buat', 'tukar_voucher', r.insertId, ringkasVoucher(d))
   return { id: r.insertId }
 }))
 
 voucherRouter.put('/tukar-voucher/:id', h(async (req) => {
   const id = idParam(req)
+  const d = voucherSchema.parse(req.body)
   const [r] = await pool.query<ResultSetHeader>(
     `UPDATE tukar_voucher SET tanggal = ?, nama = ?, bank = ?, no_rekening = ?, jumlah = ?, admin_fee_persen = ?, laba = ?, dibayarkan = ?, catatan = ?
-     WHERE id = ?`, [...kolom(voucherSchema.parse(req.body)), id])
+     WHERE id = ?`, [...kolom(d), id])
   if (!r.affectedRows) throw new HttpError(404, 'Data tukar voucher tidak ditemukan')
+  await catat(req, 'ubah', 'tukar_voucher', id, ringkasVoucher(d))
 }))
 
-voucherRouter.delete('/tukar-voucher/:id', h(async (req) => {
-  await pool.query('DELETE FROM tukar_voucher WHERE id = ?', [idParam(req)])
-}))
+voucherRouter.delete('/tukar-voucher/:id', wajibAdmin, h(async (req) => buang(req, 'tukar_voucher', idParam(req))))

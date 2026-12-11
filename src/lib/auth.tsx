@@ -1,10 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import { api } from './api'
 
-export type Pengguna = { id: number; username: string; nama: string }
+export type Peran = 'admin' | 'staf'
+export type Pengguna = { id: number; username: string; nama: string; peran: Peran }
 
 type Ctx = {
   pengguna: Pengguna | null
+  /** Admin: boleh hapus data, ubah Template Surat, kelola pengguna, lihat riwayat */
+  admin: boolean
   memuat: boolean
   login: (username: string, password: string) => Promise<void>
   logout: () => Promise<void>
@@ -32,7 +35,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setPengguna(null)
   }, [])
 
-  return <AuthCtx.Provider value={{ pengguna, memuat, login, logout }}>{children}</AuthCtx.Provider>
+  return <AuthCtx.Provider value={{ pengguna, admin: pengguna?.peran === 'admin', memuat, login, logout }}>{children}</AuthCtx.Provider>
 }
 
 // eslint-disable-next-line react-refresh/only-export-components

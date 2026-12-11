@@ -76,7 +76,7 @@ export default function InvoicePage() {
   const tutupDetail = useTutupDetail('/invoice')
   const { beritahu, konfirmasi } = useNotifikasi()
   const hapus = async (x: Invoice) => {
-    const ya = await konfirmasi({ judul: 'Hapus invoice?', pesan: <>Invoice <strong>{x.nomor}</strong> ({x.nama}) akan dihapus. Kuitansi yang terkait tetap ada, tapi tidak lagi terhubung.</> })
+    const ya = await konfirmasi({ judul: 'Hapus invoice?', pesan: <>Invoice <strong>{x.nomor}</strong> ({x.nama}) akan dipindah ke tempat sampah (bisa dipulihkan 30 hari). Kuitansi yang terkait tetap ada; tautannya kembali bila invoice dipulihkan.</> })
     if (!ya) return
     setGagal('')
     try {

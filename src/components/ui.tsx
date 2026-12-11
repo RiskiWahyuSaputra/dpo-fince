@@ -2,6 +2,7 @@ import Ikon, { type NamaIkon } from './Ikon'
 import { Link } from 'react-router-dom'
 import { useState, type ChangeEvent, type ReactNode } from 'react'
 import { angka } from '../lib/format'
+import { useAuth } from '../lib/auth'
 
 export function Field({ label, children, lebar, bantuan }: { label: string; children: ReactNode; lebar?: boolean; bantuan?: ReactNode }) {
   return (
@@ -70,14 +71,15 @@ export function Kosong({ children }: { children: ReactNode }) {
 
 /** Tombol Lihat / Ubah / Hapus untuk satu baris tabel */
 export function AksiBaris({ dasar, nama, onHapus, onLihat, ekstra }: { dasar: string; nama: string; onHapus: () => void; onLihat?: () => void; ekstra?: ReactNode }) {
+  const { admin } = useAuth()
   return (
-    <div className="aksi-baris">
+    <div className={admin ? 'aksi-baris' : 'aksi-baris tanpa-hapus'}>
       {ekstra}
       {onLihat
         ? <button type="button" className="tombol-ikon" onClick={onLihat} title="Lihat" aria-label={`Lihat ${nama}`}><Ikon nama="lihat" /><span>Lihat</span></button>
         : <Link className="tombol-ikon" to={dasar} state={{ dariDaftar: true }} title="Lihat" aria-label={`Lihat ${nama}`}><Ikon nama="lihat" /><span>Lihat</span></Link>}
       <Link className="tombol-ikon" to={`${dasar}/ubah`} title="Ubah" aria-label={`Ubah ${nama}`}><Ikon nama="ubah" /><span>Ubah</span></Link>
-      <button type="button" className="tombol-ikon bahaya" onClick={onHapus} title="Hapus" aria-label={`Hapus ${nama}`}><Ikon nama="hapus" /><span>Hapus</span></button>
+      {admin && <button type="button" className="tombol-ikon bahaya" onClick={onHapus} title="Hapus" aria-label={`Hapus ${nama}`}><Ikon nama="hapus" /><span>Hapus</span></button>}
     </div>
   )
 }

@@ -39,6 +39,8 @@ Seeder menolak berjalan bila `DB_NAME` bukan `test_*` atau `NODE_ENV=production`
 | Invoice | Tagihan ke mitra, nomor otomatis `001/F/INV/XII/2026`, rincian beberapa baris, status bayar dari kuitansi terkait |
 | Kuitansi | Bukti terima uang, nomor otomatis `001/F/KUI/XII/2026`, bisa diisi otomatis dari invoice |
 | Template Surat | Data perusahaan, rekening, penanda tangan, kode formulir, gambar kop / tanda tangan / stempel |
+| Pengguna & Akses | Tambah pengguna, peran admin/staf, nonaktifkan akun, reset password (khusus admin) |
+| Riwayat & Backup | Riwayat aktivitas, tempat sampah (data terhapus bisa dipulihkan 30 hari), unduh backup database (khusus admin) |
 
 Cetak: buka invoice/kuitansi, klik **Cetak / Simpan PDF**, pilih "Simpan sebagai PDF". Nama file mengikuti pola
 `001_F_INV_XII_2026 - Nama- Lokasi` dan `261030_KW192_Nama`.
@@ -68,3 +70,17 @@ bash /var/www/dpo-finance/deploy.sh
 
 Skrip ini menarik kode terbaru dari GitHub, menjalankan `npm ci`, migrasi database, build, lalu me-restart aplikasi. `.env` di server tidak ikut berubah.
 Log aplikasi: `tail -f /var/log/dpo-finance.log`.
+
+### Hak akses
+
+- **Admin**: semua akses.
+- **Staf**: melihat, mencetak, mengekspor, membuat, dan mengubah data. Tidak bisa menghapus, mengubah Template Surat,
+  mengelola pengguna, atau membuka riwayat/backup. Dijaga di server (`wajibAdmin`), bukan hanya disembunyikan di tampilan.
+
+### Backup
+
+- Otomatis setiap hari 02.30 WIB lewat `/etc/cron.d/dpo-finance-backup` (dipasang `deploy.sh`), hasil di
+  `/var/backups/dpo-finance/`, disimpan 14 hari. Log: `/var/log/dpo-finance-backup.log`.
+- Manual di server: `bash /var/www/dpo-finance/scripts/backup-harian.sh`.
+- Dari aplikasi: menu Riwayat & Backup → Backup → Unduh backup database (simpan salinan di luar server).
+- Pulihkan: `gunzip -c backup.sql.gz | mysql dpo_finance`.
