@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import { useAuth } from './lib/auth'
@@ -19,6 +20,8 @@ import TukarVoucherPage from './pages/TukarVoucherPage'
 
 export default function App() {
   const { pengguna, bisa, memuat } = useAuth()
+  // Tutup layar pembuka (index.html) setelah status login diketahui
+  useEffect(() => { if (!memuat) window.tutupSplash?.() }, [memuat])
   if (memuat) return <div className="memuat-layar">Memuat…</div>
   if (!pengguna) return <LoginPage />
 
@@ -52,4 +55,11 @@ export default function App() {
       </Route>
     </Routes>
   )
+}
+
+declare global {
+  interface Window {
+    /** Dari index.html: memudarkan layar pembuka */
+    tutupSplash?: () => void
+  }
 }
