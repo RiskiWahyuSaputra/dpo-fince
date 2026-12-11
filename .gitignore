@@ -26,3 +26,6 @@ dist-ssr
 .env
 *.xlsx
 uploads/
+
+# ID data contoh dari npm run db:seed (khusus lokal)
+server/.seed.json

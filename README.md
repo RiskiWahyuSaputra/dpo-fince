@@ -19,6 +19,18 @@ lalu ganti password lewat nama pengguna di kiri bawah.
 
 Produksi: `npm run build && npm start` (satu server di `PORT`, menyajikan API dan web).
 
+### Data contoh (seeder, khusus lokal)
+
+```bash
+npm run db:seed              # isi data contoh: 15 invoice (4 kasbon), 27 kuitansi, 33 tukar voucher
+npm run db:seed -- --hapus   # hapus data contoh saja
+```
+
+Tanggal mengikuti 6 bulan terakhir dari hari ini, jadi dashboard dan rekap langsung terisi. Data dimasukkan
+lewat API aplikasi (nomor otomatis dan validasi sama dengan input biasa). ID data contoh dicatat di
+`server/.seed.json`, sehingga menjalankan ulang atau `--hapus` hanya menghapus data contoh, bukan data lain.
+Seeder menolak berjalan bila `DB_NAME` bukan `test_*` atau `NODE_ENV=production`.
+
 ## Menu
 
 | Menu | Isi |
