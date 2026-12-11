@@ -5,6 +5,7 @@ import { exec, one } from '../db.ts'
 import { catat } from '../lib/aktivitas.ts'
 import { h, HttpError } from '../lib/http.ts'
 import { bacaIzin, type Izin } from '../lib/izin.ts'
+import { catatBerhasil, catatGagal, cekTerkunci, labelSisa } from '../lib/batasLogin.ts'
 import { ambilKeamanan } from '../lib/keamanan.ts'
 import { cekPassword, hashPassword } from '../lib/password.ts'
 
@@ -94,10 +95,23 @@ authRouter.post('/login', h(async (req, res) => {
   const { username, password } = z.object({ username: z.string().trim().toLowerCase().min(1), password: z.string().min(1) }).parse(req.body)
   // Dimatikan hanya berlaku bila login Google sudah diatur, agar tidak ada yang terkunci
   if (!(await ambilKeamanan()).password_aktif && googleAktif()) throw new HttpError(403, 'Login dengan password dimatikan. Gunakan "Masuk dengan Google".')
+  // Batas percobaan: diperiksa sebelum password dicek, jadi password benar pun ditolak selama terkunci
+  const ip = req.ip ?? '-'
+  const terkunci = cekTerkunci(ip, username)
+  if (terkunci) throw new HttpError(429, `Terlalu banyak percobaan yang salah. Coba lagi dalam ${labelSisa(terkunci)}.`)
   const u = await one<BarisPengguna>(`${SELECT_PENGGUNA} WHERE LOWER(p.username) = ? OR LOWER(p.email) = ?`, [username, username])
   // Akun tanpa password hanya bisa masuk lewat Google
-  if (!u || !u.password_hash || !(await cekPassword(password, u.password_hash))) throw new HttpError(401, 'Username atau password salah.')
+  if (!u || !u.password_hash || !(await cekPassword(password, u.password_hash))) {
+    const { baru, sisa } = catatGagal(ip, username)
+    if (baru.length) {
+      const apa = baru.includes('ip') ? `IP ${ip}` : baru.includes('akun') ? `username "${username}" (dari banyak IP)` : `username "${username}" dari IP ${ip}`
+      await catat(req, 'login_dikunci', 'sistem', u?.id ?? null, `Login ${apa} dikunci 15 menit setelah password salah berulang kali`)
+      throw new HttpError(429, 'Terlalu banyak percobaan yang salah. Login dikunci 15 menit.')
+    }
+    throw new HttpError(401, sisa <= 2 ? `Username atau password salah. Sisa ${sisa} percobaan sebelum dikunci 15 menit.` : 'Username atau password salah.')
+  }
   if (!u.aktif) throw new HttpError(403, 'Akun ini sudah dinonaktifkan. Hubungi admin.')
+  catatBerhasil(ip, username)
   return buatSesi(req, res, u, 'dengan password')
 }))
 
@@ -119,9 +133,15 @@ authRouter.post('/aktif', wajibLogin, h(async () => ({ ok: true })))
 
 authRouter.post('/ganti-password', wajibLogin, h(async (req) => {
   const { lama, baru } = z.object({ lama: z.string(), baru: z.string().min(8, 'minimal 8 karakter') }).parse(req.body)
+  const ip = req.ip ?? '-', akun = req.pengguna!.username.toLowerCase()
+  const terkunci = cekTerkunci(ip, akun)
+  if (terkunci) throw new HttpError(429, `Terlalu banyak percobaan yang salah. Coba lagi dalam ${labelSisa(terkunci)}.`)
   const u = await one<{ password_hash: string }>('SELECT password_hash FROM pengguna WHERE id = ?', [req.pengguna!.id])
   // Akun yang belum punya password (masuk lewat Google) boleh membuat password tanpa password lama
-  if (!u || (u.password_hash && !(await cekPassword(lama, u.password_hash)))) throw new HttpError(400, 'Password lama salah.')
+  if (!u || (u.password_hash && !(await cekPassword(lama, u.password_hash)))) {
+    if (catatGagal(ip, akun).baru.length) await catat(req, 'login_dikunci', 'sistem', req.pengguna!.id, `Ganti password @${akun} dikunci 15 menit setelah password lama salah berulang kali`)
+    throw new HttpError(400, 'Password lama salah.')
+  }
   await exec('UPDATE pengguna SET password_hash = ? WHERE id = ?', [await hashPassword(baru), req.pengguna!.id])
 }))
 

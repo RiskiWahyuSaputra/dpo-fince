@@ -3,7 +3,7 @@ import type { Request } from 'express'
 import type { PoolConnection } from 'mysql2/promise'
 import { exec } from '../db.ts'
 
-export type Aksi = 'buat' | 'ubah' | 'hapus' | 'pulihkan' | 'hapus_permanen' | 'login' | 'unduh_backup'
+export type Aksi = 'buat' | 'ubah' | 'hapus' | 'pulihkan' | 'hapus_permanen' | 'login' | 'login_dikunci' | 'unduh_backup'
 export type Jenis = 'invoice' | 'kuitansi' | 'tukar_voucher' | 'pengaturan' | 'berkas' | 'pengguna' | 'hak_akses' | 'sistem'
 
 export async function catat(req: Request, aksi: Aksi, jenis: Jenis, objekId: number | null, ringkasan: string, c?: PoolConnection) {

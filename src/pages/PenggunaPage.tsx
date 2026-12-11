@@ -15,6 +15,40 @@ type BarisPengguna = {
 type Peran = { id: number; nama: string; keterangan: string; sistem: boolean; izin: string[] }
 type Keamanan = { diam_menit: number; password_aktif: boolean; pilihan_diam_menit: number[] }
 type StatusLogin = { google: boolean; password: boolean }
+type Terkunci = { kunci: string; jenis: 'akunIp' | 'ip' | 'akun'; ip: string | null; akun: string | null; sisa_detik: number }
+
+/** Login yang sedang dikunci karena password salah berulang kali; admin bisa membukanya lebih cepat */
+function LoginTerkunci() {
+  const { data, muat } = useData<Terkunci[]>('/login-terkunci')
+  const { beritahu } = useNotifikasi()
+  const aksi = useAksi()
+  if (!data) return null
+  const buka = async (t: Terkunci) => {
+    if (!(await aksi.jalankan(() => api.post('/login-terkunci/buka', { kunci: t.kunci })))) return
+    beritahu('Kunci login dibuka', [t.akun && `@${t.akun}`, t.ip].filter(Boolean).join(' · '))
+    await muat()
+  }
+  return (
+    <div className="login-terkunci">
+      <h3>Login yang dikunci</h3>
+      <p>5 kali salah password dari satu perangkat, atau 20 kali dari satu IP, membuat login dikunci 15 menit.</p>
+      {data.length === 0 ? <p className="kosong-kecil">Tidak ada yang dikunci saat ini.</p> : (
+        <ul>
+          {data.map((t) => (
+            <li key={t.kunci}>
+              <span>
+                <strong>{t.akun ? `@${t.akun}` : 'Semua username'}</strong>
+                <small>{t.ip ? `dari IP ${t.ip}` : 'dari banyak IP'} · terbuka sendiri dalam {Math.ceil(t.sisa_detik / 60)} menit</small>
+              </span>
+              <button type="button" className="btn-kecil" onClick={() => buka(t)} disabled={aksi.kirim}><Ikon nama="kunci" />Buka kunci</button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <Pesan error={aksi.error} />
+    </div>
+  )
+}
 type Form = { id: number | null; username: string; nama: string; email: string; peran_id: number; aktif: boolean; password: string; hapus_password: boolean; punya_password: boolean }
 
 const formKosong = (peranId = 0): Form => ({ id: null, username: '', nama: '', email: '', peran_id: peranId, aktif: true, password: '', hapus_password: false, punya_password: false })
@@ -61,6 +95,7 @@ function KeamananLogin({ google }: { google: boolean }) {
         <div className="aksi-sebaris">
           <button className="btn-utama" disabled={aksi.kirim || !berubah}>{aksi.kirim ? 'Menyimpan…' : 'Simpan'}</button>
         </div>
+        <LoginTerkunci />
       </KartuSet>
     </form>
   )

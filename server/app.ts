@@ -12,6 +12,9 @@ import { voucherRouter } from './routes/voucher.ts'
 
 export function buatApp() {
   const app = express()
+  // Di belakang Nginx (dan Cloudflare): IP asli pengunjung diambil dari X-Forwarded-For yang dipasang Nginx.
+  // Hanya proxy di mesin yang sama yang dipercaya, jadi header palsu dari luar tidak berpengaruh.
+  app.set('trust proxy', 'loopback')
   app.use(express.json({ limit: '2mb' }))
   app.use(cookieParser())
 

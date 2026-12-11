@@ -11,6 +11,7 @@ import { bacaIzin, IZIN, type Izin } from '../lib/izin.ts'
 import { hashPassword } from '../lib/password.ts'
 import { bersihkanKedaluwarsa, pulihkan, SIMPAN_HARI } from '../lib/sampah.ts'
 import { ambilKeamanan, lupakanCacheKeamanan, PILIHAN_DIAM_MENIT } from '../lib/keamanan.ts'
+import { bukaKunci, daftarTerkunci } from '../lib/batasLogin.ts'
 import { butuh } from './auth.ts'
 
 export const adminRouter = Router()
@@ -160,6 +161,15 @@ adminRouter.delete('/peran/:id', butuh('hak_akses.kelola'), h(async (req) => {
   if (n?.n) throw new HttpError(400, `Peran ${p.nama} masih dipakai ${n.n} pengguna. Pindahkan dulu penggunanya ke peran lain.`)
   await exec('DELETE FROM peran WHERE id = ?', [id])
   await catat(req, 'hapus', 'hak_akses', id, `Peran ${p.nama}`)
+}))
+
+// ---------- Login yang dikunci karena salah berulang kali ----------
+adminRouter.get('/login-terkunci', butuh('pengguna.kelola'), h(async () => daftarTerkunci()))
+
+adminRouter.post('/login-terkunci/buka', butuh('pengguna.kelola'), h(async (req) => {
+  const { kunci } = z.object({ kunci: z.string().min(3).max(300) }).parse(req.body)
+  if (!bukaKunci(kunci)) throw new HttpError(404, 'Kunci sudah tidak ada (mungkin sudah habis waktunya).')
+  await catat(req, 'ubah', 'sistem', null, `Membuka kunci login: ${kunci.split('|').slice(1).join(' · ')}`)
 }))
 
 // ---------- Keamanan login ----------

@@ -87,6 +87,19 @@ Log aplikasi: `tail -f /var/log/dpo-finance.log`.
 
 Selama Client ID belum diisi, tombol Google tidak tampil dan login password tetap berjalan.
 
+### Batas percobaan login
+
+5 kali password salah dari satu perangkat/IP untuk satu username, 20 kali dari satu IP, atau 30 kali untuk satu username
+dari mana saja: login dikunci 15 menit (password benar pun ditolak). Tercatat di Riwayat; admin bisa membuka kunci lebih cepat
+di menu Pengguna → Keamanan login. Hitungan disimpan di memori, jadi ikut terhapus bila aplikasi di-restart.
+
+### Cloudflare
+
+`scripts/cloudflare-realip.sh` (dipanggil `deploy.sh`, diperbarui tiap Senin lewat cron) membuat Nginx membaca IP asli dari
+header `CF-Connecting-IP`, hanya untuk alamat milik Cloudflare dan hanya di blok situs ini. Aplikasi memakai `trust proxy = loopback`.
+Pengaturan di dasbor Cloudflare: DNS `A dpo-finance.my.id → 202.10.40.30` dan `www` dengan awan oranye (Proxied),
+SSL/TLS **Full (strict)**.
+
 ### Logout otomatis
 
 Diatur di menu Pengguna → Keamanan login (bawaan 2 jam). Dijaga di browser (peringatan 1 menit sebelumnya, berlaku di semua tab)

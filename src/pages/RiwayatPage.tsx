@@ -19,6 +19,7 @@ const AKSI: Record<string, { teks: string; kelas: string }> = {
   pulihkan: { teks: 'Memulihkan', kelas: 'label-hijau' },
   hapus_permanen: { teks: 'Hapus permanen', kelas: 'label-merah' },
   login: { teks: 'Login', kelas: 'label-abu' },
+  login_dikunci: { teks: 'Login dikunci', kelas: 'label-merah' },
   unduh_backup: { teks: 'Unduh backup', kelas: 'label-abu' },
 }
 const JENIS: Record<string, string> = {

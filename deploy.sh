@@ -30,6 +30,15 @@ main() {
     echo "   jadwal dipasang: $cron"
   fi
 
+  echo "== IP asli pengunjung lewat Cloudflare (Nginx real_ip)"
+  bash scripts/cloudflare-realip.sh || echo "   (dilewati: $?)"
+  local cron_cf=/etc/cron.d/dpo-finance-cloudflare-ip
+  local isi_cf="17 4 * * 1 root bash $(pwd)/scripts/cloudflare-realip.sh >> /var/log/dpo-finance-cloudflare.log 2>&1"
+  if [ "$(cat "$cron_cf" 2>/dev/null)" != "$isi_cf" ]; then
+    printf '%s\n' "$isi_cf" > "$cron_cf"
+    chmod 644 "$cron_cf"
+  fi
+
   echo "== Restart aplikasi"
   supervisorctl restart dpo-finance
   echo "Selesai: $(git log -1 --format='%h %s')"
