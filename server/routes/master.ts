@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { exec, rows } from '../db.ts'
 import { catat } from '../lib/aktivitas.ts'
 import { h } from '../lib/http.ts'
-import { wajibAdmin } from './auth.ts'
+import { butuh } from './auth.ts'
 
 export const masterRouter = Router()
 
@@ -13,7 +13,7 @@ export async function ambilPengaturan(): Promise<Record<string, string>> {
 }
 
 masterRouter.get('/pengaturan', h(async () => ambilPengaturan()))
-masterRouter.put('/pengaturan', wajibAdmin, h(async (req) => {
+masterRouter.put('/pengaturan', butuh('template.kelola'), h(async (req) => {
   const d = z.record(z.string().max(50), z.string().max(1000)).parse(req.body)
   for (const [k, v] of Object.entries(d)) {
     await exec('INSERT INTO pengaturan (kunci, nilai) VALUES (?, ?) ON DUPLICATE KEY UPDATE nilai = VALUES(nilai)', [k, v])

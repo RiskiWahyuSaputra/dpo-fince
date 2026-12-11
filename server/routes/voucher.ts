@@ -6,7 +6,7 @@ import { one, pool, rows } from '../db.ts'
 import { catat, rupiah } from '../lib/aktivitas.ts'
 import { h, HttpError, idParam } from '../lib/http.ts'
 import { buang } from '../lib/sampah.ts'
-import { wajibAdmin } from './auth.ts'
+import { butuh } from './auth.ts'
 
 export const voucherRouter = Router()
 
@@ -49,14 +49,14 @@ function filterVoucher(q: Record<string, unknown>) {
 const daftarVoucher = (f: ReturnType<typeof filterVoucher>) =>
   rows(`SELECT * FROM tukar_voucher ${f.sql} ORDER BY tanggal DESC, id DESC`, f.params)
 
-voucherRouter.get('/tukar-voucher', h(async (req) => daftarVoucher(filterVoucher(req.query))))
+voucherRouter.get('/tukar-voucher', butuh('voucher.lihat'), h(async (req) => daftarVoucher(filterVoucher(req.query))))
 
 // Penukar yang pernah dicatat: untuk mengisi otomatis nama, bank, dan rekening di form
-voucherRouter.get('/tukar-voucher/penukar', h(async () => rows(
+voucherRouter.get('/tukar-voucher/penukar', butuh('voucher.lihat', 'voucher.kelola'), h(async () => rows(
   `SELECT nama, bank, no_rekening, MAX(tanggal) AS terakhir, COUNT(*) AS kali
    FROM tukar_voucher GROUP BY nama, bank, no_rekening ORDER BY terakhir DESC, MAX(id) DESC LIMIT 1000`)))
 
-voucherRouter.get('/tukar-voucher/:id', h(async (req) => {
+voucherRouter.get('/tukar-voucher/:id', butuh('voucher.lihat', 'voucher.kelola'), h(async (req) => {
   const v = await one('SELECT * FROM tukar_voucher WHERE id = ?', [idParam(req)])
   if (!v) throw new HttpError(404, 'Data tukar voucher tidak ditemukan')
   return v
@@ -64,7 +64,7 @@ voucherRouter.get('/tukar-voucher/:id', h(async (req) => {
 
 const ringkasVoucher = (d: z.infer<typeof voucherSchema>) => `${d.nama} · ${d.bank} · ${rupiah(d.jumlah)} (fee ${d.admin_fee_persen}%)`
 
-voucherRouter.post('/tukar-voucher', h(async (req) => {
+voucherRouter.post('/tukar-voucher', butuh('voucher.kelola'), h(async (req) => {
   const d = voucherSchema.parse(req.body)
   const [r] = await pool.query<ResultSetHeader>(
     `INSERT INTO tukar_voucher (tanggal, nama, bank, no_rekening, jumlah, admin_fee_persen, laba, dibayarkan, catatan)
@@ -73,7 +73,7 @@ voucherRouter.post('/tukar-voucher', h(async (req) => {
   return { id: r.insertId }
 }))
 
-voucherRouter.put('/tukar-voucher/:id', h(async (req) => {
+voucherRouter.put('/tukar-voucher/:id', butuh('voucher.kelola'), h(async (req) => {
   const id = idParam(req)
   const d = voucherSchema.parse(req.body)
   const [r] = await pool.query<ResultSetHeader>(
@@ -83,4 +83,4 @@ voucherRouter.put('/tukar-voucher/:id', h(async (req) => {
   await catat(req, 'ubah', 'tukar_voucher', id, ringkasVoucher(d))
 }))
 
-voucherRouter.delete('/tukar-voucher/:id', wajibAdmin, h(async (req) => buang(req, 'tukar_voucher', idParam(req))))
+voucherRouter.delete('/tukar-voucher/:id', butuh('voucher.hapus'), h(async (req) => buang(req, 'tukar_voucher', idParam(req))))

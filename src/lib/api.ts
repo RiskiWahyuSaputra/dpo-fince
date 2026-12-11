@@ -16,7 +16,7 @@ async function req<T>(method: string, url: string, body?: unknown): Promise<T> {
   })
   const data = await res.json().catch(() => ({}))
   if (!res.ok) {
-    if (res.status === 401 && !url.startsWith('/auth')) window.dispatchEvent(new Event('sesi-habis'))
+    if (res.status === 401 && !url.startsWith('/auth')) window.dispatchEvent(new CustomEvent('sesi-habis', { detail: data.error }))
     throw new ApiError(res.status, data.error ?? `Gagal (${res.status})`)
   }
   return data as T
@@ -34,7 +34,7 @@ export async function unduh(url: string): Promise<string> {
   const res = await fetch(`/api${url}`, { credentials: 'same-origin' })
   if (!res.ok) {
     const data = await res.json().catch(() => ({}))
-    if (res.status === 401) window.dispatchEvent(new Event('sesi-habis'))
+    if (res.status === 401) window.dispatchEvent(new CustomEvent('sesi-habis', { detail: data.error }))
     throw new ApiError(res.status, data.error ?? `Gagal mengunduh (${res.status})`)
   }
   const cd = res.headers.get('Content-Disposition') ?? ''

@@ -3,6 +3,7 @@ import { Router } from 'express'
 import { z } from 'zod'
 import { rows } from '../db.ts'
 import { h } from '../lib/http.ts'
+import { butuh, punya } from './auth.ts'
 
 export const rekapRouter = Router()
 
@@ -16,7 +17,7 @@ const INVOICE_DENGAN_BAYAR = `
 
 const angka = (v: unknown) => Number(v ?? 0)
 
-rekapRouter.get('/rekap', h(async (req) => {
+rekapRouter.get('/rekap', butuh('dashboard.lihat'), h(async (req) => {
   const tahunIni = new Date().getFullYear()
   const tahun = z.coerce.number().int().min(2000).max(2100).catch(tahunIni).parse(req.query.tahun ?? tahunIni)
 
@@ -56,7 +57,7 @@ rekapRouter.get('/rekap', h(async (req) => {
   const tahunAda = await rows<{ tahun: number }>(
     `SELECT DISTINCT YEAR(tanggal) AS tahun FROM invoice UNION SELECT DISTINCT YEAR(tanggal) FROM kuitansi UNION SELECT DISTINCT YEAR(tanggal) FROM tukar_voucher`)
 
-  return {
+  const hasil = {
     tahun,
     tahun_tersedia: [...new Set([tahunIni, tahun, ...tahunAda.map((x) => angka(x.tahun))])].sort((a, b) => b - a),
     ringkasan: {
@@ -79,4 +80,22 @@ rekapRouter.get('/rekap', h(async (req) => {
     kuitansi_terbaru: kuitansiTerbaru.map((x) => ({ ...x, jumlah: angka(x.jumlah) })),
     voucher_terbaru: voucherTerbaru.map((x) => ({ ...x, jumlah: angka(x.jumlah), laba: angka(x.laba), admin_fee_persen: angka(x.admin_fee_persen) })),
   }
+  // Bagian yang tidak boleh dilihat pengguna ini dikosongkan di server (bukan hanya disembunyikan di tampilan)
+  const r = hasil.ringkasan
+  if (!punya(req, 'invoice.lihat')) {
+    Object.assign(r, { jumlah_invoice: 0, tagihan: 0, dibayar: 0, sisa: 0, lunas: 0, belum_lunas: 0 })
+    hasil.belum_lunas = []
+    hasil.bulanan.forEach((b) => Object.assign(b, { jumlah_invoice: 0, tagihan: 0 }))
+  }
+  if (!punya(req, 'kuitansi.lihat')) {
+    Object.assign(r, { jumlah_kuitansi: 0, diterima: 0, kuitansi_lepas: 0 })
+    hasil.kuitansi_terbaru = []
+    hasil.bulanan.forEach((b) => Object.assign(b, { jumlah_kuitansi: 0, diterima: 0 }))
+  }
+  if (!punya(req, 'voucher.lihat')) {
+    Object.assign(r, { jumlah_voucher: 0, laba_voucher: 0, saldo_voucher: 0, ditransfer_voucher: 0 })
+    hasil.voucher_terbaru = []
+    hasil.bulanan.forEach((b) => Object.assign(b, { jumlah_voucher: 0, laba_voucher: 0 }))
+  }
+  return hasil
 }))

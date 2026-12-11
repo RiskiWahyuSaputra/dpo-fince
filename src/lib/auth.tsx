@@ -1,16 +1,26 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
-import { api } from './api'
+import { api, ApiError } from './api'
+import type { Izin } from './izin'
 
-export type Peran = 'admin' | 'staf'
-export type Pengguna = { id: number; username: string; nama: string; peran: Peran }
+export type Pengguna = {
+  id: number; username: string; nama: string; email: string | null
+  peran_id: number; peran: string; admin: boolean; izin: Izin[]
+  /** Logout otomatis setelah sekian menit tidak aktif; 0 = tidak pernah */
+  diam_menit: number
+}
 
 type Ctx = {
   pengguna: Pengguna | null
-  /** Admin: boleh hapus data, ubah Template Surat, kelola pengguna, lihat riwayat */
+  /** Peran Admin bawaan (semua izin) */
   admin: boolean
+  /** Punya salah satu izin yang disebut */
+  bisa: (...izin: Izin[]) => boolean
   memuat: boolean
+  /** Pesan untuk halaman login (mis. keluar otomatis karena tidak aktif) */
+  pesanKeluar: string
   login: (username: string, password: string) => Promise<void>
-  logout: () => Promise<void>
+  logout: (pesan?: string) => Promise<void>
+  muatUlang: () => Promise<void>
 }
 
 const AuthCtx = createContext<Ctx | null>(null)
@@ -18,24 +28,48 @@ const AuthCtx = createContext<Ctx | null>(null)
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [pengguna, setPengguna] = useState<Pengguna | null>(null)
   const [memuat, setMemuat] = useState(true)
+  const [pesanKeluar, setPesanKeluar] = useState('')
+
+  const muatUlang = useCallback(async () => {
+    try {
+      setPengguna(await api.get<Pengguna>('/auth/me'))
+    } catch (e) {
+      setPengguna(null)
+      // Sesi berakhir karena tidak aktif: tampilkan alasannya di halaman login
+      if (e instanceof ApiError && e.message.includes('tidak aktif')) setPesanKeluar(e.message)
+    }
+  }, [])
 
   useEffect(() => {
-    api.get<Pengguna>('/auth/me').then(setPengguna, () => setPengguna(null)).finally(() => setMemuat(false))
-    const habis = () => setPengguna(null)
+    muatUlang().finally(() => setMemuat(false))
+    const habis = (e: Event) => {
+      setPengguna(null)
+      const pesan = (e as CustomEvent<string>).detail
+      if (pesan) setPesanKeluar(pesan)
+    }
     window.addEventListener('sesi-habis', habis)
     return () => window.removeEventListener('sesi-habis', habis)
-  }, [])
+  }, [muatUlang])
 
   const login = useCallback(async (username: string, password: string) => {
-    setPengguna(await api.post<Pengguna>('/auth/login', { username, password }))
-  }, [])
+    await api.post('/auth/login', { username, password })
+    setPesanKeluar('')
+    await muatUlang()
+  }, [muatUlang])
 
-  const logout = useCallback(async () => {
+  const logout = useCallback(async (pesan = '') => {
     await api.post('/auth/logout').catch(() => {})
+    setPesanKeluar(pesan)
     setPengguna(null)
   }, [])
 
-  return <AuthCtx.Provider value={{ pengguna, admin: pengguna?.peran === 'admin', memuat, login, logout }}>{children}</AuthCtx.Provider>
+  const bisa = useCallback((...izin: Izin[]) => !!pengguna && izin.some((x) => pengguna.izin.includes(x)), [pengguna])
+
+  return (
+    <AuthCtx.Provider value={{ pengguna, admin: !!pengguna?.admin, bisa, memuat, pesanKeluar, login, logout, muatUlang }}>
+      {children}
+    </AuthCtx.Provider>
+  )
 }
 
 // eslint-disable-next-line react-refresh/only-export-components

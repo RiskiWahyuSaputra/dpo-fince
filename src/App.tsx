@@ -1,6 +1,9 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import { useAuth } from './lib/auth'
+import type { Izin } from './lib/izin'
+import { menu } from './menu'
+import HakAksesPage from './pages/HakAksesPage'
 import AkunPage from './pages/AkunPage'
 import DashboardPage from './pages/DashboardPage'
 import InvoiceForm from './pages/InvoiceForm'
@@ -15,33 +18,37 @@ import TukarVoucherForm from './pages/TukarVoucherForm'
 import TukarVoucherPage from './pages/TukarVoucherPage'
 
 export default function App() {
-  const { pengguna, admin, memuat } = useAuth()
-  // Halaman khusus admin; staf diarahkan ke dashboard
-  const khususAdmin = (el: React.ReactNode) => (admin ? el : <Navigate to="/dashboard" replace />)
+  const { pengguna, bisa, memuat } = useAuth()
   if (memuat) return <div className="memuat-layar">Memuat…</div>
   if (!pengguna) return <LoginPage />
+
+  // Halaman pertama yang boleh dibuka (biasanya Dashboard)
+  const awal = menu.flatMap((g) => g.item).find((m) => bisa(...m.izin))?.path ?? '/akun'
+  // Halaman tanpa izin diarahkan ke halaman awal
+  const jaga = (el: React.ReactNode, ...izin: Izin[]) => (bisa(...izin) ? el : <Navigate to={awal} replace />)
 
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route path="/dashboard" element={<DashboardPage />} />
-        <Route path="/invoice" element={<InvoicePage />} />
-        <Route path="/invoice/baru" element={<InvoiceForm />} />
-        <Route path="/invoice/:id" element={<InvoicePage />} />
-        <Route path="/invoice/:id/ubah" element={<InvoiceForm />} />
-        <Route path="/kuitansi" element={<KuitansiPage />} />
-        <Route path="/kuitansi/baru" element={<KuitansiForm />} />
-        <Route path="/kuitansi/:id" element={<KuitansiPage />} />
-        <Route path="/kuitansi/:id/ubah" element={<KuitansiForm />} />
-        <Route path="/tukar-voucher" element={<TukarVoucherPage />} />
-        <Route path="/tukar-voucher/baru" element={<TukarVoucherForm />} />
-        <Route path="/tukar-voucher/:id/ubah" element={<TukarVoucherForm />} />
-        <Route path="/template-surat" element={khususAdmin(<PengaturanPage />)} />
-        <Route path="/pengguna" element={khususAdmin(<PenggunaPage />)} />
-        <Route path="/riwayat" element={khususAdmin(<RiwayatPage />)} />
+        <Route path="/dashboard" element={jaga(<DashboardPage />, 'dashboard.lihat')} />
+        <Route path="/invoice" element={jaga(<InvoicePage />, 'invoice.lihat')} />
+        <Route path="/invoice/baru" element={jaga(<InvoiceForm />, 'invoice.kelola')} />
+        <Route path="/invoice/:id" element={jaga(<InvoicePage />, 'invoice.lihat')} />
+        <Route path="/invoice/:id/ubah" element={jaga(<InvoiceForm />, 'invoice.kelola')} />
+        <Route path="/kuitansi" element={jaga(<KuitansiPage />, 'kuitansi.lihat')} />
+        <Route path="/kuitansi/baru" element={jaga(<KuitansiForm />, 'kuitansi.kelola')} />
+        <Route path="/kuitansi/:id" element={jaga(<KuitansiPage />, 'kuitansi.lihat')} />
+        <Route path="/kuitansi/:id/ubah" element={jaga(<KuitansiForm />, 'kuitansi.kelola')} />
+        <Route path="/tukar-voucher" element={jaga(<TukarVoucherPage />, 'voucher.lihat')} />
+        <Route path="/tukar-voucher/baru" element={jaga(<TukarVoucherForm />, 'voucher.kelola')} />
+        <Route path="/tukar-voucher/:id/ubah" element={jaga(<TukarVoucherForm />, 'voucher.kelola')} />
+        <Route path="/template-surat" element={jaga(<PengaturanPage />, 'template.kelola')} />
+        <Route path="/pengguna" element={jaga(<PenggunaPage />, 'pengguna.kelola')} />
+        <Route path="/hak-akses" element={jaga(<HakAksesPage />, 'hak_akses.kelola')} />
+        <Route path="/riwayat" element={jaga(<RiwayatPage />, 'riwayat.lihat', 'sampah.kelola', 'backup.unduh')} />
         <Route path="/pengaturan" element={<Navigate to="/template-surat" replace />} />
         <Route path="/akun" element={<AkunPage />} />
-        <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        <Route path="*" element={<Navigate to={awal} replace />} />
       </Route>
     </Routes>
   )

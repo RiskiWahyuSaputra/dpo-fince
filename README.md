@@ -39,7 +39,8 @@ Seeder menolak berjalan bila `DB_NAME` bukan `test_*` atau `NODE_ENV=production`
 | Invoice | Tagihan ke mitra, nomor otomatis `001/F/INV/XII/2026`, rincian beberapa baris, status bayar dari kuitansi terkait |
 | Kuitansi | Bukti terima uang, nomor otomatis `001/F/KUI/XII/2026`, bisa diisi otomatis dari invoice |
 | Template Surat | Data perusahaan, rekening, penanda tangan, kode formulir, gambar kop / tanda tangan / stempel |
-| Pengguna & Akses | Tambah pengguna, peran admin/staf, nonaktifkan akun, reset password (khusus admin) |
+| Pengguna | Tambah pengguna (password dan/atau email Google), pilih peran, nonaktifkan, reset password; keamanan login (logout otomatis, hanya Google) |
+| Hak Akses | Buat peran sendiri dan centang izinnya per menu: lihat, kelola, hapus, pengaturan, riwayat, backup |
 | Riwayat & Backup | Riwayat aktivitas, tempat sampah (data terhapus bisa dipulihkan 30 hari), unduh backup database (khusus admin) |
 
 Cetak: buka invoice/kuitansi, klik **Cetak / Simpan PDF**, pilih "Simpan sebagai PDF". Nama file mengikuti pola
@@ -73,9 +74,23 @@ Log aplikasi: `tail -f /var/log/dpo-finance.log`.
 
 ### Hak akses
 
-- **Admin**: semua akses.
-- **Staf**: melihat, mencetak, mengekspor, membuat, dan mengubah data. Tidak bisa menghapus, mengubah Template Surat,
-  mengelola pengguna, atau membuka riwayat/backup. Dijaga di server (`wajibAdmin`), bukan hanya disembunyikan di tampilan.
+- Izin ada di `server/lib/izin.ts` (label tampilan di `src/lib/izin.ts`); setiap rute API memeriksa izinnya sendiri (`butuh(...)`).
+- Peran **Admin** bawaan selalu punya semua izin dan tidak bisa diubah/dihapus. Peran **Staf** bawaan: lihat dan input, tanpa hapus/pengaturan.
+- Pengguna hanya bisa memberi atau mengelola peran yang izinnya juga ia miliki, dan harus selalu ada minimal satu Admin aktif.
+
+### Masuk dengan Google
+
+1. Buka https://console.cloud.google.com/apis/credentials → *Create credentials* → *OAuth client ID* → tipe **Web application**.
+2. *Authorized redirect URI*: `https://dpo-finance.my.id/api/auth/google/callback`.
+3. Isi di `.env` server: `APP_URL=https://dpo-finance.my.id`, `GOOGLE_CLIENT_ID=...`, `GOOGLE_CLIENT_SECRET=...`, lalu `supervisorctl restart dpo-finance`.
+4. Isi email Gmail tiap pengguna di menu Pengguna. Hanya email yang terdaftar yang bisa masuk.
+
+Selama Client ID belum diisi, tombol Google tidak tampil dan login password tetap berjalan.
+
+### Logout otomatis
+
+Diatur di menu Pengguna → Keamanan login (bawaan 2 jam). Dijaga di browser (peringatan 1 menit sebelumnya, berlaku di semua tab)
+dan di server (kolom `sesi.terakhir_aktif`), jadi sesi yang ditinggal tetap tidak bisa dipakai.
 
 ### Backup
 

@@ -7,6 +7,7 @@ import Paginasi from '../components/Paginasi'
 import TombolSalin from '../components/TombolSalin'
 import { AksiBaris, Field, KartuStat, Kosong } from '../components/ui'
 import { api } from '../lib/api'
+import { useAuth } from '../lib/auth'
 import { ADMIN_FEE_VOUCHER, persen, rupiah, tanggalPendek } from '../lib/format'
 import type { TukarVoucher } from '../lib/types'
 import { useNotifikasi } from '../lib/notifikasi'
@@ -40,6 +41,7 @@ function kelompokkan(data: TukarVoucher[]): Penukar[] {
 }
 
 export default function TukarVoucherPage() {
+  const { bisa } = useAuth()
   const [bulan, setBulan] = useState('')
   const [cari, setCari] = useState('')
   const [bank, setBank] = useState('')
@@ -89,7 +91,7 @@ export default function TukarVoucherPage() {
         <p>Saldo voucher ditukar uang dipotong admin fee. Admin fee dicatat sebagai laba.</p>
         <div className="aksi-kepala aksi-sebaris">
           <DialogEkspor menu="/tukar-voucher" judul="rekap tukar voucher" bulanAwal={bulan} />
-          <Link to="/tukar-voucher/baru" className="btn-utama"><Ikon nama="tambah" />Tambah tukar voucher</Link>
+          {bisa('voucher.kelola') && <Link to="/tukar-voucher/baru" className="btn-utama"><Ikon nama="tambah" />Tambah tukar voucher</Link>}
         </div>
       </header>
 
@@ -138,7 +140,7 @@ export default function TukarVoucherPage() {
                     <td className="angka" data-label="Saldo">{rupiah(x.jumlah)}</td>
                     <td className="angka" data-label="Laba"><span>{rupiah(x.laba)}<div className="sub">fee {persen(Number(x.admin_fee_persen))}</div></span></td>
                     <td className="angka" data-label="Ditransfer">{rupiah(x.dibayarkan)}</td>
-                    <td className="kolom-aksi"><AksiBaris dasar={`/tukar-voucher/${x.id}`} nama={`tukar voucher ${x.nama}`} onHapus={() => hapus(x)} onLihat={() => setDilihat(x)} /></td>
+                    <td className="kolom-aksi"><AksiBaris dasar={`/tukar-voucher/${x.id}`} nama={`tukar voucher ${x.nama}`} jenis="voucher" onHapus={() => hapus(x)} onLihat={() => setDilihat(x)} /></td>
                   </tr>
                 ))}
               </tbody>

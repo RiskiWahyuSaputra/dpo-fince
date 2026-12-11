@@ -6,6 +6,7 @@ import Paginasi from '../components/Paginasi'
 import ProgresAngsuran from '../components/ProgresAngsuran'
 import { AksiBaris, Field, KartuStat, Kosong } from '../components/ui'
 import { api } from '../lib/api'
+import { useAuth } from '../lib/auth'
 import { infoTagihan, type InfoTagihan } from '../lib/tagihan'
 import { rupiah, tanggalPendek } from '../lib/format'
 import type { Invoice } from '../lib/types'
@@ -64,6 +65,7 @@ const bandingkan: Record<Urutan, (a: Baris, b: Baris) => number> = {
 type Baris = { x: Invoice; t: InfoTagihan }
 
 export default function InvoicePage() {
+  const { bisa } = useAuth()
   const [bulan, setBulan] = useState('')
   const [cari, setCari] = useState('')
   const [sp] = useSearchParams()
@@ -104,7 +106,7 @@ export default function InvoicePage() {
         <p>Tagihan ke mitra. Nomor otomatis, mis. 001/F/INV/XII/2026.</p>
         <div className="aksi-kepala aksi-sebaris">
           <DialogEkspor menu="/invoice" judul="rekap invoice" bulanAwal={bulan} />
-          <Link to="/invoice/baru" className="btn-utama"><Ikon nama="tambah" />Buat invoice</Link>
+          {bisa('invoice.kelola') && <Link to="/invoice/baru" className="btn-utama"><Ikon nama="tambah" />Buat invoice</Link>}
         </div>
       </header>
       <div className="stat-grid">
@@ -147,8 +149,8 @@ export default function InvoicePage() {
                     </td>
                     <td data-label="Status" className="kolom-status">{kolomStatus(t)}</td>
                     <td className="kolom-aksi">
-                      <AksiBaris dasar={`/invoice/${x.id}`} nama={`invoice ${x.nomor}`} onHapus={() => hapus(x)}
-                        ekstra={t.sisa > 0 && (
+                      <AksiBaris dasar={`/invoice/${x.id}`} nama={`invoice ${x.nomor}`} jenis="invoice" onHapus={() => hapus(x)}
+                        ekstra={t.sisa > 0 && bisa('kuitansi.kelola') && (
                           <Link className="tombol-ikon tombol-bayar" to={`/kuitansi/baru?invoice=${x.id}`}
                             title={t.kasbon && t.berikut ? `Bayar angsuran ke-${t.berikut.ke} (${rupiah(t.ditagih)})` : `Bayar ${rupiah(t.sisa)}`}
                             aria-label={`Catat pembayaran invoice ${x.nomor}`}><Ikon nama="bayar" /><span>Bayar</span></Link>

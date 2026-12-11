@@ -7,7 +7,7 @@ import { h, HttpError, idParam } from '../lib/http.ts'
 import { formatNomor, urutBerikut } from '../lib/nomor.ts'
 import { catat, rupiah } from '../lib/aktivitas.ts'
 import { buang } from '../lib/sampah.ts'
-import { wajibAdmin } from './auth.ts'
+import { butuh, punya } from './auth.ts'
 
 export const dokumenRouter = Router()
 
@@ -40,6 +40,7 @@ async function nomorDokumen(c: PoolConnection, tabel: keyof typeof JENIS, tgl: s
 dokumenRouter.get('/nomor-berikut/:jenis', h(async (req) => {
   const jenis = req.params.jenis
   if (jenis !== 'invoice' && jenis !== 'kuitansi') throw new HttpError(404, 'Jenis tidak dikenal')
+  if (!punya(req, jenis === 'invoice' ? 'invoice.kelola' : 'kuitansi.kelola')) throw new HttpError(403, 'Anda tidak memiliki hak akses untuk ini.')
   const tgl = tanggal.parse(req.query.tanggal ?? new Date().toISOString().slice(0, 10))
   const c = await pool.getConnection()
   try {
@@ -94,7 +95,7 @@ function filterDaftar(q: Record<string, unknown>, alias: string, kolomCari: stri
   return { sql: where.length ? `WHERE ${where.join(' AND ')}` : '', params }
 }
 
-dokumenRouter.get('/invoice', h(async (req) => {
+dokumenRouter.get('/invoice', butuh('invoice.lihat', 'kuitansi.kelola'), h(async (req) => {
   const f = filterDaftar(req.query, 'i', ['nama', 'nomor', 'lokasi'])
   return rows(`${SELECT_INVOICE} ${f.sql} ORDER BY i.tanggal DESC, i.nomor_urut DESC`, f.params)
 }))
@@ -107,7 +108,7 @@ async function ambilInvoice(id: number) {
   return { ...inv, ttd_digital: Boolean(inv.ttd_digital), item, kuitansi }
 }
 
-dokumenRouter.get('/invoice/:id', h(async (req) => ambilInvoice(idParam(req))))
+dokumenRouter.get('/invoice/:id', butuh('invoice.lihat', 'kuitansi.kelola'), h(async (req) => ambilInvoice(idParam(req))))
 
 async function simpanItem(c: PoolConnection, id: number, item: z.infer<typeof itemSchema>[]) {
   await c.query('DELETE FROM invoice_item WHERE invoice_id = ?', [id])
@@ -117,7 +118,7 @@ async function simpanItem(c: PoolConnection, id: number, item: z.infer<typeof it
   }
 }
 
-dokumenRouter.post('/invoice', h(async (req) => {
+dokumenRouter.post('/invoice', butuh('invoice.kelola'), h(async (req) => {
   const d = invoiceSchema.parse(req.body)
   const id = await dalamTransaksi(async (c) => {
     const n = await nomorDokumen(c, 'invoice', d.tanggal)
@@ -132,7 +133,7 @@ dokumenRouter.post('/invoice', h(async (req) => {
   return { id }
 }))
 
-dokumenRouter.put('/invoice/:id', h(async (req) => {
+dokumenRouter.put('/invoice/:id', butuh('invoice.kelola'), h(async (req) => {
   const id = idParam(req)
   const d = invoiceSchema.parse(req.body)
   await dalamTransaksi(async (c) => {
@@ -149,7 +150,7 @@ dokumenRouter.put('/invoice/:id', h(async (req) => {
   })
 }))
 
-dokumenRouter.delete('/invoice/:id', wajibAdmin, h(async (req) => buang(req, 'invoice', idParam(req))))
+dokumenRouter.delete('/invoice/:id', butuh('invoice.hapus'), h(async (req) => buang(req, 'invoice', idParam(req))))
 
 // ---------- Kuitansi ----------
 
@@ -165,12 +166,12 @@ const kuitansiSchema = z.object({
 
 const SELECT_KUITANSI = `SELECT k.*, i.nomor AS nomor_invoice, i.telepon AS telepon_invoice FROM kuitansi k LEFT JOIN invoice i ON i.id = k.invoice_id`
 
-dokumenRouter.get('/kuitansi', h(async (req) => {
+dokumenRouter.get('/kuitansi', butuh('kuitansi.lihat'), h(async (req) => {
   const f = filterDaftar(req.query, 'k', ['nama', 'nomor', 'untuk_pembayaran'])
   return rows(`${SELECT_KUITANSI} ${f.sql} ORDER BY k.tanggal DESC, k.nomor_urut DESC`, f.params)
 }))
 
-dokumenRouter.get('/kuitansi/:id', h(async (req) => {
+dokumenRouter.get('/kuitansi/:id', butuh('kuitansi.lihat'), h(async (req) => {
   const k = await one(`${SELECT_KUITANSI} WHERE k.id = ?`, [idParam(req)])
   if (!k) throw new HttpError(404, 'Kuitansi tidak ditemukan')
   return { ...k, ttd_digital: Boolean(k.ttd_digital) }
@@ -179,7 +180,7 @@ dokumenRouter.get('/kuitansi/:id', h(async (req) => {
 const kolomKuitansi = (d: z.infer<typeof kuitansiSchema>, n: { urut: number; nomor: string }) =>
   [n.urut, n.nomor, d.tanggal, d.nama, d.jumlah, d.untuk_pembayaran, d.catatan, d.invoice_id ?? null, d.ttd_digital]
 
-dokumenRouter.post('/kuitansi', h(async (req) => {
+dokumenRouter.post('/kuitansi', butuh('kuitansi.kelola'), h(async (req) => {
   const d = kuitansiSchema.parse(req.body)
   const id = await dalamTransaksi(async (c) => {
     const n = await nomorDokumen(c, 'kuitansi', d.tanggal)
@@ -192,7 +193,7 @@ dokumenRouter.post('/kuitansi', h(async (req) => {
   return { id }
 }))
 
-dokumenRouter.put('/kuitansi/:id', h(async (req) => {
+dokumenRouter.put('/kuitansi/:id', butuh('kuitansi.kelola'), h(async (req) => {
   const id = idParam(req)
   const d = kuitansiSchema.parse(req.body)
   await dalamTransaksi(async (c) => {
@@ -206,4 +207,4 @@ dokumenRouter.put('/kuitansi/:id', h(async (req) => {
   })
 }))
 
-dokumenRouter.delete('/kuitansi/:id', wajibAdmin, h(async (req) => buang(req, 'kuitansi', idParam(req))))
+dokumenRouter.delete('/kuitansi/:id', butuh('kuitansi.hapus'), h(async (req) => buang(req, 'kuitansi', idParam(req))))

@@ -10,7 +10,7 @@ import TombolSalin from './TombolSalin'
 /** Pop-up detail satu tukar voucher, dibuka dari tombol Lihat di tabel */
 export default function DetailVoucher({ v, onTutup, onHapus }: { v: TukarVoucher | null; onTutup: () => void; onHapus: (v: TukarVoucher) => void }) {
   const ref = useRef<HTMLDialogElement>(null)
-  const { admin } = useAuth()
+  const { bisa } = useAuth()
   useEffect(() => {
     if (v && !ref.current?.open) ref.current?.showModal()
     if (!v && ref.current?.open) ref.current.close()
@@ -39,8 +39,8 @@ export default function DetailVoucher({ v, onTutup, onHapus }: { v: TukarVoucher
           <RincianVoucher jumlah={Number(v.jumlah)} fee={Number(v.admin_fee_persen)} nama={v.nama} />
 
           <div className="detail-aksi">
-            {admin ? <button type="button" className="btn-teks-bahaya" onClick={() => onHapus(v)}><Ikon nama="hapus" />Hapus</button> : <span />}
-            <Link className="btn-utama" to={`/tukar-voucher/${v.id}/ubah`}><Ikon nama="ubah" />Ubah</Link>
+            {bisa('voucher.hapus') ? <button type="button" className="btn-teks-bahaya" onClick={() => onHapus(v)}><Ikon nama="hapus" />Hapus</button> : <span />}
+            {bisa('voucher.kelola') && <Link className="btn-utama" to={`/tukar-voucher/${v.id}/ubah`}><Ikon nama="ubah" />Ubah</Link>}
           </div>
         </div>
       )}

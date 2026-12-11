@@ -23,7 +23,7 @@ export default function InvoiceDetail({ onTutup, onBerubah }: { onTutup: () => v
   const { data: inv, error } = useData<Invoice>(`/invoice/${id}`)
   const { data: set } = useData<Pengaturan>('/pengaturan')
   const aksi = useAksi()
-  const { admin } = useAuth()
+  const { bisa } = useAuth()
   const { beritahu, konfirmasi } = useNotifikasi()
 
   if (error || !inv || !set) {
@@ -55,12 +55,12 @@ export default function InvoiceDetail({ onTutup, onBerubah }: { onTutup: () => v
       aksi={<>
         <button className="btn-utama" onClick={() => cetak(namaFile)}><Ikon nama="pdf" />Cetak / PDF</button>
         {/* Kasbon: tombol bayar ada di panel jadwal angsuran */}
-        {!jadwal.length && <Link className="btn-kedua" to={`/kuitansi/baru?invoice=${inv.id}`}><Ikon nama="kuitansi" />Buat kuitansi</Link>}
+        {!jadwal.length && bisa('kuitansi.kelola') && <Link className="btn-kedua" to={`/kuitansi/baru?invoice=${inv.id}`}><Ikon nama="kuitansi" />Buat kuitansi</Link>}
         <TombolWA nomor={inv.telepon} pesan={pesanInvoice(inv, t, set)} label="Kirim WA" />
         {t.sisa > 0 && <TombolWA nomor={inv.telepon} pesan={pesanPengingat(inv, t, set)} label={t.terlambat ? 'Tagih via WA' : 'Ingatkan via WA'} />}
-        <Link className="btn-kedua" to={`/invoice/baru?dari=${inv.id}`} title="Buat invoice baru dengan isi yang sama"><Ikon nama="salin" />Duplikat</Link>
-        <Link className="btn-kedua" to={`/invoice/${inv.id}/ubah`}><Ikon nama="ubah" />Ubah</Link>
-        {admin && <button className="btn-kedua btn-bahaya" onClick={hapus}><Ikon nama="hapus" />Hapus</button>}
+        {bisa('invoice.kelola') && <><Link className="btn-kedua" to={`/invoice/baru?dari=${inv.id}`} title="Buat invoice baru dengan isi yang sama"><Ikon nama="salin" />Duplikat</Link>
+        <Link className="btn-kedua" to={`/invoice/${inv.id}/ubah`}><Ikon nama="ubah" />Ubah</Link></>}
+        {bisa('invoice.hapus') && <button className="btn-kedua btn-bahaya" onClick={hapus}><Ikon nama="hapus" />Hapus</button>}
       </>}>
       <Pesan error={aksi.error} />
       {jadwal.length > 0 && (
@@ -68,7 +68,7 @@ export default function InvoiceDetail({ onTutup, onBerubah }: { onTutup: () => v
           <div className="angsuran-kepala">
             <h2 className="judul-panel">Progres angsuran kasbon</h2>
             {berikut
-              ? <Link className="btn-utama" to={`/kuitansi/baru?invoice=${inv.id}`}>Bayar angsuran ke-{berikut.ke}</Link>
+              ? bisa('kuitansi.kelola') && <Link className="btn-utama" to={`/kuitansi/baru?invoice=${inv.id}`}>Bayar angsuran ke-{berikut.ke}</Link>
               : <span className="label-hijau">Kasbon lunas</span>}
           </div>
           <ProgresAngsuran jadwal={jadwal} />

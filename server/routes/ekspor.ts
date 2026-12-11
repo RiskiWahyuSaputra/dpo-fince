@@ -7,6 +7,8 @@ import {
   type Laporan, type Periode,
 } from '../lib/ekspor.ts'
 import { h, HttpError } from '../lib/http.ts'
+import type { Izin } from '../lib/izin.ts'
+import { punya } from './auth.ts'
 
 export const eksporRouter = Router()
 
@@ -134,6 +136,8 @@ eksporRouter.get('/:menu/ekspor/:format', h(async (req, res) => {
   const menu = MENU[String(req.params.menu)]
   const fmt = FORMAT[req.params.format as keyof typeof FORMAT]
   if (!menu || !fmt) throw new HttpError(404, 'Ekspor tidak dikenal')
+  const izin: Record<string, Izin> = { invoice: 'invoice.lihat', kuitansi: 'kuitansi.lihat', 'tukar-voucher': 'voucher.lihat' }
+  if (!punya(req, izin[String(req.params.menu)])) throw new HttpError(403, 'Anda tidak memiliki hak akses untuk ini.')
   const periode = periodeDariQuery(req.query)
   if (!periode) throw new HttpError(400, 'Pilih bulan atau tahun yang akan diekspor')
 

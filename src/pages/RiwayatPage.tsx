@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import Ikon from '../components/Ikon'
 import { Field, Kosong, Pesan, useAksi } from '../components/ui'
 import { api } from '../lib/api'
+import { useAuth } from '../lib/auth'
 import { tanggalPendek } from '../lib/format'
 import { useNotifikasi } from '../lib/notifikasi'
 import { useData } from '../lib/useData'
@@ -22,7 +23,7 @@ const AKSI: Record<string, { teks: string; kelas: string }> = {
 }
 const JENIS: Record<string, string> = {
   invoice: 'Invoice', kuitansi: 'Kuitansi', tukar_voucher: 'Tukar voucher', pengaturan: 'Template surat',
-  berkas: 'Gambar dokumen', pengguna: 'Pengguna', sistem: 'Sistem',
+  berkas: 'Gambar dokumen', pengguna: 'Pengguna', hak_akses: 'Hak akses', sistem: 'Sistem',
 }
 /** Tautan ke data yang masih ada; data terhapus tidak ditautkan */
 const TAUTAN: Record<string, (id: number) => string> = {
@@ -71,6 +72,7 @@ function DaftarAktivitas() {
 }
 
 function TempatSampah() {
+  const { bisa } = useAuth()
   const { data, error, muat } = useData<Sampah[]>('/tempat-sampah')
   const aksi = useAksi()
   const { beritahu, konfirmasi } = useNotifikasi()
@@ -104,8 +106,10 @@ function TempatSampah() {
                   <td className="nowrap" data-label="Sisa"><span className={s.sisa_hari <= 3 ? 'label-merah' : 'label-abu'}>{Math.max(0, s.sisa_hari)} hari</span></td>
                   <td className="kolom-aksi">
                     <div className="aksi-sebaris aksi-sampah">
+                      {bisa('sampah.kelola') && <>
                       <button type="button" className="btn-kecil btn-kecil-utama" onClick={() => pulihkan(s)} disabled={aksi.kirim}><Ikon nama="pulihkan" />Pulihkan</button>
                       <button type="button" className="btn-kecil btn-kecil-bahaya" onClick={() => hapus(s)} disabled={aksi.kirim}><Ikon nama="hapus" />Hapus permanen</button>
+                      </>}
                     </div>
                   </td>
                 </tr>
@@ -141,12 +145,13 @@ function Backup() {
 }
 
 export default function RiwayatPage() {
-  const [tab, setTab] = useState<Tab>('aktivitas')
-  const TAB: { k: Tab; label: string }[] = [
-    { k: 'aktivitas', label: 'Riwayat aktivitas' },
-    { k: 'sampah', label: 'Tempat sampah' },
-    { k: 'backup', label: 'Backup' },
-  ]
+  const { bisa } = useAuth()
+  const TAB = ([
+    { k: 'aktivitas', label: 'Riwayat aktivitas', izin: bisa('riwayat.lihat') },
+    { k: 'sampah', label: 'Tempat sampah', izin: bisa('riwayat.lihat', 'sampah.kelola') },
+    { k: 'backup', label: 'Backup', izin: bisa('backup.unduh') },
+  ] as { k: Tab; label: string; izin: boolean }[]).filter((t) => t.izin)
+  const [tab, setTab] = useState<Tab>(TAB[0]?.k ?? 'aktivitas')
   return (
     <section>
       <header className="page-head">

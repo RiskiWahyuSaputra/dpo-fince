@@ -1,11 +1,22 @@
 -- Skema DPO Finance. Dijalankan oleh `npm run db:migrate` (idempoten).
 
+-- Hak akses: peran berisi daftar izin (JSON). Peran sistem (Admin) selalu memiliki semua izin.
+CREATE TABLE IF NOT EXISTS peran (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nama VARCHAR(50) NOT NULL UNIQUE,
+  keterangan VARCHAR(255) NOT NULL DEFAULT '',
+  izin TEXT NOT NULL,
+  sistem TINYINT(1) NOT NULL DEFAULT 0,
+  dibuat_pada TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE IF NOT EXISTS pengguna (
   id INT AUTO_INCREMENT PRIMARY KEY,
   username VARCHAR(50) NOT NULL UNIQUE,
   nama VARCHAR(100) NOT NULL,
-  password_hash VARCHAR(255) NOT NULL,
-  peran VARCHAR(10) NOT NULL DEFAULT 'admin', -- admin: semua akses; staf: input dan ubah, tanpa hapus/pengaturan
+  email VARCHAR(150) NULL UNIQUE,      -- akun Google (Gmail) untuk "Masuk dengan Google"
+  password_hash VARCHAR(255) NOT NULL, -- kosong = tidak bisa login dengan password (hanya Google)
+  peran_id INT NULL,
   aktif TINYINT(1) NOT NULL DEFAULT 1,
   dibuat_pada TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
@@ -14,6 +25,7 @@ CREATE TABLE IF NOT EXISTS sesi (
   token CHAR(64) PRIMARY KEY,
   pengguna_id INT NOT NULL,
   kedaluwarsa DATETIME NOT NULL,
+  terakhir_aktif DATETIME NULL, -- untuk logout otomatis bila tidak aktif
   FOREIGN KEY (pengguna_id) REFERENCES pengguna(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 

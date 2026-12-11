@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { menu } from '../menu'
 import Ikon from './Ikon'
+import PengawasSesi from './PengawasSesi'
 import PenggantiTema from './PenggantiTema'
 
 function Merek() {
@@ -18,8 +19,8 @@ function Merek() {
 }
 
 export default function Layout() {
-  const { pengguna, admin, logout } = useAuth()
-  const menuTampil = menu.map((g) => ({ ...g, item: g.item.filter((m) => !m.admin || admin) })).filter((g) => g.item.length)
+  const { pengguna, bisa, logout } = useAuth()
+  const menuTampil = menu.map((g) => ({ ...g, item: g.item.filter((m) => bisa(...m.izin)) })).filter((g) => g.item.length)
   const [buka, setBuka] = useState(false)
   const lokasi = useLocation()
   const tombolTutup = useRef<HTMLButtonElement>(null)
@@ -77,10 +78,10 @@ export default function Layout() {
             <span className="inisial" aria-hidden="true">{inisial}</span>
             <span>
               <strong>{pengguna?.nama}</strong>
-              <small>{admin ? 'Admin' : 'Staf'} · Akun saya</small>
+              <small>{pengguna?.peran} · Akun saya</small>
             </span>
           </Link>
-          <button className="btn-keluar" onClick={logout} title="Keluar" aria-label="Keluar">
+          <button className="btn-keluar" onClick={() => logout()} title="Keluar" aria-label="Keluar">
             <Ikon nama="keluar" />
           </button>
         </div>
@@ -89,6 +90,7 @@ export default function Layout() {
       <main className="content">
         <Outlet />
       </main>
+      <PengawasSesi />
     </div>
   )
 }

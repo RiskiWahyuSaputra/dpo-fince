@@ -19,7 +19,7 @@ export default function KuitansiDetail({ onTutup, onBerubah }: { onTutup: () => 
   const { data: k, error } = useData<Kuitansi>(`/kuitansi/${id}`)
   const { data: set } = useData<Pengaturan>('/pengaturan')
   const aksi = useAksi()
-  const { admin } = useAuth()
+  const { bisa } = useAuth()
   const { beritahu, konfirmasi } = useNotifikasi()
 
   if (error || !k || !set) {
@@ -51,8 +51,8 @@ export default function KuitansiDetail({ onTutup, onBerubah }: { onTutup: () => 
       aksi={<>
         <button className="btn-utama" onClick={() => cetak(namaFile)}><Ikon nama="pdf" />Cetak / PDF</button>
         <TombolWA nomor={k.telepon_invoice} pesan={pesanKuitansi(k, set)} label="Kirim WA" />
-        <Link className="btn-kedua" to={`/kuitansi/${k.id}/ubah`}><Ikon nama="ubah" />Ubah</Link>
-        {admin && <button className="btn-kedua btn-bahaya" onClick={hapus}><Ikon nama="hapus" />Hapus</button>}
+        {bisa('kuitansi.kelola') && <Link className="btn-kedua" to={`/kuitansi/${k.id}/ubah`}><Ikon nama="ubah" />Ubah</Link>}
+        {bisa('kuitansi.hapus') && <button className="btn-kedua btn-bahaya" onClick={hapus}><Ikon nama="hapus" />Hapus</button>}
       </>}>
       <Pesan error={aksi.error} />
       <KuitansiDok set={set} d={k} />

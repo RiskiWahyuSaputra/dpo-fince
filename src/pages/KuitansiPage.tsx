@@ -5,6 +5,7 @@ import Ikon from '../components/Ikon'
 import Paginasi from '../components/Paginasi'
 import { AksiBaris, Field, KartuStat, Kosong } from '../components/ui'
 import { api } from '../lib/api'
+import { useAuth } from '../lib/auth'
 import { namaBulan, rupiah, tanggalIndo } from '../lib/format'
 import type { Kuitansi } from '../lib/types'
 import { useNotifikasi } from '../lib/notifikasi'
@@ -31,6 +32,7 @@ function kelompokkan(data: Kuitansi[]): Penerima[] {
 }
 
 export default function KuitansiPage() {
+  const { bisa } = useAuth()
   const [bulan, setBulan] = useState('')
   const [cari, setCari] = useState('')
   const q = new URLSearchParams({ bulan, cari }).toString()
@@ -65,7 +67,7 @@ export default function KuitansiPage() {
         <p>Bukti penerimaan uang. Nomor otomatis, mis. 001/F/KUI/XII/2026.</p>
         <div className="aksi-kepala aksi-sebaris">
           <DialogEkspor menu="/kuitansi" judul="rekap kuitansi" bulanAwal={bulan} />
-          <Link to="/kuitansi/baru" className="btn-utama"><Ikon nama="tambah" />Buat kuitansi</Link>
+          {bisa('kuitansi.kelola') && <Link to="/kuitansi/baru" className="btn-utama"><Ikon nama="tambah" />Buat kuitansi</Link>}
         </div>
       </header>
       <div className="stat-grid">
@@ -124,7 +126,7 @@ export default function KuitansiPage() {
                                   </div>
                                   <span className="rk-tanggal">{tanggalIndo(x.tanggal)}</span>
                                   <strong className="rk-jumlah">{rupiah(x.jumlah)}</strong>
-                                  <AksiBaris dasar={`/kuitansi/${x.id}`} nama={`kuitansi ${x.nomor}`} onHapus={() => hapus(x)} />
+                                  <AksiBaris dasar={`/kuitansi/${x.id}`} nama={`kuitansi ${x.nomor}`} jenis="kuitansi" onHapus={() => hapus(x)} />
                                 </li>
                               ))}
                             </ul>

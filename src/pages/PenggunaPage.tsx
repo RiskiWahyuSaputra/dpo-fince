@@ -1,32 +1,77 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import Ikon from '../components/Ikon'
 import { Field, KartuSet, Kosong, Pesan, useAksi } from '../components/ui'
 import { api } from '../lib/api'
-import { useAuth, type Peran } from '../lib/auth'
+import { useAuth } from '../lib/auth'
 import { tanggalPendek } from '../lib/format'
 import { useNotifikasi } from '../lib/notifikasi'
 import { useData } from '../lib/useData'
 
-type BarisPengguna = { id: number; username: string; nama: string; peran: Peran; aktif: number; dibuat_pada: string; login_terakhir: string | null }
-type Form = { id: number | null; username: string; nama: string; peran: Peran; aktif: boolean; password: string }
+type BarisPengguna = {
+  id: number; username: string; nama: string; email: string | null; peran_id: number; peran: string | null; peran_sistem: number | null
+  aktif: number; punya_password: number; dibuat_pada: string; login_terakhir: string | null
+}
+type Peran = { id: number; nama: string; keterangan: string; sistem: boolean; izin: string[] }
+type Keamanan = { diam_menit: number; password_aktif: boolean; pilihan_diam_menit: number[] }
+type StatusLogin = { google: boolean; password: boolean }
+type Form = { id: number | null; username: string; nama: string; email: string; peran_id: number; aktif: boolean; password: string; hapus_password: boolean; punya_password: boolean }
 
-const formKosong = (): Form => ({ id: null, username: '', nama: '', peran: 'staf', aktif: true, password: '' })
-
-/** Hak akses tiap peran; dijaga di server (wajibAdmin), tampilan hanya mengikuti */
-const HAK: { fitur: string; admin: boolean; staf: boolean }[] = [
-  { fitur: 'Melihat, mencetak, dan mengekspor semua data', admin: true, staf: true },
-  { fitur: 'Membuat dan mengubah invoice, kuitansi, tukar voucher', admin: true, staf: true },
-  { fitur: 'Menghapus data (masuk tempat sampah)', admin: true, staf: false },
-  { fitur: 'Mengubah Template Surat (kop, tanda tangan, rekening)', admin: true, staf: false },
-  { fitur: 'Mengelola pengguna dan hak akses', admin: true, staf: false },
-  { fitur: 'Riwayat aktivitas, tempat sampah, unduh backup', admin: true, staf: false },
-]
-
+const formKosong = (peranId = 0): Form => ({ id: null, username: '', nama: '', email: '', peran_id: peranId, aktif: true, password: '', hapus_password: false, punya_password: false })
 const waktu = (s: string | null) => s ? `${tanggalPendek(s.slice(0, 10))} ${s.slice(11, 16)}` : 'Belum pernah'
+const labelMenit = (m: number) => (!m ? 'Tidak pernah' : m >= 60 ? `${m / 60} jam` : `${m} menit`)
+
+function KeamananLogin({ google }: { google: boolean }) {
+  const { pengguna, muatUlang } = useAuth()
+  const { data, muat } = useData<Keamanan>('/keamanan')
+  const [f, setF] = useState<{ diam_menit: number; password_aktif: boolean } | null>(null)
+  const aksi = useAksi()
+  const { beritahu } = useNotifikasi()
+  useEffect(() => { if (data) setF({ diam_menit: data.diam_menit, password_aktif: data.password_aktif }) }, [data])
+  if (!data || !f) return null
+  const berubah = f.diam_menit !== data.diam_menit || f.password_aktif !== data.password_aktif
+
+  const simpan = async (e: FormEvent) => {
+    e.preventDefault()
+    if (!(await aksi.jalankan(() => api.put('/keamanan', f)))) return
+    beritahu('Keamanan login disimpan', `Logout otomatis: ${labelMenit(f.diam_menit)}`)
+    await Promise.all([muat(), muatUlang()])
+  }
+
+  return (
+    <form className="form-kartu" onSubmit={simpan}>
+      <KartuSet judul="Keamanan login" ket="Berlaku untuk semua pengguna dan dijaga di server.">
+        <Field label="Logout otomatis bila tidak aktif" bantuan="Tanpa klik, ketik, atau gulir selama ini, pengguna dikeluarkan. Satu menit sebelumnya muncul peringatan.">
+          <select value={f.diam_menit} onChange={(e) => setF({ ...f, diam_menit: Number(e.target.value) })}>
+            {data.pilihan_diam_menit.map((m) => <option key={m} value={m}>{m ? `Setelah ${labelMenit(m)}` : 'Tidak pernah (tetap masuk 7 hari)'}</option>)}
+          </select>
+        </Field>
+        <label className="centang">
+          <input type="checkbox" checked={!f.password_aktif} onChange={(e) => setF({ ...f, password_aktif: !e.target.checked })}
+            disabled={!google || (!pengguna?.email && f.password_aktif)} />
+          <span>Hanya boleh masuk dengan Google
+            <small>{!google
+              ? 'Login Google belum diatur di server (GOOGLE_CLIENT_ID).'
+              : !pengguna?.email && f.password_aktif
+                ? 'Isi dulu email Google akun Anda sendiri di daftar pengguna agar tidak terkunci.'
+                : 'Form username dan password disembunyikan; pengguna tanpa email Google tidak bisa masuk.'}</small>
+          </span>
+        </label>
+        <Pesan error={aksi.error} />
+        <div className="aksi-sebaris">
+          <button className="btn-utama" disabled={aksi.kirim || !berubah}>{aksi.kirim ? 'Menyimpan…' : 'Simpan'}</button>
+        </div>
+      </KartuSet>
+    </form>
+  )
+}
 
 export default function PenggunaPage() {
-  const { pengguna } = useAuth()
+  const { pengguna, bisa } = useAuth()
   const { data, error, muat } = useData<BarisPengguna[]>('/pengguna')
+  const { data: daftarPeran } = useData<Peran[]>('/peran')
+  const { data: status } = useData<StatusLogin>('/auth/status')
+  const peranStaf = daftarPeran?.find((p) => !p.sistem)?.id ?? daftarPeran?.[0]?.id ?? 0
   const [f, setF] = useState<Form>(formKosong)
   const [lihatPw, setLihatPw] = useState(false)
   const aksi = useAksi()
@@ -34,9 +79,14 @@ export default function PenggunaPage() {
   const formRef = useRef<HTMLFormElement>(null)
   const ubah = <K extends keyof Form>(k: K, v: Form[K]) => setF((x) => ({ ...x, [k]: v }))
   const diriSendiri = f.id === pengguna?.id
+  const peranId = f.peran_id || peranStaf
+  const peranDipilih = daftarPeran?.find((p) => p.id === peranId)
+  // Hanya peran yang izinnya juga dimiliki pengguna ini yang bisa diberikan (dijaga juga di server)
+  const bolehBeri = (p: Peran) => p.izin.every((x) => pengguna?.izin.includes(x as never))
 
   const pilih = (u: BarisPengguna) => {
-    setF({ id: u.id, username: u.username, nama: u.nama, peran: u.peran, aktif: Boolean(u.aktif), password: '' })
+    setF({ id: u.id, username: u.username, nama: u.nama, email: u.email ?? '', peran_id: u.peran_id, aktif: Boolean(u.aktif),
+      password: '', hapus_password: false, punya_password: Boolean(u.punya_password) })
     aksi.setError('')
     formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
@@ -44,62 +94,72 @@ export default function PenggunaPage() {
 
   const simpan = async (e: FormEvent) => {
     e.preventDefault()
+    const isi = { nama: f.nama, email: f.email.trim(), peran_id: peranId, password: f.password }
     const ok = await aksi.jalankan(async () => {
-      if (f.id) await api.put(`/pengguna/${f.id}`, { nama: f.nama, peran: f.peran, aktif: f.aktif, password: f.password })
-      else await api.post('/pengguna', { username: f.username, nama: f.nama, peran: f.peran, password: f.password })
+      if (f.id) await api.put(`/pengguna/${f.id}`, { ...isi, aktif: f.aktif, hapus_password: f.hapus_password })
+      else await api.post('/pengguna', { ...isi, username: f.username })
     })
     if (!ok) return
-    beritahu(f.id ? 'Pengguna diperbarui' : 'Pengguna ditambahkan', `${f.nama} · ${f.peran === 'admin' ? 'Admin' : 'Staf'}`)
+    beritahu(f.id ? 'Pengguna diperbarui' : 'Pengguna ditambahkan', `${f.nama} · ${peranDipilih?.nama ?? ''}`)
     batal()
     await muat()
   }
 
   const aktif = data?.filter((u) => u.aktif).length ?? 0
+  const google = !!status?.google
 
   return (
     <section>
       <header className="page-head">
-        <h1>Pengguna & Hak Akses</h1>
-        <p>Atur siapa saja yang bisa masuk dan apa yang boleh dilakukan. {aktif} pengguna aktif.</p>
+        <h1>Pengguna</h1>
+        <p>Siapa saja yang bisa masuk, lewat password atau akun Google. {aktif} pengguna aktif.
+          {bisa('hak_akses.kelola') && <> Izin tiap peran diatur di <Link className="tautan" to="/hak-akses">Hak Akses</Link>.</>}</p>
       </header>
 
       <div className="pengguna-grid">
         <form ref={formRef} className="form-kartu" onSubmit={simpan}>
           <KartuSet judul={f.id ? `Ubah ${f.nama || 'pengguna'}` : 'Tambah pengguna'}
-            ket={f.id ? 'Kosongkan password bila tidak ingin menggantinya.' : 'Pengguna login dengan username dan password ini.'}>
+            ket={f.id ? 'Kosongkan password bila tidak ingin menggantinya.' : 'Isi password, email Google, atau keduanya.'}>
             <div className="isian-grid">
               <Field label="Username" bantuan={f.id ? 'Username tidak bisa diubah.' : 'Huruf kecil, angka, titik, atau minus.'}>
                 <input value={f.username} onChange={(e) => ubah('username', e.target.value.toLowerCase())} disabled={!!f.id} required
                   autoComplete="off" autoCapitalize="none" spellCheck={false} placeholder="mis. dinda" />
               </Field>
               <Field label="Nama lengkap"><input value={f.nama} onChange={(e) => ubah('nama', e.target.value)} required placeholder="Dinda Aulia" /></Field>
-              <Field label={f.id ? 'Reset password' : 'Password'} lebar bantuan="Minimal 8 karakter.">
+              <Field label="Email Google (Gmail)" lebar
+                bantuan={google ? 'Untuk tombol "Masuk dengan Google". Hanya email yang terdaftar di sini yang bisa masuk.' : 'Disimpan sekarang; tombol Google tampil setelah diatur di server.'}>
+                <input type="email" value={f.email} onChange={(e) => ubah('email', e.target.value)} autoComplete="off" autoCapitalize="none"
+                  spellCheck={false} placeholder="nama@gmail.com" />
+              </Field>
+              <Field label={f.id ? 'Reset password' : 'Password'} lebar bantuan={f.id || f.email ? 'Minimal 8 karakter. Boleh kosong bila masuk dengan Google.' : 'Minimal 8 karakter.'}>
                 <span className="input-tombol">
                   <input type={lihatPw ? 'text' : 'password'} value={f.password} onChange={(e) => ubah('password', e.target.value)}
-                    required={!f.id} minLength={8} autoComplete="new-password" placeholder={f.id ? 'Biarkan kosong' : ''} />
+                    required={!f.id && !f.email.trim()} minLength={8} autoComplete="new-password" disabled={f.hapus_password}
+                    placeholder={f.id ? (f.punya_password ? 'Biarkan kosong' : 'Belum ada password') : ''} />
                   <button type="button" className="tombol-ikon" onClick={() => setLihatPw((x) => !x)} aria-label={lihatPw ? 'Sembunyikan password' : 'Tampilkan password'}>
                     <Ikon nama={lihatPw ? 'sembunyi' : 'lihat'} />
                   </button>
                 </span>
               </Field>
             </div>
-            <fieldset className="pilih-peran">
-              <legend>Peran</legend>
-              {(['staf', 'admin'] as Peran[]).map((p) => (
-                <label key={p} className={f.peran === p ? 'peran-opsi dipilih' : 'peran-opsi'}>
-                  <input type="radio" name="peran" value={p} checked={f.peran === p} onChange={() => ubah('peran', p)} disabled={diriSendiri} />
-                  <span>
-                    <strong>{p === 'admin' ? 'Admin' : 'Staf'}</strong>
-                    <small>{p === 'admin' ? 'Semua akses, termasuk hapus dan pengaturan.' : 'Input dan ubah data, tanpa hapus dan pengaturan.'}</small>
-                  </span>
-                </label>
-              ))}
-            </fieldset>
+            <Field label="Peran" bantuan={peranDipilih ? `${peranDipilih.keterangan || ''} ${peranDipilih.sistem ? '' : `${peranDipilih.izin.length} izin.`}`.trim() : undefined}>
+              <select value={peranId} onChange={(e) => ubah('peran_id', Number(e.target.value))} disabled={diriSendiri}>
+                {daftarPeran?.map((p) => <option key={p.id} value={p.id} disabled={!bolehBeri(p)}>{p.nama}{p.sistem ? ' (semua akses)' : ''}</option>)}
+              </select>
+            </Field>
             {f.id && (
-              <label className="centang">
-                <input type="checkbox" checked={f.aktif} onChange={(e) => ubah('aktif', e.target.checked)} disabled={diriSendiri} />
-                <span>Akun aktif<small>{diriSendiri ? 'Akun Anda sendiri tidak bisa dinonaktifkan atau diturunkan perannya.' : 'Matikan untuk memblokir login tanpa menghapus riwayatnya. Pengguna langsung keluar dari semua perangkat.'}</small></span>
-              </label>
+              <>
+                {f.punya_password && f.email.trim() && !f.password && (
+                  <label className="centang">
+                    <input type="checkbox" checked={f.hapus_password} onChange={(e) => ubah('hapus_password', e.target.checked)} />
+                    <span>Matikan login password<small>Pengguna hanya bisa masuk dengan Google ({f.email.trim()}).</small></span>
+                  </label>
+                )}
+                <label className="centang">
+                  <input type="checkbox" checked={f.aktif} onChange={(e) => ubah('aktif', e.target.checked)} disabled={diriSendiri} />
+                  <span>Akun aktif<small>{diriSendiri ? 'Akun Anda sendiri tidak bisa dinonaktifkan atau diganti perannya.' : 'Matikan untuk memblokir login tanpa menghapus riwayatnya. Pengguna langsung keluar dari semua perangkat.'}</small></span>
+                </label>
+              </>
             )}
             <Pesan error={aksi.error} />
             <div className="aksi-sebaris">
@@ -109,23 +169,7 @@ export default function PenggunaPage() {
           </KartuSet>
         </form>
 
-        <KartuSet judul="Hak akses per peran" ket="Dijaga di server: staf tidak bisa melakukannya walau mencoba lewat alamat langsung.">
-          <div className="tabel-wrap">
-            <table className="tabel tabel-hak">
-              <thead><tr><th>Fitur</th><th>Admin</th><th>Staf</th></tr></thead>
-              <tbody>
-                {HAK.map((x) => (
-                  <tr key={x.fitur}>
-                    <td>{x.fitur}</td>
-                    {[x.admin, x.staf].map((v, i) => (
-                      <td key={i} className="hak-tanda">{v ? <span className="label-hijau" aria-label="boleh">✓</span> : <span className="label-abu" aria-label="tidak boleh">—</span>}</td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </KartuSet>
+        <KeamananLogin google={google} />
       </div>
 
       <div className="panel">
@@ -134,7 +178,7 @@ export default function PenggunaPage() {
         {data?.length === 0 ? <Kosong>Belum ada pengguna.</Kosong> : (
           <div className="tabel-wrap">
             <table className="tabel tabel-kartu">
-              <thead><tr><th>Nama</th><th>Peran</th><th>Status</th><th>Login terakhir</th><th className="kolom-aksi"><span className="sr-only">Aksi</span></th></tr></thead>
+              <thead><tr><th>Nama</th><th>Peran</th><th>Cara masuk</th><th>Status</th><th>Login terakhir</th><th className="kolom-aksi"><span className="sr-only">Aksi</span></th></tr></thead>
               <tbody>
                 {data?.map((u) => (
                   <tr key={u.id} className={u.aktif ? undefined : 'baris-nonaktif'}>
@@ -144,7 +188,13 @@ export default function PenggunaPage() {
                         <span>{u.nama}{u.id === pengguna?.id && <span className="label-abu label-anda">Anda</span>}<div className="sub mono">@{u.username}</div></span>
                       </span>
                     </td>
-                    <td data-label="Peran"><span className={u.peran === 'admin' ? 'label-kuning' : 'label-abu'}>{u.peran === 'admin' ? 'Admin' : 'Staf'}</span></td>
+                    <td data-label="Peran"><span className={u.peran_sistem ? 'label-kuning' : 'label-abu'}>{u.peran ?? '-'}</span></td>
+                    <td data-label="Cara masuk">
+                      <span className="cara-masuk">
+                        {u.punya_password ? <span>Password</span> : null}
+                        {u.email && <span className="mono" title="Masuk dengan Google">Google · {u.email}</span>}
+                      </span>
+                    </td>
                     <td data-label="Status"><span className={u.aktif ? 'label-hijau' : 'label-merah'}>{u.aktif ? 'Aktif' : 'Nonaktif'}</span></td>
                     <td className="nowrap" data-label="Login terakhir">{waktu(u.login_terakhir)}</td>
                     <td className="kolom-aksi">

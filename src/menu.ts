@@ -1,26 +1,28 @@
 // Daftar menu sidebar, dikelompokkan per bagian. Tambah menu baru cukup di sini + route di App.tsx.
-export type IkonMenu = 'dashboard' | 'invoice' | 'kuitansi' | 'voucher' | 'template' | 'orang' | 'riwayat'
-/** admin: hanya tampil untuk pengguna berperan admin */
-export type MenuItem = { path: string; label: string; ikon: IkonMenu; admin?: boolean }
+import type { Izin } from './lib/izin'
+
+export type IkonMenu = 'dashboard' | 'invoice' | 'kuitansi' | 'voucher' | 'template' | 'orang' | 'perisai' | 'riwayat'
+/** izin: menu tampil bila pengguna memiliki salah satunya */
+export type MenuItem = { path: string; label: string; ikon: IkonMenu; izin: Izin[] }
 export type GrupMenu = { judul: string; item: MenuItem[] }
 
 export const menu: GrupMenu[] = [
-  { judul: 'Utama', item: [{ path: '/dashboard', label: 'Dashboard', ikon: 'dashboard' }] },
+  { judul: 'Utama', item: [{ path: '/dashboard', label: 'Dashboard', ikon: 'dashboard', izin: ['dashboard.lihat'] }] },
   {
     judul: 'Dokumen',
     item: [
-      { path: '/invoice', label: 'Invoice', ikon: 'invoice' },
-      { path: '/kuitansi', label: 'Kuitansi', ikon: 'kuitansi' },
+      { path: '/invoice', label: 'Invoice', ikon: 'invoice', izin: ['invoice.lihat'] },
+      { path: '/kuitansi', label: 'Kuitansi', ikon: 'kuitansi', izin: ['kuitansi.lihat'] },
     ],
   },
-  { judul: 'Transaksi', item: [{ path: '/tukar-voucher', label: 'Tukar Voucher', ikon: 'voucher' }] },
-  // Kop surat, tanda tangan, stempel, dan data perusahaan yang tercetak di invoice & kuitansi
+  { judul: 'Transaksi', item: [{ path: '/tukar-voucher', label: 'Tukar Voucher', ikon: 'voucher', izin: ['voucher.lihat'] }] },
   {
     judul: 'Pengaturan',
     item: [
-      { path: '/template-surat', label: 'Template Surat', ikon: 'template', admin: true },
-      { path: '/pengguna', label: 'Pengguna & Akses', ikon: 'orang', admin: true },
-      { path: '/riwayat', label: 'Riwayat & Backup', ikon: 'riwayat', admin: true },
+      { path: '/template-surat', label: 'Template Surat', ikon: 'template', izin: ['template.kelola'] },
+      { path: '/pengguna', label: 'Pengguna', ikon: 'orang', izin: ['pengguna.kelola'] },
+      { path: '/hak-akses', label: 'Hak Akses', ikon: 'perisai', izin: ['hak_akses.kelola'] },
+      { path: '/riwayat', label: 'Riwayat & Backup', ikon: 'riwayat', izin: ['riwayat.lihat', 'sampah.kelola', 'backup.unduh'] },
     ],
   },
 ]
