@@ -69,9 +69,10 @@ export function Kosong({ children }: { children: ReactNode }) {
 }
 
 /** Tombol Lihat / Ubah / Hapus untuk satu baris tabel */
-export function AksiBaris({ dasar, nama, onHapus, onLihat }: { dasar: string; nama: string; onHapus: () => void; onLihat?: () => void }) {
+export function AksiBaris({ dasar, nama, onHapus, onLihat, ekstra }: { dasar: string; nama: string; onHapus: () => void; onLihat?: () => void; ekstra?: ReactNode }) {
   return (
     <div className="aksi-baris">
+      {ekstra}
       {onLihat
         ? <button type="button" className="tombol-ikon" onClick={onLihat} title="Lihat" aria-label={`Lihat ${nama}`}><Ikon nama="lihat" /><span>Lihat</span></button>
         : <Link className="tombol-ikon" to={dasar} state={{ dariDaftar: true }} title="Lihat" aria-label={`Lihat ${nama}`}><Ikon nama="lihat" /><span>Lihat</span></Link>}

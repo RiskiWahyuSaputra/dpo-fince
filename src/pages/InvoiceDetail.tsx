@@ -2,15 +2,18 @@ import { Link, useParams } from 'react-router-dom'
 import DialogDokumen from '../components/DialogDokumen'
 import Ikon from '../components/Ikon'
 import ProgresAngsuran from '../components/ProgresAngsuran'
+import TombolWA from '../components/TombolWA'
 import InvoiceDok from '../dokumen/InvoiceDok'
 import { Pesan, useAksi } from '../components/ui'
 import { api } from '../lib/api'
-import { angsuranBerikut, jadwalAngsuran, LABEL_STATUS } from '../lib/angsuran'
+import { LABEL_STATUS } from '../lib/angsuran'
 import { cetak } from '../lib/cetak'
 import { useNotifikasi } from '../lib/notifikasi'
 import { rupiah, tanggalIndo } from '../lib/format'
 import type { Invoice, Pengaturan } from '../lib/types'
+import { infoTagihan } from '../lib/tagihan'
 import { useData } from '../lib/useData'
+import { pesanInvoice, pesanPengingat } from '../lib/wa'
 import { statusInvoice } from './InvoicePage'
 
 /** Pop-up detail invoice, dibuka dari daftar invoice lewat alamat /invoice/:id */
@@ -29,9 +32,8 @@ export default function InvoiceDetail({ onTutup, onBerubah }: { onTutup: () => v
     )
   }
 
-  const total = Number(inv.total), dibayar = Number(inv.dibayar)
-  const jadwal = inv.angsuran_kali && inv.angsuran_mulai ? jadwalAngsuran(total, inv.angsuran_kali, inv.angsuran_mulai, dibayar) : []
-  const berikut = angsuranBerikut(jadwal)
+  const t = infoTagihan(inv)
+  const { jadwal, berikut } = t
 
   // Mengikuti nama file contoh: "001_F_INV_XII_2026 - Nama- Lokasi"
   const namaFile = `${inv.nomor.replaceAll('/', '_')} - ${inv.nama}${inv.lokasi ? `- ${inv.lokasi}` : ''}`
@@ -52,6 +54,8 @@ export default function InvoiceDetail({ onTutup, onBerubah }: { onTutup: () => v
         <button className="btn-utama" onClick={() => cetak(namaFile)}><Ikon nama="pdf" />Cetak / PDF</button>
         {/* Kasbon: tombol bayar ada di panel jadwal angsuran */}
         {!jadwal.length && <Link className="btn-kedua" to={`/kuitansi/baru?invoice=${inv.id}`}><Ikon nama="kuitansi" />Buat kuitansi</Link>}
+        <TombolWA nomor={inv.telepon} pesan={pesanInvoice(inv, t, set)} label="Kirim WA" />
+        {t.sisa > 0 && <TombolWA nomor={inv.telepon} pesan={pesanPengingat(inv, t, set)} label={t.terlambat ? 'Tagih via WA' : 'Ingatkan via WA'} />}
         <Link className="btn-kedua" to={`/invoice/${inv.id}/ubah`}><Ikon nama="ubah" />Ubah</Link>
         <button className="btn-kedua btn-bahaya" onClick={hapus}><Ikon nama="hapus" />Hapus</button>
       </>}>

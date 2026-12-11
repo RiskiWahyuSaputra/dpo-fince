@@ -39,6 +39,7 @@ CREATE TABLE IF NOT EXISTS invoice (
   nama VARCHAR(150) NOT NULL,
   alamat TEXT NOT NULL,
   lokasi VARCHAR(100) NOT NULL DEFAULT '', -- cabang/kota, dipakai di nama file PDF
+  telepon VARCHAR(30) NOT NULL DEFAULT '', -- nomor WhatsApp penerima, tidak dicetak
   ttd_digital TINYINT(1) NOT NULL DEFAULT 1,
   angsuran_kali INT NULL,      -- kasbon: dibayar sekian kali angsuran bulanan (NULL = tidak diangsur)
   angsuran_mulai DATE NULL,    -- jatuh tempo angsuran pertama

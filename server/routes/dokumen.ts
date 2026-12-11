@@ -60,6 +60,7 @@ const invoiceSchema = z.object({
   nama: teks(150).min(1, 'wajib diisi'),
   alamat: teks(1000).default(''),
   lokasi: teks(100).default(''),
+  telepon: teks(30).regex(/^[0-9+\-\s()]*$/, 'hanya angka, spasi, +, -').default(''),
   ttd_digital: z.boolean().default(true),
   item: z.array(itemSchema).min(1, 'minimal satu baris').max(30),
   // Kasbon: jumlah angsuran bulanan dan jatuh tempo angsuran pertama; null = dibayar sekaligus
@@ -118,9 +119,9 @@ dokumenRouter.post('/invoice', h(async (req) => {
   const id = await dalamTransaksi(async (c) => {
     const n = await nomorDokumen(c, 'invoice', d.tanggal)
     const [r] = await c.query<ResultSetHeader>(
-      `INSERT INTO invoice (nomor_urut, nomor, tanggal, jatuh_tempo, sapaan, nama, alamat, lokasi, ttd_digital, angsuran_kali, angsuran_mulai)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [n.urut, n.nomor, d.tanggal, d.jatuh_tempo ?? null, d.sapaan, d.nama, d.alamat, d.lokasi, d.ttd_digital, ...angsuran(d)])
+      `INSERT INTO invoice (nomor_urut, nomor, tanggal, jatuh_tempo, sapaan, nama, alamat, lokasi, telepon, ttd_digital, angsuran_kali, angsuran_mulai)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [n.urut, n.nomor, d.tanggal, d.jatuh_tempo ?? null, d.sapaan, d.nama, d.alamat, d.lokasi, d.telepon, d.ttd_digital, ...angsuran(d)])
     await simpanItem(c, r.insertId, d.item)
     return r.insertId
   })
@@ -135,10 +136,10 @@ dokumenRouter.put('/invoice/:id', h(async (req) => {
     if (!lama.length) throw new HttpError(404, 'Invoice tidak ditemukan')
     const n = await nomorDokumen(c, 'invoice', d.tanggal, lama[0].nomor_urut)
     await c.query(
-      `UPDATE invoice SET nomor_urut = ?, nomor = ?, tanggal = ?, jatuh_tempo = ?, sapaan = ?, nama = ?, alamat = ?, lokasi = ?, ttd_digital = ?,
+      `UPDATE invoice SET nomor_urut = ?, nomor = ?, tanggal = ?, jatuh_tempo = ?, sapaan = ?, nama = ?, alamat = ?, lokasi = ?, telepon = ?, ttd_digital = ?,
          angsuran_kali = ?, angsuran_mulai = ?
        WHERE id = ?`,
-      [n.urut, n.nomor, d.tanggal, d.jatuh_tempo ?? null, d.sapaan, d.nama, d.alamat, d.lokasi, d.ttd_digital, ...angsuran(d), id])
+      [n.urut, n.nomor, d.tanggal, d.jatuh_tempo ?? null, d.sapaan, d.nama, d.alamat, d.lokasi, d.telepon, d.ttd_digital, ...angsuran(d), id])
     await simpanItem(c, id, d.item)
   })
 }))
@@ -159,7 +160,7 @@ const kuitansiSchema = z.object({
   ttd_digital: z.boolean().default(false),
 })
 
-const SELECT_KUITANSI = `SELECT k.*, i.nomor AS nomor_invoice FROM kuitansi k LEFT JOIN invoice i ON i.id = k.invoice_id`
+const SELECT_KUITANSI = `SELECT k.*, i.nomor AS nomor_invoice, i.telepon AS telepon_invoice FROM kuitansi k LEFT JOIN invoice i ON i.id = k.invoice_id`
 
 dokumenRouter.get('/kuitansi', h(async (req) => {
   const f = filterDaftar(req.query, 'k', ['nama', 'nomor', 'untuk_pembayaran'])

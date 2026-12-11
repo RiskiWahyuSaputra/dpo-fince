@@ -13,6 +13,8 @@ await conn.query(readFileSync(resolve(import.meta.dirname, 'schema.sql'), 'utf8'
 // Kolom angsuran (kasbon) untuk database yang dibuat sebelum fitur ini
 await conn.query('ALTER TABLE invoice ADD COLUMN IF NOT EXISTS angsuran_kali INT NULL AFTER ttd_digital')
 await conn.query('ALTER TABLE invoice ADD COLUMN IF NOT EXISTS angsuran_mulai DATE NULL AFTER angsuran_kali')
+// Nomor WhatsApp penerima untuk tombol kirim / ingatkan lewat WA
+await conn.query("ALTER TABLE invoice ADD COLUMN IF NOT EXISTS telepon VARCHAR(30) NOT NULL DEFAULT '' AFTER lokasi")
 
 // Kolom lama "diskon" pada tukar voucher berganti nama menjadi "admin fee"
 const [kolomLama] = await conn.query<mysql.RowDataPacket[]>(

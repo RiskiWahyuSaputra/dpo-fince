@@ -945,3 +945,58 @@ html.tema-berganti, html.tema-berganti * {
   .daftar-kuitansi-orang .aksi-baris { grid-column: 1 / -1; }
   .rk-untuk { white-space: normal; }
 }
+
+/* ---------- Saring status invoice ---------- */
+.saring-status { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 16px; }
+.saring-status .chip {
+  min-height: 36px; padding: 0 12px; gap: 8px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--panel); color: var(--heading); font-size: 0.88rem;
+}
+.saring-status .chip:hover { border-color: var(--primary); }
+.saring-status .chip[aria-pressed='true'] { background: var(--primary); border-color: var(--primary); color: #fff; }
+.chip-jumlah {
+  min-width: 22px; padding: 0 6px; border-radius: 999px; font-size: 0.75rem; line-height: 20px; text-align: center;
+  background: var(--primary-soft); color: var(--primary-soft-text);
+}
+.saring-status .chip[aria-pressed='true'] .chip-jumlah { background: rgb(255 255 255 / 0.22); color: #fff; }
+.saring-status .chip-merah .chip-jumlah { background: var(--bahaya-soft); color: var(--bahaya-text); }
+.saring-status .chip-merah[aria-pressed='true'] { background: var(--bahaya); border-color: var(--bahaya); }
+.tombol-bayar { color: var(--sukses-text); }
+.tombol-bayar:hover, .tombol-bayar:focus-visible { background: var(--sukses-soft) !important; color: var(--sukses-text) !important; }
+
+/* ---------- Tombol WhatsApp & tombol kecil ---------- */
+.btn-wa .ikon { color: #25d366; }
+.btn-kecil {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 6px;
+  border: 1px solid var(--line); background: var(--panel); color: var(--heading);
+  font: inherit; font-size: 0.85rem; font-weight: 600; text-decoration: none; white-space: nowrap;
+}
+.btn-kecil:hover { border-color: var(--primary); background: var(--primary-soft); }
+.btn-kecil-utama { background: var(--primary); border-color: var(--primary); color: #fff; }
+.btn-kecil-utama:hover { background: var(--primary); filter: brightness(1.08); }
+.teks-merah { color: var(--bahaya-text); }
+
+/* ---------- Dashboard: jatuh tempo ---------- */
+.panel-tempo .catatan { margin: 2px 0 0; }
+.daftar-tempo { list-style: none; margin: 12px 0 0; padding: 0; display: grid; }
+.daftar-tempo li {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 14px;
+  padding: 10px 0; border-top: 1px solid var(--line-soft);
+}
+.daftar-tempo li:first-child { border-top: 0; }
+.tempo-isi { display: flex; align-items: center; gap: 14px; min-width: 0; color: inherit; text-decoration: none; border-radius: var(--radius-kecil); }
+.tempo-isi:hover .daftar-isi strong { color: var(--primary-soft-text); }
+.tempo-label { justify-self: end; }
+.tempo-aksi { display: inline-flex; gap: 8px; }
+@media (max-width: 719px) {
+  .daftar-tempo li { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 10px; padding: 12px 0; }
+  .tempo-isi { grid-column: 1 / -1; gap: 10px; }
+  .tempo-label { justify-self: start; }
+  .tempo-aksi { justify-self: end; }
+  .aksi-baris:has(.tombol-bayar) { grid-template-columns: repeat(4, 1fr); }
+  .saring-status { flex-wrap: nowrap; overflow-x: auto; margin-inline: -4px; padding: 0 4px 4px; scrollbar-width: none; }
+  .saring-status .chip { flex-shrink: 0; }
+}
+@media (min-width: 720px) {
+  .tabel-invoice th, .tabel-invoice td { padding-inline: 10px; }
+}

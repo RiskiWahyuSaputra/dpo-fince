@@ -12,6 +12,7 @@ export type Invoice = {
   nama: string
   alamat: string
   lokasi: string
+  telepon: string
   ttd_digital: boolean
   angsuran_kali: number | null
   angsuran_mulai: string | null
@@ -32,6 +33,7 @@ export type Kuitansi = {
   catatan: string
   invoice_id: number | null
   nomor_invoice: string | null
+  telepon_invoice?: string | null
   ttd_digital: boolean
 }
 

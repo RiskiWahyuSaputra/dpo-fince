@@ -33,6 +33,9 @@ const KELAS = {
   masuk: 'bi-box-arrow-in-right',
   perisai: 'bi-shield-lock',
   peringatan: 'bi-exclamation-triangle-fill',
+  whatsapp: 'bi-whatsapp',
+  bayar: 'bi-cash-coin',
+  kalender: 'bi-calendar-event',
 } as const
 
 export type NamaIkon = keyof typeof KELAS

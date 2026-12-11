@@ -1,11 +1,71 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import GrafikBulanan, { NAMA_BULAN_PANJANG, type BarisBulan } from '../components/GrafikBulanan'
 import Ikon, { type NamaIkon } from '../components/Ikon'
+import TombolWA from '../components/TombolWA'
 import { KartuStat, Kosong } from '../components/ui'
 import { useAuth } from '../lib/auth'
 import { persen, rupiah, tanggalIndo } from '../lib/format'
+import { infoTagihan, labelTenggat, selisihHari } from '../lib/tagihan'
+import type { Invoice, Pengaturan } from '../lib/types'
 import { useData } from '../lib/useData'
+import { pesanPengingat } from '../lib/wa'
+
+/** Tagihan yang sudah lewat atau jatuh tempo dalam HARI_KE_DEPAN hari, terdekat dulu */
+const HARI_KE_DEPAN = 7
+const MAKS_JATUH_TEMPO = 8
+
+function JatuhTempo() {
+  const { data, error } = useData<Invoice[]>('/invoice')
+  const { data: set } = useData<Pengaturan>('/pengaturan')
+  const daftar = useMemo(() => (data ?? [])
+    .map((x) => ({ x, t: infoTagihan(x) }))
+    .filter(({ t }) => t.ditagih > 0 && t.jatuhTempo && selisihHari(t.jatuhTempo) <= HARI_KE_DEPAN)
+    .sort((a, b) => a.t.jatuhTempo!.localeCompare(b.t.jatuhTempo!)), [data])
+  const terlambat = daftar.filter((d) => d.t.terlambat)
+  const totalDitagih = daftar.reduce((s, d) => s + d.t.segera, 0)
+
+  return (
+    <section className="panel dashboard-lebar panel-tempo">
+      <div className="judul-baris">
+        <div>
+          <h2 className="judul-panel">Jatuh tempo {HARI_KE_DEPAN} hari ke depan</h2>
+          {daftar.length > 0 && <p className="catatan">{daftar.length} tagihan · {rupiah(totalDitagih)}{terlambat.length > 0 && <> · <strong className="teks-merah">{terlambat.length} terlambat</strong></>}</p>}
+        </div>
+        {terlambat.length > 0 && <Link className="tautan" to="/invoice?status=terlambat">Semua yang terlambat <Ikon nama="panah" /></Link>}
+      </div>
+      {error && <p className="pesan-error">{error}</p>}
+      {data && daftar.length === 0 ? <Kosong>Tidak ada angsuran atau invoice yang jatuh tempo dalam {HARI_KE_DEPAN} hari ke depan.</Kosong> : (
+        <ul className="daftar-tempo">
+          {daftar.slice(0, MAKS_JATUH_TEMPO).map(({ x, t }) => {
+            const tenggat = labelTenggat(t.jatuhTempo!)
+            return (
+              <li key={x.id} className={t.terlambat ? 'tempo-terlambat' : undefined}>
+                <Link className="tempo-isi" to={`/invoice/${x.id}`}>
+                  <span className={`daftar-ikon ${t.terlambat ? 'stat-merah' : 'stat-ungu'}`}><Ikon nama="kalender" /></span>
+                  <span className="daftar-isi">
+                    <strong>{x.sapaan} {x.nama}</strong>
+                    <small>{t.kasbon ? `${t.judul} dari ${t.jadwal.length}` : t.judul} · <span className="mono">{x.nomor}</span></small>
+                  </span>
+                  <span className="daftar-nilai">
+                    <strong>{rupiah(t.segera)}</strong>
+                    <small>{t.tertunggak.length > 1 ? `sejak ${tanggalIndo(t.jatuhTempo!)}` : tanggalIndo(t.jatuhTempo!)}</small>
+                  </span>
+                </Link>
+                <span className={`${tenggat.kelas} tempo-label`}>{tenggat.teks}</span>
+                <span className="tempo-aksi">
+                  {set && <TombolWA nomor={x.telepon} pesan={pesanPengingat(x, t, set)} label="Ingatkan" kelas="btn-kecil" />}
+                  <Link className="btn-kecil btn-kecil-utama" to={`/kuitansi/baru?invoice=${x.id}`}><Ikon nama="bayar" />Bayar</Link>
+                </span>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+      {daftar.length > MAKS_JATUH_TEMPO && <p className="catatan">+{daftar.length - MAKS_JATUH_TEMPO} tagihan lain. <Link className="tautan" to="/invoice?status=belum">Buka daftar invoice</Link></p>}
+    </section>
+  )
+}
 
 type Rekap = {
   tahun: number
@@ -85,6 +145,8 @@ export default function DashboardPage() {
       </div>
 
       <div className="dashboard-grid">
+        <JatuhTempo />
+
         <section className="panel dashboard-lebar">
           <h2 className="judul-panel">Tagihan dan uang diterima per bulan</h2>
           {data && <GrafikBulanan data={data.bulanan} />}

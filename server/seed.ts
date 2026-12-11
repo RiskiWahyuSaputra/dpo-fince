@@ -40,6 +40,8 @@ const paling = (iso: string) => (iso > tglHariIni ? tglHariIni : iso)
 type Item = { deskripsi: string; jumlah: number; keterangan?: string }
 type ContohInvoice = {
   bulanLalu: number; hari: number; sapaan: string; nama: string; alamat: string; lokasi: string; item: Item[]
+  /** "Bayar sebelum": sekian hari setelah tanggal invoice */
+  tempo?: number
   bayar?: { bulanLalu: number; hari: number; jumlah: number; untuk?: string }[]
   kasbon?: { kali: number; mulaiBulanLalu: number }
 }
@@ -56,12 +58,12 @@ const INVOICE: ContohInvoice[] = [
     bayar: [{ bulanLalu: 4, hari: 15, jumlah: 6000000, untuk: 'Pembayaran tahap 1' }, { bulanLalu: 3, hari: 14, jumlah: 6500000, untuk: 'Pelunasan tahap 2' }] },
   { bulanLalu: 3, hari: 6, sapaan: 'Ibu', nama: 'Dewi Lestari', alamat: 'Jl. Pasteur No. 5, Sukajadi, Kota Bandung', lokasi: 'Pasteur',
     item: [{ deskripsi: 'Sewa peralatan bulan berjalan', jumlah: 3200000 }],
-    bayar: [{ bulanLalu: 3, hari: 20, jumlah: 1600000, untuk: 'Pembayaran sebagian' }] },
+    bayar: [{ bulanLalu: 3, hari: 20, jumlah: 1600000, untuk: 'Pembayaran sebagian' }], tempo: 30 },
   { bulanLalu: 3, hari: 22, sapaan: 'Bapak', nama: 'Eko Saputra', alamat: 'Jl. Kopo No. 140, Bojongloa Kaler, Kota Bandung', lokasi: 'Kopo',
     item: [{ deskripsi: 'Biaya kemitraan cabang Kopo', jumlah: 8000000 }, { deskripsi: 'Branding dan papan nama', jumlah: 2250000 }],
     bayar: [{ bulanLalu: 2, hari: 3, jumlah: 10250000 }] },
   { bulanLalu: 2, hari: 11, sapaan: 'Ibu', nama: 'Fitri Handayani', alamat: 'Jl. Setiabudi No. 45, Kota Bandung', lokasi: 'Setiabudi',
-    item: [{ deskripsi: 'Pelatihan manajemen outlet', jumlah: 2750000, keterangan: '2 hari' }] },
+    item: [{ deskripsi: 'Pelatihan manajemen outlet', jumlah: 2750000, keterangan: '2 hari' }], tempo: 30 },
   { bulanLalu: 2, hari: 25, sapaan: 'Bapak', nama: 'Andi Pratama', alamat: 'Jl. Dago No. 12, Coblong, Kota Bandung', lokasi: 'Dago',
     item: [{ deskripsi: 'Perpanjangan kemitraan tahun kedua', jumlah: 5000000 }],
     bayar: [{ bulanLalu: 1, hari: 5, jumlah: 5000000 }] },
@@ -69,12 +71,12 @@ const INVOICE: ContohInvoice[] = [
     item: [{ deskripsi: 'Biaya kemitraan cabang Antapani', jumlah: 7500000 }, { deskripsi: 'Stok awal bahan', jumlah: 3100000 }],
     bayar: [{ bulanLalu: 1, hari: 16, jumlah: 5000000, untuk: 'Uang muka kemitraan' }] },
   { bulanLalu: 1, hari: 19, sapaan: 'Ibu', nama: 'Hana Puspita', alamat: 'Jl. Riau No. 30, Kota Bandung', lokasi: 'Riau',
-    item: [{ deskripsi: 'Renovasi ruang tunggu', jumlah: 6400000 }] },
+    item: [{ deskripsi: 'Renovasi ruang tunggu', jumlah: 6400000 }], tempo: 21 },
   { bulanLalu: 0, hari: 2, sapaan: 'Bapak', nama: 'Irfan Maulana', alamat: 'Jl. Cibaduyut No. 9, Kota Bandung', lokasi: 'Cibaduyut',
     item: [{ deskripsi: 'Biaya akuisisi cabang Cibaduyut', jumlah: 11000000 }],
     bayar: [{ bulanLalu: 0, hari: 4, jumlah: 11000000 }] },
   { bulanLalu: 0, hari: 5, sapaan: 'Ibu', nama: 'Siti Rahmawati', alamat: 'Jl. Soekarno-Hatta No. 221, Kota Bandung', lokasi: 'Buah Batu',
-    item: [{ deskripsi: 'Pengadaan perlengkapan tambahan', jumlah: 1850000 }] },
+    item: [{ deskripsi: 'Pengadaan perlengkapan tambahan', jumlah: 1850000 }], tempo: 10 },
   // Kasbon dengan angsuran
   { bulanLalu: 5, hari: 1, sapaan: 'Bapak', nama: 'Joko Susilo', alamat: 'Jl. Kiaracondong No. 60, Kota Bandung', lokasi: '',
     item: [{ deskripsi: 'Kasbon pembelian motor operasional', jumlah: 6000000 }], kasbon: { kali: 6, mulaiBulanLalu: 4 },
@@ -143,7 +145,7 @@ async function main() {
     for (const v of [...INVOICE].sort((a, b) => tgl(a.bulanLalu, a.hari).localeCompare(tgl(b.bulanLalu, b.hari)))) {
       const tanggal = paling(tgl(v.bulanLalu, v.hari))
       const invId = await kirim('/invoice', {
-        tanggal, sapaan: v.sapaan, nama: v.nama, alamat: v.alamat, lokasi: v.lokasi,
+        tanggal, jatuh_tempo: v.tempo ? new Date(Date.parse(tanggal) + v.tempo * 86_400_000).toISOString().slice(0, 10) : null, sapaan: v.sapaan, nama: v.nama, alamat: v.alamat, lokasi: v.lokasi,
         item: v.item.map((x) => ({ keterangan: '', ...x })),
         angsuran_kali: v.kasbon?.kali ?? null,
         angsuran_mulai: v.kasbon ? tgl(v.kasbon.mulaiBulanLalu, Number(tanggal.slice(8))) : null,

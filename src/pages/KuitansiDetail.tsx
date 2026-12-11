@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import DialogDokumen from '../components/DialogDokumen'
 import Ikon from '../components/Ikon'
+import TombolWA from '../components/TombolWA'
 import KuitansiDok from '../dokumen/KuitansiDok'
 import { Pesan, useAksi } from '../components/ui'
 import { api } from '../lib/api'
@@ -9,6 +10,7 @@ import { rupiah, tanggalIndo } from '../lib/format'
 import { useNotifikasi } from '../lib/notifikasi'
 import type { Kuitansi, Pengaturan } from '../lib/types'
 import { useData } from '../lib/useData'
+import { pesanKuitansi } from '../lib/wa'
 
 /** Pop-up detail kuitansi, dibuka dari daftar kuitansi lewat alamat /kuitansi/:id */
 export default function KuitansiDetail({ onTutup, onBerubah }: { onTutup: () => void; onBerubah: () => void }) {
@@ -46,6 +48,7 @@ export default function KuitansiDetail({ onTutup, onBerubah }: { onTutup: () => 
       onTutup={onTutup}
       aksi={<>
         <button className="btn-utama" onClick={() => cetak(namaFile)}><Ikon nama="pdf" />Cetak / PDF</button>
+        <TombolWA nomor={k.telepon_invoice} pesan={pesanKuitansi(k, set)} label="Kirim WA" />
         <Link className="btn-kedua" to={`/kuitansi/${k.id}/ubah`}><Ikon nama="ubah" />Ubah</Link>
         <button className="btn-kedua btn-bahaya" onClick={hapus}><Ikon nama="hapus" />Hapus</button>
       </>}>
