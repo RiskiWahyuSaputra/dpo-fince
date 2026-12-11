@@ -214,6 +214,7 @@ img { max-width: 100%; }
 .form-baris { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
 .form-baris .field { flex: 1 1 200px; }
 .form-baris .field:has(input[type=month]) { flex: 0 1 220px; }
+.form-baris-voucher .field:has(select) { flex: 0 1 240px; }
 .isian-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 14px; align-items: start; }
 .isian-grid .field-lebar { grid-column: 1 / -1; }
 .centang { display: flex; gap: 12px; align-items: flex-start; font-size: 0.95rem; font-weight: 600; color: var(--heading); cursor: pointer; }
@@ -998,5 +999,33 @@ html.tema-berganti, html.tema-berganti * {
   .saring-status .chip { flex-shrink: 0; }
 }
 @media (min-width: 720px) {
-  .tabel-invoice th, .tabel-invoice td { padding-inline: 10px; }
+  .tabel-invoice th, .tabel-invoice td, .tabel-penukar th, .tabel-penukar td { padding-inline: 10px; }
+}
+
+/* ---------- Salin nomor rekening ---------- */
+.salin-sebaris { display: inline-flex; align-items: center; gap: 4px; }
+.sub.salin-sebaris { display: flex; }
+.tombol-salin {
+  display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 6px;
+  background: none; color: var(--muted); cursor: pointer; font-size: 0.85rem;
+}
+.tombol-salin:hover, .tombol-salin:focus-visible { background: var(--primary-soft); color: var(--primary-soft-text); }
+.tombol-salin.tersalin { color: var(--sukses-text); }
+.daftar-rekening { display: grid; gap: 6px; }
+.daftar-rekening > span { display: grid; }
+
+/* ---------- Kuitansi per orang: cetak semua ---------- */
+.rincian-kepala {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 4px 2px 10px; color: var(--muted); font-size: 0.9rem;
+}
+.rincian-kepala strong { color: var(--heading); }
+.dok-isi > .cetak-banyak { display: grid; gap: 20px; max-width: 794px; margin-inline: auto; }
+@media print {
+  .cetak-banyak { display: block !important; max-width: none !important; }
+  .cetak-banyak > .pratinjau + .pratinjau { break-before: page; }
+}
+@media (max-width: 719px) {
+  .rincian-kepala .btn-kecil { width: 100%; justify-content: center; min-height: 40px; }
+  .tabel-penukar .kolom-aksi .tombol-rincian { width: 100%; justify-content: center; height: 40px; }
 }

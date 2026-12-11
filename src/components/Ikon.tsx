@@ -34,6 +34,9 @@ const KELAS = {
   perisai: 'bi-shield-lock',
   peringatan: 'bi-exclamation-triangle-fill',
   whatsapp: 'bi-whatsapp',
+  salin: 'bi-copy',
+  tersalin: 'bi-clipboard-check',
+  cetak: 'bi-printer',
   bayar: 'bi-cash-coin',
   kalender: 'bi-calendar-event',
 } as const

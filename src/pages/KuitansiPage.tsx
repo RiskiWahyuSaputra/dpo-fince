@@ -5,11 +5,12 @@ import Ikon from '../components/Ikon'
 import Paginasi from '../components/Paginasi'
 import { AksiBaris, Field, KartuStat, Kosong } from '../components/ui'
 import { api } from '../lib/api'
-import { rupiah, tanggalIndo } from '../lib/format'
+import { namaBulan, rupiah, tanggalIndo } from '../lib/format'
 import type { Kuitansi } from '../lib/types'
 import { useNotifikasi } from '../lib/notifikasi'
 import { usePaginasi } from '../lib/paginasi'
 import { useData, useTutupDetail } from '../lib/useData'
+import KuitansiBanyak from './KuitansiBanyak'
 import KuitansiDetail from './KuitansiDetail'
 
 type Penerima = { kunci: string; nama: string; kuitansi: Kuitansi[]; total: number; terakhir: string; terkait: number }
@@ -52,6 +53,7 @@ export default function KuitansiPage() {
   const penerima = data ? kelompokkan(data) : undefined
   const pag = usePaginasi(penerima, q)
   const [terbuka, setTerbuka] = useState<Set<string>>(new Set())
+  const [dicetak, setDicetak] = useState<Penerima | null>(null)
   // Saat mencari, semua kelompok langsung terbuka agar kuitansi yang cocok terlihat
   const buka = (k: string) => !!cari.trim() || terbuka.has(k)
   const alih = (k: string) => setTerbuka((s) => { const n = new Set(s); if (n.has(k)) n.delete(k); else n.add(k); return n })
@@ -109,6 +111,10 @@ export default function KuitansiPage() {
                       {terbukaG && (
                         <tr className="baris-rincian" id={idRincian}>
                           <td colSpan={5}>
+                            <div className="rincian-kepala">
+                              <span>{g.kuitansi.length} kuitansi · <strong>{rupiah(g.total)}</strong>{bulan && <> · {namaBulan(bulan)}</>}</span>
+                              <button type="button" className="btn-kecil" onClick={() => setDicetak(g)}><Ikon nama="cetak" />Cetak semua ({g.kuitansi.length})</button>
+                            </div>
                             <ul className="daftar-kuitansi-orang">
                               {g.kuitansi.map((x) => (
                                 <li key={x.id}>
@@ -135,6 +141,7 @@ export default function KuitansiPage() {
           </>
         )}
       </div>
+      {dicetak && <KuitansiBanyak nama={dicetak.nama} kuitansi={dicetak.kuitansi} periode={bulan ? namaBulan(bulan) : ''} onTutup={() => setDicetak(null)} />}
       {dilihat && <KuitansiDetail key={dilihat} onTutup={tutupDetail} onBerubah={muat} />}
     </section>
   )

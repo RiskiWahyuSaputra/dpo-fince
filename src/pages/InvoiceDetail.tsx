@@ -56,6 +56,7 @@ export default function InvoiceDetail({ onTutup, onBerubah }: { onTutup: () => v
         {!jadwal.length && <Link className="btn-kedua" to={`/kuitansi/baru?invoice=${inv.id}`}><Ikon nama="kuitansi" />Buat kuitansi</Link>}
         <TombolWA nomor={inv.telepon} pesan={pesanInvoice(inv, t, set)} label="Kirim WA" />
         {t.sisa > 0 && <TombolWA nomor={inv.telepon} pesan={pesanPengingat(inv, t, set)} label={t.terlambat ? 'Tagih via WA' : 'Ingatkan via WA'} />}
+        <Link className="btn-kedua" to={`/invoice/baru?dari=${inv.id}`} title="Buat invoice baru dengan isi yang sama"><Ikon nama="salin" />Duplikat</Link>
         <Link className="btn-kedua" to={`/invoice/${inv.id}/ubah`}><Ikon nama="ubah" />Ubah</Link>
         <button className="btn-kedua btn-bahaya" onClick={hapus}><Ikon nama="hapus" />Hapus</button>
       </>}>

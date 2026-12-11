@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import InvoiceDok, { nomorInvoice } from '../dokumen/InvoiceDok'
 import { Field, InputUang, KartuSet, useAksi } from '../components/ui'
 import { api } from '../lib/api'
@@ -23,10 +23,29 @@ export default function InvoiceForm() {
   const nav = useNavigate()
   const { data: set } = useData<Pengaturan>('/pengaturan')
   const { data: lama } = useData<Invoice>(id ? `/invoice/${id}` : null)
+  // Duplikat: /invoice/baru?dari=ID menyalin isi invoice lain dengan tanggal hari ini
+  const [sp] = useSearchParams()
+  const dari = !id ? sp.get('dari') : null
+  const { data: sumber } = useData<Invoice>(dari ? `/invoice/${dari}` : null)
   const [f, setF] = useState<Form>(formKosong)
   const [urutOtomatis, setUrutOtomatis] = useState(0)
   const aksi = useAksi()
 
+  useEffect(() => {
+    if (!sumber) return
+    const tgl = hariIni()
+    // "Bayar sebelum" digeser dengan selisih hari yang sama dari tanggal invoice
+    const selisih = sumber.jatuh_tempo ? Math.round((Date.parse(sumber.jatuh_tempo) - Date.parse(sumber.tanggal)) / 86_400_000) : null
+    setF({
+      tanggal: tgl,
+      jatuh_tempo: selisih === null ? null : new Date(Date.parse(tgl) + selisih * 86_400_000).toISOString().slice(0, 10),
+      sapaan: sumber.sapaan, nama: sumber.nama, alamat: sumber.alamat, lokasi: sumber.lokasi, telepon: sumber.telepon ?? '',
+      ttd_digital: sumber.ttd_digital,
+      item: sumber.item.length ? sumber.item.map((it) => ({ ...it })) : [{ ...itemKosong }],
+      angsuran_kali: sumber.angsuran_kali,
+      angsuran_mulai: sumber.angsuran_kali ? tambahBulan(tgl, 1) : null,
+    })
+  }, [sumber])
   useEffect(() => {
     if (lama) setF({ ...lama, telepon: lama.telepon ?? '', item: lama.item.length ? lama.item : [{ ...itemKosong }] })
   }, [lama])
@@ -64,8 +83,10 @@ export default function InvoiceForm() {
   return (
     <section>
       <header className="page-head">
-        <h1>{id ? 'Ubah invoice' : 'Buat invoice'}</h1>
-        <p>{id ? `Mengubah ${lama?.nomor ?? ''}.` : 'Isi data tagihan; contoh dokumen di samping ikut berubah.'}</p>
+        <h1>{id ? 'Ubah invoice' : dari ? 'Duplikat invoice' : 'Buat invoice'}</h1>
+        <p>{id ? `Mengubah ${lama?.nomor ?? ''}.`
+          : dari ? `Salinan dari ${sumber?.nomor ?? '…'} dengan nomor baru dan tanggal hari ini. Periksa isinya sebelum disimpan.`
+          : 'Isi data tagihan; contoh dokumen di samping ikut berubah.'}</p>
       </header>
       <div className="surat-grid">
         <form className="form-kartu" onSubmit={simpan}>

@@ -4,6 +4,7 @@ import { tanggalIndo } from '../lib/format'
 import type { TukarVoucher } from '../lib/types'
 import Ikon from './Ikon'
 import RincianVoucher from './RincianVoucher'
+import TombolSalin from './TombolSalin'
 
 /** Pop-up detail satu tukar voucher, dibuka dari tombol Lihat di tabel */
 export default function DetailVoucher({ v, onTutup, onHapus }: { v: TukarVoucher | null; onTutup: () => void; onHapus: (v: TukarVoucher) => void }) {
@@ -29,7 +30,7 @@ export default function DetailVoucher({ v, onTutup, onHapus }: { v: TukarVoucher
 
           <dl className="detail-rekening">
             <div><dt>Bank</dt><dd>{v.bank}</dd></div>
-            <div><dt>No. rekening</dt><dd className="mono">{v.no_rekening}</dd></div>
+            <div><dt>No. rekening</dt><dd className="mono salin-sebaris">{v.no_rekening}<TombolSalin teks={v.no_rekening} label="Nomor rekening" /></dd></div>
             {v.catatan && <div className="lebar"><dt>Catatan</dt><dd>{v.catatan}</dd></div>}
           </dl>
 
