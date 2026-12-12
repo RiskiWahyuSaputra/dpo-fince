@@ -92,8 +92,8 @@ const lapVoucher: Laporan<BarisVoucher> = {
   kolom: [
     { judul: 'Tanggal', tipe: 'tanggal', nilai: (r) => r.tanggal, excel: 12, pdf: 92 },
     { judul: 'Nama', tipe: 'teks', nilai: (r) => r.nama, sub: (r) => r.catatan, excel: 30, pdf: 0 },
-    { judul: 'Bank', tipe: 'teks', nilai: (r) => r.bank, excel: 22, pdf: 110 },
-    { judul: 'No. Rekening', tipe: 'teks', nilai: (r) => r.no_rekening, excel: 18, pdf: 90 },
+    { judul: 'Bank / E-wallet', tipe: 'teks', nilai: (r) => r.bank, excel: 22, pdf: 110 },
+    { judul: 'No. Rekening / HP', tipe: 'teks', nilai: (r) => r.no_rekening, excel: 18, pdf: 90 },
     { judul: 'Saldo Voucher', tipe: 'uang', nilai: (r) => Number(r.jumlah), total: true, excel: 16, pdf: 86 },
     { judul: 'Admin Fee', tipe: 'persen', nilai: (r) => Number(r.admin_fee_persen), excel: 10, pdf: 54 },
     { judul: 'Laba', tipe: 'uang', nilai: (r) => Number(r.laba), total: true, excel: 14, pdf: 76 },

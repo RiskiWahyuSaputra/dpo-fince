@@ -1301,3 +1301,6 @@ html.tema-berganti, html.tema-berganti * {
   .dash .akses-kartu strong { font-size: 0.78rem; }
   .sel-uang { justify-items: end; }
 }
+
+.pilih-bank-daftar li small.label-ewallet { flex-shrink: 0; align-self: center; font-size: 0.72rem; font-weight: 700; padding: 1px 7px; border-radius: 99px; background: var(--netral-soft); color: var(--netral-text); }
+.pilih-bank-daftar li.aktif small.label-ewallet { background: var(--surface); }

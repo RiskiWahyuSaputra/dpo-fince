@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import DialogBerhasil, { type DataBerhasil } from '../components/DialogBerhasil'
 import PilihBank from '../components/PilihBank'
+import { isEwallet } from '../lib/bank'
 import PilihPenukar from '../components/PilihPenukar'
 import RincianVoucher from '../components/RincianVoucher'
 import { Field, InputUang, KartuSet, useAksi } from '../components/ui'
@@ -62,11 +63,11 @@ export default function TukarVoucherForm() {
         <KartuSet judul="Penukar">
           <div className="isian-grid">
             <Field label="Tanggal"><input type="date" value={f.tanggal} onChange={(e) => ubah('tanggal', e.target.value)} required /></Field>
-            <Field label="Nama" bantuan={terisi && terisi === f.nama ? 'Bank dan rekening diisi dari data sebelumnya.' : undefined}>
+            <Field label="Nama" bantuan={terisi && terisi === f.nama ? 'Bank / e-wallet dan nomornya diisi dari data sebelumnya.' : undefined}>
               <PilihPenukar value={f.nama} onChange={(v) => ubah('nama', v)} onPilih={isiDariPenukar} daftar={penukar ?? []} required />
             </Field>
-            <Field label="Bank"><PilihBank value={f.bank} onChange={(v) => ubah('bank', v)} required /></Field>
-            <Field label="No. rekening"><input inputMode="numeric" value={f.no_rekening} onChange={(e) => ubah('no_rekening', e.target.value)} required /></Field>
+            <Field label="Bank / e-wallet"><PilihBank value={f.bank} onChange={(v) => ubah('bank', v)} required /></Field>
+            <Field label={isEwallet(f.bank) ? `No. HP ${f.bank}` : 'No. rekening'}><input inputMode="numeric" placeholder={isEwallet(f.bank) ? '08…' : undefined} value={f.no_rekening} onChange={(e) => ubah('no_rekening', e.target.value)} required /></Field>
           </div>
         </KartuSet>
 

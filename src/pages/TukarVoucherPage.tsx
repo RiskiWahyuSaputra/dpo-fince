@@ -105,10 +105,10 @@ export default function TukarVoucherPage() {
       <div className="panel panel-daftar">
         <div className="form-baris form-baris-voucher">
           <Field label="Bulan"><input type="month" value={bulan} onChange={(e) => setBulan(e.target.value)} /></Field>
-          <Field label="Cari nama / bank / rekening"><input type="search" value={cari} onChange={(e) => setCari(e.target.value)} /></Field>
-          <Field label="Bank">
+          <Field label="Cari nama / bank / e-wallet / nomor"><input type="search" value={cari} onChange={(e) => setCari(e.target.value)} /></Field>
+          <Field label="Bank / e-wallet">
             <select value={bank} onChange={(e) => setBank(e.target.value)}>
-              <option value="">Semua bank</option>
+              <option value="">Semua bank & e-wallet</option>
               {daftarBank.map(([b, n]) => <option key={b} value={b}>{b} ({n})</option>)}
               {bank && !daftarBank.some(([b]) => b === bank) && <option value={bank}>{bank} (0)</option>}
             </select>
@@ -129,14 +129,14 @@ export default function TukarVoucherPage() {
           <div className="tabel-wrap">
             <table className="tabel tabel-kartu tabel-invoice">
               <thead>
-                <tr><th>Nama</th><th>Tanggal</th><th>Rekening</th><th className="angka">Saldo</th><th className="angka">Laba</th><th className="angka">Ditransfer</th><th className="kolom-aksi"><span className="sr-only">Aksi</span></th></tr>
+                <tr><th>Nama</th><th>Tanggal</th><th>Tujuan transfer</th><th className="angka">Saldo</th><th className="angka">Laba</th><th className="angka">Ditransfer</th><th className="kolom-aksi"><span className="sr-only">Aksi</span></th></tr>
               </thead>
               <tbody>
                 {pag.isi.map((x) => (
                   <tr key={x.id}>
                     <td className="kartu-judul"><span><button type="button" className="tautan tombol-tautan nama-kartu" onClick={() => setDilihat(x)}>{x.nama}</button>{x.catatan && <div className="sub">{x.catatan}</div>}</span></td>
                     <td className="nowrap" data-label="Tanggal">{tanggalPendek(x.tanggal)}</td>
-                    <td data-label="Rekening"><span>{x.bank}<div className="sub mono salin-sebaris">{x.no_rekening}<TombolSalin teks={x.no_rekening} label="Nomor rekening" /></div></span></td>
+                    <td data-label="Tujuan transfer"><span>{x.bank}<div className="sub mono salin-sebaris">{x.no_rekening}<TombolSalin teks={x.no_rekening} label="Nomor tujuan" /></div></span></td>
                     <td className="angka" data-label="Saldo">{rupiah(x.jumlah)}</td>
                     <td className="angka" data-label="Laba"><span>{rupiah(x.laba)}<div className="sub">fee {persen(Number(x.admin_fee_persen))}</div></span></td>
                     <td className="angka" data-label="Ditransfer">{rupiah(x.dibayarkan)}</td>
@@ -161,7 +161,7 @@ export default function TukarVoucherPage() {
           <div className="tabel-wrap">
             <table className="tabel tabel-kartu tabel-penukar">
               <thead>
-                <tr><th>Penukar</th><th>Rekening</th><th className="angka">Saldo</th><th className="angka">Laba</th><th className="angka">Ditransfer</th><th className="kolom-aksi"><span className="sr-only">Aksi</span></th></tr>
+                <tr><th>Penukar</th><th>Tujuan transfer</th><th className="angka">Saldo</th><th className="angka">Laba</th><th className="angka">Ditransfer</th><th className="kolom-aksi"><span className="sr-only">Aksi</span></th></tr>
               </thead>
               <tbody>
                 {pagPenukar.isi.map((p) => (
@@ -172,10 +172,10 @@ export default function TukarVoucherPage() {
                         <span>{p.nama}<div className="sub">{p.kali}× · terakhir {tanggalPendek(p.terakhir)}</div></span>
                       </span>
                     </td>
-                    <td data-label="Rekening">
+                    <td data-label="Tujuan transfer">
                       <span className="daftar-rekening">
                         {p.rekening.map((r) => (
-                          <span key={`${r.bank}-${r.no_rekening}`}>{r.bank}<span className="sub mono salin-sebaris">{r.no_rekening}<TombolSalin teks={r.no_rekening} label="Nomor rekening" /></span></span>
+                          <span key={`${r.bank}-${r.no_rekening}`}>{r.bank}<span className="sub mono salin-sebaris">{r.no_rekening}<TombolSalin teks={r.no_rekening} label="Nomor tujuan" /></span></span>
                         ))}
                       </span>
                     </td>

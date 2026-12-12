@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { DAFTAR_BANK } from '../lib/bank'
+import { DAFTAR_BANK, isEwallet } from '../lib/bank'
 
 const norm = (s: string) => s.toLowerCase().replace(/\s+/g, ' ').trim()
 
@@ -13,7 +13,7 @@ function saring(q: string) {
     .map((b) => b.nama)
 }
 
-/** Pilihan bank yang bisa dicari (combobox). Bank yang tidak ada di daftar tetap bisa dipakai. */
+/** Pilihan bank / e-wallet yang bisa dicari (combobox). Nama yang tidak ada di daftar tetap bisa dipakai. */
 export default function PilihBank({ value, onChange, required }: { value: string; onChange: (v: string) => void; required?: boolean }) {
   const [teks, setTeks] = useState(value)
   const [buka, setBuka] = useState(false)
@@ -55,7 +55,7 @@ export default function PilihBank({ value, onChange, required }: { value: string
       <input
         role="combobox" aria-expanded={buka} aria-controls={`${id}-daftar`} aria-autocomplete="list"
         aria-activedescendant={buka && opsi[aktif] ? `${id}-${aktif}` : undefined}
-        value={teks} required={required} autoComplete="off" placeholder="Ketik untuk mencari, mis. BCA"
+        value={teks} required={required} autoComplete="off" placeholder="Ketik untuk mencari, mis. BCA atau DANA"
         onChange={(e) => { setTeks(e.target.value); setMengetik(true); setBuka(true); setAktif(0) }}
         onFocus={(e) => { setBuka(true); setAktif(Math.max(0, DAFTAR_BANK.findIndex((b) => b.nama === value))); e.target.select() }}
         onClick={() => setBuka(true)}
@@ -75,7 +75,7 @@ export default function PilihBank({ value, onChange, required }: { value: string
               <li key={o} id={`${id}-${i}`} data-i={i} role="option" aria-selected={i === aktif}
                 className={[i === aktif && 'aktif', lain && 'lain', !lain && o === value && 'terpilih'].filter(Boolean).join(' ')}
                 onMouseDown={(e) => e.preventDefault()} onMouseEnter={() => setAktif(i)} onClick={() => pilih(o)}>
-                {lain ? <>Pakai “{o.slice(8)}”<small>tidak ada di daftar</small></> : o}
+                {lain ? <>Pakai “{o.slice(8)}”<small>tidak ada di daftar</small></> : <>{o}{isEwallet(o) && <small className="label-ewallet">e-wallet</small>}</>}
               </li>
             )
           })}

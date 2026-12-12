@@ -1,6 +1,6 @@
-// Daftar bank di Indonesia untuk pilihan bank tukar voucher. Tambah/ubah langsung di sini bila ada bank baru.
+// Daftar bank dan e-wallet di Indonesia untuk pilihan tujuan transfer tukar voucher. Tambah/ubah langsung di sini bila ada bank baru.
 // `cari` berisi nama lain/singkatan agar pencarian "bri", "mandiri", "bsi" dll. tetap ketemu.
-export type Bank = { nama: string; cari?: string }
+export type Bank = { nama: string; cari?: string; ewallet?: boolean }
 
 export const DAFTAR_BANK: Bank[] = [
   // Bank BUMN
@@ -112,4 +112,21 @@ export const DAFTAR_BANK: Bank[] = [
   { nama: 'Bank NTT', cari: 'nusa tenggara timur bpd' },
   { nama: 'Bank Maluku Malut', cari: 'maluku utara bpd' },
   { nama: 'Bank Papua', cari: 'bpd' },
+  // E-wallet (nomor tujuan = nomor HP terdaftar)
+  { nama: 'DANA', cari: 'ewallet e-wallet dompet digital', ewallet: true },
+  { nama: 'GoPay', cari: 'gojek ewallet e-wallet dompet digital', ewallet: true },
+  { nama: 'ShopeePay', cari: 'shopee pay spay ewallet e-wallet dompet digital', ewallet: true },
+  { nama: 'OVO', cari: 'grab ewallet e-wallet dompet digital', ewallet: true },
+  { nama: 'LinkAja', cari: 'link aja telkomsel ewallet e-wallet dompet digital', ewallet: true },
+  { nama: 'i.saku', cari: 'isaku indomaret ewallet e-wallet dompet digital', ewallet: true },
+  { nama: 'Sakuku', cari: 'bca ewallet e-wallet dompet digital', ewallet: true },
+  { nama: 'Doku', cari: 'ewallet e-wallet dompet digital', ewallet: true },
+  { nama: 'Flip', cari: 'ewallet e-wallet dompet digital', ewallet: true },
+  { nama: 'Jenius Pay', cari: 'btpn smbc ewallet e-wallet dompet digital', ewallet: true },
+  { nama: 'AstraPay', cari: 'astra ewallet e-wallet dompet digital', ewallet: true },
+  { nama: 'Paytren', cari: 'ewallet e-wallet dompet digital', ewallet: true },
 ]
+
+const norm = (s: string) => s.toLowerCase().replace(/[\s.]+/g, '')
+/** true bila nama tujuan adalah e-wallet di daftar (nomor tujuannya nomor HP) */
+export const isEwallet = (nama: string) => DAFTAR_BANK.some((b) => b.ewallet && norm(b.nama) === norm(nama))

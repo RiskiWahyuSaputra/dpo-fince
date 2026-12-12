@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { isEwallet } from '../lib/bank'
 import { Link } from 'react-router-dom'
 import { tanggalIndo } from '../lib/format'
 import type { TukarVoucher } from '../lib/types'
@@ -31,8 +32,8 @@ export default function DetailVoucher({ v, onTutup, onHapus }: { v: TukarVoucher
           </header>
 
           <dl className="detail-rekening">
-            <div><dt>Bank</dt><dd>{v.bank}</dd></div>
-            <div><dt>No. rekening</dt><dd className="mono salin-sebaris">{v.no_rekening}<TombolSalin teks={v.no_rekening} label="Nomor rekening" /></dd></div>
+            <div><dt>{isEwallet(v.bank) ? 'E-wallet' : 'Bank'}</dt><dd>{v.bank}</dd></div>
+            <div><dt>{isEwallet(v.bank) ? 'No. HP' : 'No. rekening'}</dt><dd className="mono salin-sebaris">{v.no_rekening}<TombolSalin teks={v.no_rekening} label="Nomor rekening" /></dd></div>
             {v.catatan && <div className="lebar"><dt>Catatan</dt><dd>{v.catatan}</dd></div>}
           </dl>
 
