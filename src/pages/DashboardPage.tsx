@@ -130,6 +130,16 @@ function KategoriPerBuku({ data, tahun }: { data: Rekap['pengeluaran_kategori'];
   )
 }
 
+/** Sel nominal tabel rekap: angka nol dibuat samar, jumlah dokumen kecil di bawahnya */
+function SelUang({ n, ket }: { n: number; ket?: string }) {
+  return (
+    <span className={n ? 'sel-uang' : 'sel-uang nol'}>
+      {rupiah(n)}
+      {ket && n > 0 && <small>{ket}</small>}
+    </span>
+  )
+}
+
 /** Judul bagian dashboard + tautan ke menunya */
 function JudulBagian({ judul, ke, label }: { judul: string; ke: string; label: string }) {
   return (
@@ -150,7 +160,7 @@ export default function DashboardPage() {
   const persenBayar = r && r.tagihan > 0 ? Math.round((r.dibayar / r.tagihan) * 100) : 0
 
   return (
-    <section>
+    <section className="dash">
       <header className="page-head">
         <h1>Dashboard</h1>
         <p>Halo, {pengguna?.nama ?? ''}. Ringkasan {[lihatInv && 'invoice', lihatKw && 'kuitansi', lihatVc && 'tukar voucher', lihatPg && 'pengeluaran'].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' dan $1')} tahun {tahun}.</p>
@@ -163,7 +173,7 @@ export default function DashboardPage() {
       </header>
       {error && <p className="pesan-error">{error}</p>}
 
-      {aksesCepat.length > 0 && <nav className="akses-cepat" aria-label="Akses cepat">
+      {aksesCepat.length > 0 && <nav className="akses-cepat" aria-label="Akses cepat" style={{ '--jumlah': aksesCepat.length } as React.CSSProperties}>
         {aksesCepat.map((a) => (
           <Link key={a.ke} to={a.ke} className="akses-kartu">
             <span className={`stat-ikon ${a.warna}`}><Ikon nama={a.ikon} /></span>
@@ -173,7 +183,7 @@ export default function DashboardPage() {
         ))}
       </nav>}
 
-      {(lihatInv || lihatKw) && <>
+      {(lihatInv || lihatKw) && <section className="bagian-dash" aria-label="Invoice dan kuitansi">
       <JudulBagian judul="Invoice & Kuitansi" ke={lihatInv ? '/invoice' : '/kuitansi'} label={lihatInv ? 'Buka invoice' : 'Buka kuitansi'} />
       <div className="stat-grid">
         <KartuStat ikon="invoice" warna="ungu" label={`Tagihan · ${r?.jumlah_invoice ?? 0} invoice`} nilai={rupiah(r?.tagihan ?? 0)} />
@@ -181,42 +191,12 @@ export default function DashboardPage() {
         <KartuStat ikon="jam" warna="merah" label={`Sisa · ${r?.belum_lunas ?? 0} belum lunas`} nilai={rupiah(r?.sisa ?? 0)} />
         <KartuStat ikon="kuitansi" warna="biru" label={`Diterima · ${r?.jumlah_kuitansi ?? 0} kuitansi`} nilai={rupiah(r?.diterima ?? 0)} />
       </div>
-      </>}
-
-      {lihatVc && <>
-      <JudulBagian judul="Tukar Voucher" ke="/tukar-voucher" label="Buka tukar voucher" />
-      <div className="stat-grid">
-        <KartuStat ikon="voucher" warna="ungu" label="Transaksi" nilai={`${r?.jumlah_voucher ?? 0} penukaran`} />
-        <KartuStat ikon="dompet" warna="biru" label="Saldo voucher" nilai={rupiah(r?.saldo_voucher ?? 0)} />
-        <KartuStat ikon="transfer" warna="merah" label="Ditransfer" nilai={rupiah(r?.ditransfer_voucher ?? 0)} />
-        <KartuStat ikon="laba" warna="hijau" label="Laba admin fee" nilai={rupiah(r?.laba_voucher ?? 0)} />
-      </div>
-      </>}
-
-      {lihatPg && <>
-      <div className="bagian-judul">
-        <h2>Pengeluaran</h2>
-        <span className="bagian-tautan">
-          <Link className="tautan" to={BUKU.lion.path}>{BUKU.lion.judul} <Ikon nama="panah" /></Link>
-          <Link className="tautan" to={BUKU.universal.path}>{BUKU.universal.judul} <Ikon nama="panah" /></Link>
-        </span>
-      </div>
-      <div className="stat-grid">
-        <KartuStat ikon="pengeluaran" warna="merah" label={`Lion · ${r?.jumlah_pengeluaran_lion ?? 0} struk`} nilai={rupiah(r?.pengeluaran_lion ?? 0)} />
-        <KartuStat ikon="universal" warna="ungu" label={`Universal · ${r?.jumlah_pengeluaran_universal ?? 0} struk`} nilai={rupiah(r?.pengeluaran_universal ?? 0)} />
-        <KartuStat ikon="peringatan" warna="biru" label="Lion · perlu dicek" nilai={`${r?.perlu_cek_lion ?? 0} struk`} />
-        <KartuStat ikon="peringatan" warna="hijau" label="Universal · perlu dicek" nilai={`${r?.perlu_cek_universal ?? 0} struk`} />
-      </div>
-      </>}
-
       <div className="dashboard-grid">
         {lihatInv && <JatuhTempo />}
-
         {(lihatInv || lihatKw) && <section className="panel dashboard-lebar">
           <h2 className="judul-panel">Tagihan dan uang diterima per bulan</h2>
           {data && <GrafikBulanan data={data.bulanan} />}
         </section>}
-
         {lihatInv && <section className="panel">
           <div className="judul-baris">
             <h2 className="judul-panel">Tagihan belum lunas</h2>
@@ -242,7 +222,6 @@ export default function DashboardPage() {
             </ul>
           )}
         </section>}
-
         {lihatKw && <section className="panel">
           <div className="judul-baris">
             <h2 className="judul-panel">Kuitansi terbaru</h2>
@@ -268,8 +247,25 @@ export default function DashboardPage() {
             </ul>
           )}
         </section>}
+      </div>
+      </section>}
 
-        {lihatPg && <section className="panel dashboard-lebar">
+      {lihatPg && <section className="bagian-dash" aria-label="Pengeluaran">
+      <div className="bagian-judul">
+        <h2>Pengeluaran</h2>
+        <span className="bagian-tautan">
+          <Link className="tautan" to={BUKU.lion.path}>{BUKU.lion.judul} <Ikon nama="panah" /></Link>
+          <Link className="tautan" to={BUKU.universal.path}>{BUKU.universal.judul} <Ikon nama="panah" /></Link>
+        </span>
+      </div>
+      <div className="stat-grid">
+        <KartuStat ikon="pengeluaran" warna="merah" label={`Lion · ${r?.jumlah_pengeluaran_lion ?? 0} struk`} nilai={rupiah(r?.pengeluaran_lion ?? 0)} />
+        <KartuStat ikon="universal" warna="ungu" label={`Universal · ${r?.jumlah_pengeluaran_universal ?? 0} struk`} nilai={rupiah(r?.pengeluaran_universal ?? 0)} />
+        <KartuStat ikon="peringatan" warna="biru" label="Lion · perlu dicek" nilai={`${r?.perlu_cek_lion ?? 0} struk`} />
+        <KartuStat ikon="peringatan" warna="hijau" label="Universal · perlu dicek" nilai={`${r?.perlu_cek_universal ?? 0} struk`} />
+      </div>
+      <div className="dashboard-grid">
+        <section className="panel dashboard-lebar">
           <div className="judul-baris">
             <h2 className="judul-panel">{lihatKw ? 'Uang masuk dan pengeluaran per bulan' : 'Pengeluaran per bulan'}</h2>
             {lihatKw && r && (
@@ -288,11 +284,9 @@ export default function DashboardPage() {
           {data && <GrafikBulanan data={data.bulanan} seri={lihatKw ? [SERI_MASUK, ...SERI_KELUAR] : SERI_KELUAR}
             judul="Grafik uang masuk dan pengeluaran per bulan" kosong="Belum ada uang masuk atau pengeluaran di tahun ini."
             ket={(b) => (lihatKw ? `${b.jumlah_kuitansi} kuitansi` : '')} />}
-        </section>}
-
-        {lihatPg && data && <KategoriPerBuku data={data.pengeluaran_kategori} tahun={tahun} />}
-
-        {lihatPg && <section className="panel">
+        </section>
+        {data && <KategoriPerBuku data={data.pengeluaran_kategori} tahun={tahun} />}
+        <section className="panel">
           <div className="judul-baris">
             <h2 className="judul-panel">Pengeluaran terbaru</h2>
           </div>
@@ -315,9 +309,20 @@ export default function DashboardPage() {
               ))}
             </ul>
           )}
-        </section>}
+        </section>
+      </div>
+      </section>}
 
-        {lihatVc && <section className="panel dashboard-lebar">
+      {lihatVc && <section className="bagian-dash" aria-label="Tukar voucher">
+      <JudulBagian judul="Tukar Voucher" ke="/tukar-voucher" label="Buka tukar voucher" />
+      <div className="stat-grid">
+        <KartuStat ikon="voucher" warna="ungu" label="Transaksi" nilai={`${r?.jumlah_voucher ?? 0} penukaran`} />
+        <KartuStat ikon="dompet" warna="biru" label="Saldo voucher" nilai={rupiah(r?.saldo_voucher ?? 0)} />
+        <KartuStat ikon="transfer" warna="merah" label="Ditransfer" nilai={rupiah(r?.ditransfer_voucher ?? 0)} />
+        <KartuStat ikon="laba" warna="hijau" label="Laba admin fee" nilai={rupiah(r?.laba_voucher ?? 0)} />
+      </div>
+      <div className="dashboard-grid">
+        <section className="panel dashboard-lebar">
           <div className="judul-baris">
             <h2 className="judul-panel">Tukar voucher terbaru</h2>
             <Link className="tautan" to="/tukar-voucher">Semua tukar voucher <Ikon nama="panah" /></Link>
@@ -341,45 +346,46 @@ export default function DashboardPage() {
               ))}
             </ul>
           )}
-        </section>}
+        </section>
+      </div>
+      </section>}
 
+      <div className="dashboard-grid">
         <section className="panel dashboard-lebar">
           <h2 className="judul-panel">Rekap bulanan {tahun}</h2>
+          <p className="ket-panel">Ringkasan per bulan dari semua menu. Bulan tanpa transaksi dibuat samar.</p>
           <div className="tabel-wrap">
-            <table className="tabel tabel-kartu">
+            <table className="tabel tabel-kartu tabel-rekap">
               <thead>
                 <tr>
-                  <th>Bulan</th>{lihatInv && <><th className="angka">Invoice</th><th className="angka">Tagihan</th></>}{lihatKw && <><th className="angka">Kuitansi</th>
-                  <th className="angka">Uang diterima</th></>}{lihatVc && <><th className="angka">Tukar voucher</th><th className="angka">Laba admin fee</th></>}{lihatPg && <><th className="angka">Pengeluaran Lion</th><th className="angka">Pengeluaran Universal</th></>}
+                  <th>Bulan</th>
+                  {lihatInv && <th className="angka">Tagihan</th>}
+                  {lihatKw && <th className="angka">Uang diterima</th>}
+                  {lihatVc && <th className="angka">Laba voucher</th>}
+                  {lihatPg && <><th className="angka">Pengeluaran Lion</th><th className="angka">Pengeluaran Universal</th></>}
                 </tr>
               </thead>
               <tbody>
                 {data?.bulanan.map((b) => (
                   <tr key={b.bulan} className={b.jumlah_invoice + b.jumlah_kuitansi + b.jumlah_voucher + b.jumlah_pengeluaran === 0 ? 'baris-kosong' : undefined}>
                     <td className="kartu-judul">{NAMA_BULAN_PANJANG[b.bulan - 1]}</td>
-                    {lihatInv && <><td className="angka" data-label="Invoice">{b.jumlah_invoice}</td>
-                    <td className="angka" data-label="Tagihan">{rupiah(b.tagihan)}</td></>}
-                    {lihatKw && <><td className="angka" data-label="Kuitansi">{b.jumlah_kuitansi}</td>
-                    <td className="angka" data-label="Uang diterima">{rupiah(b.diterima)}</td></>}
-                    {lihatVc && <><td className="angka" data-label="Tukar voucher">{b.jumlah_voucher}</td>
-                    <td className="angka" data-label="Laba admin fee">{rupiah(b.laba_voucher)}</td></>}
-                    {lihatPg && <><td className="angka" data-label="Pengeluaran Lion">{rupiah(b.pengeluaran_lion)}</td>
-                    <td className="angka" data-label="Pengeluaran Universal">{rupiah(b.pengeluaran_universal)}</td></>}
+                    {lihatInv && <td className="angka" data-label="Tagihan"><SelUang n={b.tagihan} ket={`${b.jumlah_invoice} invoice`} /></td>}
+                    {lihatKw && <td className="angka" data-label="Uang diterima"><SelUang n={b.diterima} ket={`${b.jumlah_kuitansi} kuitansi`} /></td>}
+                    {lihatVc && <td className="angka" data-label="Laba voucher"><SelUang n={b.laba_voucher} ket={`${b.jumlah_voucher} penukaran`} /></td>}
+                    {lihatPg && <><td className="angka" data-label="Pengeluaran Lion"><SelUang n={b.pengeluaran_lion} /></td>
+                    <td className="angka" data-label="Pengeluaran Universal"><SelUang n={b.pengeluaran_universal} /></td></>}
                   </tr>
                 ))}
               </tbody>
               {r && (
                 <tfoot>
                   <tr>
-                    <td className="baris-total">Total</td>
-                    {lihatInv && <><td className="angka" data-label="Invoice">{r.jumlah_invoice}</td>
-                    <td className="angka" data-label="Tagihan">{rupiah(r.tagihan)}</td></>}
-                    {lihatKw && <><td className="angka" data-label="Kuitansi">{r.jumlah_kuitansi}</td>
-                    <td className="angka" data-label="Uang diterima">{rupiah(r.diterima)}</td></>}
-                    {lihatVc && <><td className="angka" data-label="Tukar voucher">{r.jumlah_voucher}</td>
-                    <td className="angka" data-label="Laba admin fee">{rupiah(r.laba_voucher)}</td></>}
-                    {lihatPg && <><td className="angka" data-label="Pengeluaran Lion">{rupiah(r.pengeluaran_lion)}</td>
-                    <td className="angka" data-label="Pengeluaran Universal">{rupiah(r.pengeluaran_universal)}</td></>}
+                    <td className="baris-total">Total {tahun}</td>
+                    {lihatInv && <td className="angka" data-label="Tagihan"><SelUang n={r.tagihan} ket={`${r.jumlah_invoice} invoice`} /></td>}
+                    {lihatKw && <td className="angka" data-label="Uang diterima"><SelUang n={r.diterima} ket={`${r.jumlah_kuitansi} kuitansi`} /></td>}
+                    {lihatVc && <td className="angka" data-label="Laba voucher"><SelUang n={r.laba_voucher} ket={`${r.jumlah_voucher} penukaran`} /></td>}
+                    {lihatPg && <><td className="angka" data-label="Pengeluaran Lion"><SelUang n={r.pengeluaran_lion} ket={`${r.jumlah_pengeluaran_lion} struk`} /></td>
+                    <td className="angka" data-label="Pengeluaran Universal"><SelUang n={r.pengeluaran_universal} ket={`${r.jumlah_pengeluaran_universal} struk`} /></td></>}
                   </tr>
                 </tfoot>
               )}
