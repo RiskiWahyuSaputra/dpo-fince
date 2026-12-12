@@ -59,18 +59,14 @@ function filter(q: Record<string, unknown>) {
   return { sql: where.length ? `WHERE ${where.join(' AND ')}` : '', params }
 }
 
-/** Kategori bawaan + kategori yang pernah diketik sendiri (paling sering dipakai dulu) */
-async function daftarKategori(): Promise<string[]> {
-  const dipakai = await rows<{ kategori: string }>('SELECT kategori FROM pengeluaran GROUP BY kategori ORDER BY COUNT(*) DESC, kategori')
-  const semua = [...KATEGORI as readonly string[]]
-  for (const { kategori } of dipakai) if (!semua.some((k) => k.toLowerCase() === kategori.toLowerCase())) semua.push(kategori)
-  return semua
+/** Kategori dipilih dari daftar tetap; data lama boleh mempertahankan kategorinya sendiri */
+function cekKategori(k: string, lama?: string) {
+  if ((KATEGORI as readonly string[]).includes(k) || k === lama) return
+  throw new HttpError(400, 'Kategori: pilih dari daftar')
 }
-/** Samakan penulisan dengan kategori yang sudah ada, mis. "konsumsi " -> "Konsumsi" */
-const rapikanKategori = async (k: string) => (await daftarKategori()).find((x) => x.toLowerCase() === k.toLowerCase()) ?? k
 
 pengeluaranRouter.get('/pengeluaran/status', butuh('pengeluaran.lihat'), h(async () => ({
-  ai: aiAktif(), kategori: await daftarKategori(), metode_bayar: METODE_BAYAR,
+  ai: aiAktif(), kategori: KATEGORI, metode_bayar: METODE_BAYAR,
 })))
 
 pengeluaranRouter.get('/pengeluaran', butuh('pengeluaran.lihat'), h(async (req) => {
@@ -112,7 +108,7 @@ async function cariKembar(tanggal: string, total: number, kecuali = 0) {
 // Unggah foto -> AI membaca -> langsung disimpan (perlu dicek)
 pengeluaranRouter.post('/pengeluaran/scan', butuh('pengeluaran.kelola'), upload.single('foto'), h(async (req) => {
   const foto = cekFoto(req.file)
-  const hasil = await bacaStruk(foto.buffer, foto.mimetype, await daftarKategori())
+  const hasil = await bacaStruk(foto.buffer, foto.mimetype)
   const kembar = await cariKembar(hasil.tanggal, hasil.total)
   const catatanAi = [kembar && `mungkin sama dengan struk ${kembar.toko} yang sudah ada`, hasil.catatan_ai].filter(Boolean).join('; ').slice(0, 255)
 
@@ -140,7 +136,7 @@ const kolom = (d: Data) => [d.tanggal, d.toko, d.kategori, d.metode_bayar, JSON.
 
 pengeluaranRouter.post('/pengeluaran', butuh('pengeluaran.kelola'), h(async (req) => {
   const d = skema.parse(req.body)
-  d.kategori = await rapikanKategori(d.kategori)
+  cekKategori(d.kategori)
   const [r] = await pool.query<ResultSetHeader>(
     `INSERT INTO pengeluaran (tanggal, toko, kategori, metode_bayar, item, diskon, pajak, total, catatan, sumber, perlu_cek, dibuat_oleh)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'manual', 0, ?)`, [...kolom(d), req.pengguna?.nama ?? ''])
@@ -152,8 +148,8 @@ pengeluaranRouter.post('/pengeluaran', butuh('pengeluaran.kelola'), h(async (req
 pengeluaranRouter.put('/pengeluaran/:id', butuh('pengeluaran.kelola'), h(async (req) => {
   const id = idParam(req)
   const d = skema.parse(req.body)
-  d.kategori = await rapikanKategori(d.kategori)
   const lama = await ambil(id)
+  cekKategori(d.kategori, lama.kategori)
   await pool.query(
     `UPDATE pengeluaran SET tanggal = ?, toko = ?, kategori = ?, metode_bayar = ?, item = ?, diskon = ?, pajak = ?, total = ?, catatan = ?,
        perlu_cek = 0, catatan_ai = '' WHERE id = ?`, [...kolom(d), id])

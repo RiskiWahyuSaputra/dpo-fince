@@ -1,7 +1,6 @@
 // Pengeluaran dari struk. Kategori dan metode bayar: samakan dengan server/lib/bacaStruk.ts
 export const KATEGORI = [
-  'Bahan & perlengkapan', 'Operasional kantor', 'ATK & cetak', 'Konsumsi', 'Transportasi & BBM',
-  'Listrik, air & internet', 'Perawatan & perbaikan', 'Lainnya',
+  'Bahan & perlengkapan', 'Operasional kantor', 'Konsumsi', 'Transportasi & BBM', 'Perawatan & perbaikan', 'Lainnya',
 ] as const
 export const METODE_BAYAR = ['Tunai', 'Transfer', 'QRIS', 'Kartu debit', 'Kartu kredit', 'E-wallet'] as const
 
@@ -12,10 +11,10 @@ export type Pengeluaran = {
   sumber: 'ai' | 'manual'; perlu_cek: boolean; catatan_ai: string; dibuat_oleh: string; dibuat_pada: string; ada_foto: boolean
 }
 
-/** Warna tetap per kategori (dipakai di label dan grafik); kategori ketikan sendiri dapat warna dari namanya */
+/** Warna tetap per kategori (dipakai di label dan grafik); kategori lama di luar daftar dapat warna dari namanya */
 export const WARNA_KATEGORI: Record<string, string> = {
-  'Bahan & perlengkapan': '#435ebe', 'Operasional kantor': '#57caeb', 'ATK & cetak': '#9694ff', Konsumsi: '#ff7976',
-  'Transportasi & BBM': '#f0a54a', 'Listrik, air & internet': '#5ddab4', 'Perawatan & perbaikan': '#b07ad6', Lainnya: '#8a94a6',
+  'Bahan & perlengkapan': '#435ebe', 'Operasional kantor': '#57caeb', Konsumsi: '#ff7976',
+  'Transportasi & BBM': '#f0a54a', 'Perawatan & perbaikan': '#b07ad6', Lainnya: '#8a94a6',
 }
 export function warnaKategori(k: string): string {
   if (WARNA_KATEGORI[k]) return WARNA_KATEGORI[k]

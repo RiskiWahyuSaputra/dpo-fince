@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import Ikon from '../components/Ikon'
 import { Field, InputUang, KartuSet, useAksi } from '../components/ui'
@@ -24,8 +24,6 @@ export default function PengeluaranForm() {
   const { bisa } = useAuth()
   const boleh = bisa('pengeluaran.kelola')
   const { data: lama, error, muat } = useData<Pengeluaran>(id ? `/pengeluaran/${id}` : null)
-  const { data: status } = useData<{ kategori: string[] }>('/pengeluaran/status')
-  const idSaran = useId()
   const [f, setF] = useState<Form>(formKosong)
   const [totalManual, setTotalManual] = useState(false)
   const [versiFoto, setVersiFoto] = useState(0)
@@ -135,10 +133,13 @@ export default function PengeluaranForm() {
               <div className="isian-grid">
                 <Field label="Penerima"><input value={f.toko} onChange={(e) => ubah('toko', e.target.value)} required maxLength={150} placeholder="mis. Toko Makmur" /></Field>
                 <Field label="Tanggal"><input type="date" value={f.tanggal} onChange={(e) => ubah('tanggal', e.target.value)} required max={hariIni()} /></Field>
-                <Field label="Kategori" bantuan="Ketik bebas, atau pilih dari saran.">
-                  <input value={f.kategori} onChange={(e) => ubah('kategori', e.target.value)} required maxLength={40}
-                    list={idSaran} placeholder="mis. Konsumsi" autoComplete="off" />
-                  <datalist id={idSaran}>{(status?.kategori ?? KATEGORI).map((k) => <option key={k} value={k} />)}</datalist>
+                <Field label="Kategori">
+                  <select value={f.kategori} onChange={(e) => ubah('kategori', e.target.value)} required>
+                    <option value="" disabled>Pilih kategori</option>
+                    {KATEGORI.map((k) => <option key={k} value={k}>{k}</option>)}
+                    {/* data lama dengan kategori yang sudah tidak ada di daftar tetap bisa disimpan apa adanya */}
+                    {lama && f.kategori === lama.kategori && !(KATEGORI as readonly string[]).includes(lama.kategori) && <option value={lama.kategori}>{lama.kategori}</option>}
+                  </select>
                 </Field>
                 <Field label="Cara bayar">
                   <select value={f.metode_bayar} onChange={(e) => ubah('metode_bayar', e.target.value)}>

@@ -5,8 +5,7 @@ import { HttpError } from './http.ts'
 
 /** Kategori pengeluaran. Samakan dengan src/lib/pengeluaran.ts */
 export const KATEGORI = [
-  'Bahan & perlengkapan', 'Operasional kantor', 'ATK & cetak', 'Konsumsi', 'Transportasi & BBM',
-  'Listrik, air & internet', 'Perawatan & perbaikan', 'Lainnya',
+  'Bahan & perlengkapan', 'Operasional kantor', 'Konsumsi', 'Transportasi & BBM', 'Perawatan & perbaikan', 'Lainnya',
 ] as const
 export const METODE_BAYAR = ['Tunai', 'Transfer', 'QRIS', 'Kartu debit', 'Kartu kredit', 'E-wallet'] as const
 
