@@ -64,6 +64,8 @@ rekapRouter.get('/rekap', butuh('dashboard.lihat'), h(async (req) => {
     `SELECT id, nomor, tanggal, nama, jumlah, untuk_pembayaran FROM kuitansi ORDER BY tanggal DESC, nomor_urut DESC LIMIT 6`)
   const voucherTerbaru = await rows(
     `SELECT id, tanggal, nama, bank, jumlah, admin_fee_persen, laba FROM tukar_voucher ORDER BY tanggal DESC, id DESC LIMIT 6`)
+  const pengeluaranTerbaru = await rows<{ id: number; tanggal: string; toko: string; kategori: string; total: number; perlu_cek: number }>(
+    `SELECT id, tanggal, toko, kategori, total, perlu_cek FROM pengeluaran ORDER BY tanggal DESC, id DESC LIMIT 6`)
   const tahunAda = await rows<{ tahun: number }>(
     `SELECT DISTINCT YEAR(tanggal) AS tahun FROM invoice UNION SELECT DISTINCT YEAR(tanggal) FROM kuitansi UNION SELECT DISTINCT YEAR(tanggal) FROM tukar_voucher UNION SELECT DISTINCT YEAR(tanggal) FROM pengeluaran`)
 
@@ -92,6 +94,7 @@ rekapRouter.get('/rekap', butuh('dashboard.lihat'), h(async (req) => {
     belum_lunas: belumLunas.map((x) => ({ ...x, total: angka(x.total), dibayar: angka(x.dibayar), sisa: angka(x.sisa) })),
     kuitansi_terbaru: kuitansiTerbaru.map((x) => ({ ...x, jumlah: angka(x.jumlah) })),
     pengeluaran_kategori: pengeluaranKategori.map((x) => ({ kategori: x.kategori, jumlah: angka(x.jumlah), total: angka(x.total) })),
+    pengeluaran_terbaru: pengeluaranTerbaru.map((x) => ({ ...x, total: angka(x.total), perlu_cek: Boolean(x.perlu_cek) })),
     voucher_terbaru: voucherTerbaru.map((x) => ({ ...x, jumlah: angka(x.jumlah), laba: angka(x.laba), admin_fee_persen: angka(x.admin_fee_persen) })),
   }
   // Bagian yang tidak boleh dilihat pengguna ini dikosongkan di server (bukan hanya disembunyikan di tampilan)
@@ -114,6 +117,7 @@ rekapRouter.get('/rekap', butuh('dashboard.lihat'), h(async (req) => {
   if (!punya(req, 'pengeluaran.lihat')) {
     Object.assign(r, { jumlah_pengeluaran: 0, pengeluaran: 0, pengeluaran_perlu_cek: 0 })
     hasil.pengeluaran_kategori = []
+    hasil.pengeluaran_terbaru = []
     hasil.bulanan.forEach((b) => Object.assign(b, { jumlah_pengeluaran: 0, pengeluaran: 0 }))
   }
   return hasil

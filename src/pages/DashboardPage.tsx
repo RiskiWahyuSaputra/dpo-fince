@@ -1,12 +1,14 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import GrafikBulanan, { NAMA_BULAN_PANJANG, type BarisBulan } from '../components/GrafikBulanan'
+import GrafikBulanan, { NAMA_BULAN_PANJANG, type BarisBulan, type Seri } from '../components/GrafikBulanan'
+import GrafikKategori from '../components/GrafikKategori'
 import Ikon, { type NamaIkon } from '../components/Ikon'
 import TombolWA from '../components/TombolWA'
 import { KartuStat, Kosong } from '../components/ui'
 import { useAuth } from '../lib/auth'
 import type { Izin } from '../lib/izin'
 import { persen, rupiah, tanggalIndo } from '../lib/format'
+import { warnaKategori } from '../lib/pengeluaran'
 import { infoTagihan, labelTenggat, selisihHari } from '../lib/tagihan'
 import type { Invoice, Pengaturan } from '../lib/types'
 import { useData } from '../lib/useData'
@@ -80,6 +82,7 @@ type Rekap = {
   }
   bulanan: (BarisBulan & { jumlah_voucher: number; laba_voucher: number; jumlah_pengeluaran: number; pengeluaran: number })[]
   pengeluaran_kategori: { kategori: string; jumlah: number; total: number }[]
+  pengeluaran_terbaru: { id: number; tanggal: string; toko: string; kategori: string; total: number; perlu_cek: boolean }[]
   belum_lunas: { id: number; nomor: string; tanggal: string; sapaan: string; nama: string; lokasi: string; total: number; dibayar: number; sisa: number }[]
   kuitansi_terbaru: { id: number; nomor: string; tanggal: string; nama: string; jumlah: number; untuk_pembayaran: string }[]
   voucher_terbaru: { id: number; tanggal: string; nama: string; bank: string; jumlah: number; admin_fee_persen: number; laba: number }[]
@@ -91,6 +94,13 @@ const AKSES_CEPAT: { ke: string; ikon: NamaIkon; warna: string; judul: string; k
   { ke: '/tukar-voucher/baru', ikon: 'voucher', warna: 'stat-hijau', judul: 'Tukar voucher', ket: 'Catat penukaran saldo', izin: 'voucher.kelola' },
   { ke: '/pengeluaran', ikon: 'kamera', warna: 'stat-merah', judul: 'Scan struk', ket: 'Catat pengeluaran dengan AI', izin: 'pengeluaran.kelola' },
 ]
+
+type BarisRekap = Rekap['bulanan'][number]
+const SERI_ARUS: Seri<BarisRekap>[] = [
+  { kunci: 'diterima', label: 'Uang diterima (kuitansi)', pendek: 'Masuk', kelas: 'seri-2' },
+  { kunci: 'pengeluaran', label: 'Pengeluaran', pendek: 'Keluar', kelas: 'seri-3' },
+]
+const SERI_KELUAR: Seri<BarisRekap>[] = [SERI_ARUS[1]]
 
 /** Judul bagian dashboard + tautan ke menunya */
 function JudulBagian({ judul, ke, label }: { judul: string; ke: string; label: string }) {
@@ -156,7 +166,7 @@ export default function DashboardPage() {
       </>}
 
       {lihatPg && <>
-      <JudulBagian judul="Pengeluaran" ke="/pengeluaran" label="Buka pengeluaran" />
+      <JudulBagian judul="Pengeluaran Lion" ke="/pengeluaran" label="Buka pengeluaran" />
       <div className="stat-grid">
         <KartuStat ikon="pengeluaran" warna="merah" label={`Pengeluaran · ${r?.jumlah_pengeluaran ?? 0} struk`} nilai={rupiah(r?.pengeluaran ?? 0)} />
         <KartuStat ikon="dompet" warna="ungu" label="Rata-rata per struk" nilai={rupiah(r?.jumlah_pengeluaran ? Math.round(r.pengeluaran / r.jumlah_pengeluaran) : 0)} />
@@ -225,6 +235,51 @@ export default function DashboardPage() {
           )}
         </section>}
 
+        {lihatPg && <section className="panel dashboard-lebar">
+          <div className="judul-baris">
+            <h2 className="judul-panel">{lihatKw ? 'Uang masuk dan pengeluaran per bulan' : 'Pengeluaran per bulan'}</h2>
+            {lihatKw && r && (
+              <span className={r.diterima - r.pengeluaran >= 0 ? 'saldo-bersih plus' : 'saldo-bersih minus'}>
+                Selisih {tahun}: <strong>{r.diterima - r.pengeluaran < 0 ? '−' : ''}{rupiah(Math.abs(r.diterima - r.pengeluaran))}</strong>
+              </span>
+            )}
+          </div>
+          {data && <GrafikBulanan data={data.bulanan} seri={lihatKw ? SERI_ARUS : SERI_KELUAR}
+            judul="Grafik uang masuk dan pengeluaran per bulan" kosong="Belum ada uang masuk atau pengeluaran di tahun ini."
+            ket={(b) => [lihatKw && `${b.jumlah_kuitansi} kuitansi`, `${b.jumlah_pengeluaran} struk`, lihatKw && `selisih ${b.diterima - b.pengeluaran < 0 ? '−' : ''}${rupiah(Math.abs(b.diterima - b.pengeluaran))}`].filter(Boolean).join(' · ')} />}
+        </section>}
+
+        {lihatPg && <section className="panel">
+          <h2 className="judul-panel">Pengeluaran per kategori {tahun}</h2>
+          {data && <GrafikKategori data={data.pengeluaran_kategori} />}
+        </section>}
+
+        {lihatPg && <section className="panel">
+          <div className="judul-baris">
+            <h2 className="judul-panel">Pengeluaran terbaru</h2>
+            <Link className="tautan" to="/pengeluaran">Semua pengeluaran <Ikon nama="panah" /></Link>
+          </div>
+          {data?.pengeluaran_terbaru.length === 0 ? <Kosong>Belum ada pengeluaran.</Kosong> : (
+            <ul className="daftar-ringkas">
+              {data?.pengeluaran_terbaru.map((x) => (
+                <li key={x.id}>
+                  <Link to={`/pengeluaran/${x.id}`}>
+                    <span className="daftar-ikon stat-merah"><Ikon nama="pengeluaran" /></span>
+                    <span className="daftar-isi">
+                      <strong>{x.toko}</strong>
+                      <small><i className="titik-kategori" style={{ background: warnaKategori(x.kategori) }} />{x.kategori}{x.perlu_cek ? ' · perlu dicek' : ''}</small>
+                    </span>
+                    <span className="daftar-nilai">
+                      <strong>{rupiah(x.total)}</strong>
+                      <small>{tanggalIndo(x.tanggal)}</small>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>}
+
         {lihatVc && <section className="panel dashboard-lebar">
           <div className="judul-baris">
             <h2 className="judul-panel">Tukar voucher terbaru</h2>
@@ -263,7 +318,7 @@ export default function DashboardPage() {
               </thead>
               <tbody>
                 {data?.bulanan.map((b) => (
-                  <tr key={b.bulan} className={b.jumlah_invoice + b.jumlah_kuitansi + b.jumlah_voucher === 0 ? 'baris-kosong' : undefined}>
+                  <tr key={b.bulan} className={b.jumlah_invoice + b.jumlah_kuitansi + b.jumlah_voucher + b.jumlah_pengeluaran === 0 ? 'baris-kosong' : undefined}>
                     <td className="kartu-judul">{NAMA_BULAN_PANJANG[b.bulan - 1]}</td>
                     {lihatInv && <><td className="angka" data-label="Invoice">{b.jumlah_invoice}</td>
                     <td className="angka" data-label="Tagihan">{rupiah(b.tagihan)}</td></>}

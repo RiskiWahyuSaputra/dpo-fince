@@ -539,8 +539,8 @@ body.laci-terbuka { overflow: hidden; }
 }
 
 /* ---------- Dashboard ---------- */
-:root { --seri-1: #435ebe; --seri-2: #1f9e78; }
-:root[data-theme='dark'] { --seri-1: #6f86e0; --seri-2: #2fae84; }
+:root { --seri-1: #435ebe; --seri-2: #1f9e78; --seri-3: #e5605c; }
+:root[data-theme='dark'] { --seri-1: #6f86e0; --seri-2: #2fae84; --seri-3: #f07b77; }
 .pilih-tahun select { min-width: 120px; font-weight: 700; color: var(--heading); }
 .dashboard-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
 .dashboard-lebar { grid-column: 1 / -1; }
@@ -554,6 +554,7 @@ body.laci-terbuka { overflow: hidden; }
 .seri { width: 12px; height: 12px; border-radius: 3px; display: inline-block; flex-shrink: 0; }
 i.seri-1, .grafik path.seri-1 { background: var(--seri-1); fill: var(--seri-1); }
 i.seri-2, .grafik path.seri-2 { background: var(--seri-2); fill: var(--seri-2); }
+i.seri-3, .grafik path.seri-3 { background: var(--seri-3); fill: var(--seri-3); }
 .grafik-kanvas { position: relative; min-width: 0; }
 .grafik-kanvas svg { display: block; overflow: visible; }
 .grafik-kanvas rect[tabindex]:focus { outline: none; }
@@ -1223,4 +1224,32 @@ html.tema-berganti, html.tema-berganti * {
   .antrean-struk li { grid-template-columns: 44px minmax(0, 1fr); }
   .antrean-struk img { width: 44px; height: 44px; }
   .antrean-kanan { grid-column: 2; }
+}
+
+/* Dashboard: grafik pengeluaran */
+.saldo-bersih { font-size: 0.88rem; color: var(--muted); }
+.saldo-bersih strong { margin-left: 4px; font-variant-numeric: tabular-nums; }
+.saldo-bersih.plus strong { color: var(--sukses-text); }
+.saldo-bersih.minus strong { color: var(--bahaya-text); }
+.titik-kategori { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; vertical-align: 1px; }
+.donat { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 24px; align-items: center; margin-top: 12px; }
+.donat-kanvas { position: relative; width: 180px; height: 180px; }
+.donat-kanvas svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.donat-alas { fill: none; stroke: var(--line-soft); stroke-width: 20; }
+.donat-iris { transition: stroke-width 0.15s, opacity 0.15s; }
+.donat-tengah { position: absolute; inset: 34px; display: grid; place-content: center; text-align: center; gap: 2px; }
+.donat-tengah small { color: var(--muted); font-size: 0.75rem; line-height: 1.25; overflow-wrap: anywhere; }
+.donat-tengah strong { color: var(--heading); font-size: 0.95rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.donat-legenda { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; min-width: 0; }
+.donat-legenda li { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 7px 8px; border-radius: 8px; cursor: default; outline: none; }
+.donat-legenda li:hover, .donat-legenda li:focus-visible { background: var(--nav-hover); }
+.donat-legenda i { width: 10px; height: 10px; border-radius: 3px; }
+.dl-nama { display: grid; color: var(--heading); font-weight: 600; font-size: 0.9rem; min-width: 0; }
+.dl-nama small, .dl-nilai small { color: var(--muted); font-weight: 400; font-size: 0.78rem; }
+.dl-nilai { display: grid; text-align: right; }
+.dl-nilai strong { color: var(--heading); font-size: 0.9rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.grafik-kosong-statis { margin: 24px 0; text-align: center; color: var(--muted); }
+@media (max-width: 1399px) and (min-width: 1101px), (max-width: 520px) {
+  .donat { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .donat-legenda { width: 100%; }
 }
