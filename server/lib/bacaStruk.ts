@@ -15,18 +15,18 @@ const URL_GROQ = () => process.env.GROQ_URL || 'https://api.groq.com/openai/v1/c
 const daftarModel = () => (process.env.GROQ_MODEL || MODEL_BAWAAN).split(',').map((m) => m.trim()).filter(Boolean)
 export const aiAktif = () => Boolean(process.env.GROQ_API_KEY)
 
-const PROMPT = `Kamu membaca foto struk, nota, atau faktur pembelian dari Indonesia untuk pembukuan pengeluaran.
+const buatPrompt = (kategori: readonly string[]) => `Kamu membaca foto struk, nota, atau faktur pembelian dari Indonesia untuk pembukuan pengeluaran.
 Balas HANYA dengan satu objek JSON (tanpa teks lain) dengan bentuk:
 {
   "struk": true,                       // false bila gambar bukan struk/nota/bukti pembelian
-  "toko": "nama toko/penjual",
+  "toko": "nama penerima pembayaran (toko/penjual/penyedia jasa)",
   "tanggal": "YYYY-MM-DD" atau null,   // tanggal transaksi di struk
   "metode_bayar": salah satu ${JSON.stringify(METODE_BAYAR)} atau "",
   "item": [{ "nama": "nama barang", "qty": 1, "harga": 0, "jumlah": 0 }],
   "diskon": 0,                         // total potongan (angka positif)
   "pajak": 0,                          // PPN + biaya layanan/admin
   "total": 0,                          // jumlah akhir yang dibayar
-  "kategori": salah satu ${JSON.stringify(KATEGORI)},
+  "kategori": salah satu ${JSON.stringify(kategori)},
   "keyakinan": "tinggi" | "sedang" | "rendah",
   "catatan": "bagian yang buram/meragukan, kosong bila jelas"
 }
@@ -84,7 +84,7 @@ function ambilJson(teks: string) {
 const hariIni = () => new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10) // WIB
 
 /** Rapikan hasil AI dan tandai bagian yang perlu dicek manusia */
-export function rapikan(mentah: unknown, model: string): HasilStruk {
+export function rapikan(mentah: unknown, model: string, daftarKategori: readonly string[] = KATEGORI): HasilStruk {
   const d = skema.parse(mentah)
   if (!d.struk) throw new HttpError(422, 'Gambar ini sepertinya bukan struk atau nota pembelian.')
   const ragu: string[] = []
@@ -115,14 +115,15 @@ export function rapikan(mentah: unknown, model: string): HasilStruk {
     tanggal = hariIni()
   }
 
-  const kategori = (KATEGORI as readonly string[]).includes(d.kategori) ? d.kategori : 'Lainnya'
+  // Kategori bebas diketik pengguna: cocokkan ke daftar yang ada (abaikan besar-kecil huruf), selain itu "Lainnya"
+  const kategori = daftarKategori.find((k) => k.toLowerCase() === d.kategori.trim().toLowerCase()) ?? 'Lainnya'
   const metode = (METODE_BAYAR as readonly string[]).find((m) => m.toLowerCase() === d.metode_bayar.trim().toLowerCase()) ?? ''
-  if (!d.toko) ragu.push('nama toko tidak terbaca')
+  if (!d.toko) ragu.push('nama penerima tidak terbaca')
   if (d.keyakinan === 'rendah') ragu.push('foto kurang jelas')
   if (d.catatan.trim()) ragu.unshift(d.catatan.trim())
 
   return {
-    toko: d.toko || 'Toko tidak terbaca', tanggal, metode_bayar: metode, item,
+    toko: d.toko || 'Penerima tidak terbaca', tanggal, metode_bayar: metode, item,
     diskon: d.diskon, pajak: d.pajak, total, kategori,
     perlu_cek: true, catatan_ai: ragu.join('; ').slice(0, 255), model,
   }
@@ -130,7 +131,7 @@ export function rapikan(mentah: unknown, model: string): HasilStruk {
 
 type JawabanGroq = { choices?: { message?: { content?: string } }[]; error?: { message?: string; code?: string } }
 
-async function panggil(model: string, gambar: string, pakaiJsonMode: boolean) {
+async function panggil(model: string, gambar: string, pakaiJsonMode: boolean, prompt: string) {
   const r = await fetch(URL_GROQ(), {
     method: 'POST',
     signal: AbortSignal.timeout(60_000),
@@ -141,7 +142,7 @@ async function panggil(model: string, gambar: string, pakaiJsonMode: boolean) {
       max_completion_tokens: 2048,
       ...(pakaiJsonMode ? { response_format: { type: 'json_object' } } : {}),
       messages: [
-        { role: 'system', content: PROMPT },
+        { role: 'system', content: prompt },
         { role: 'user', content: [{ type: 'text', text: 'Baca struk ini.' }, { type: 'image_url', image_url: { url: gambar } }] },
       ],
     }),
@@ -151,16 +152,17 @@ async function panggil(model: string, gambar: string, pakaiJsonMode: boolean) {
 }
 
 /** Kirim foto ke Groq; coba model berikutnya bila model tidak tersedia */
-export async function bacaStruk(isi: Buffer, mime: string): Promise<HasilStruk> {
+export async function bacaStruk(isi: Buffer, mime: string, kategori: readonly string[] = KATEGORI): Promise<HasilStruk> {
+  const prompt = buatPrompt(kategori)
   if (!aiAktif()) throw new HttpError(503, 'AI belum diatur di server (GROQ_API_KEY). Isi pengeluaran secara manual dulu.')
   const gambar = `data:${mime};base64,${isi.toString('base64')}`
   if (gambar.length > 4 * 1024 * 1024) throw new HttpError(413, 'Foto terlalu besar untuk dibaca AI (maks. sekitar 3 MB).')
 
   let pesanTerakhir = ''
   for (const model of daftarModel()) {
-    let { status, j } = await panggil(model, gambar, true)
+    let { status, j } = await panggil(model, gambar, true, prompt)
     // Sebagian model tidak mendukung mode JSON: ulangi tanpa itu
-    if (status === 400 && /response_format|json/i.test(j.error?.message ?? '')) ({ status, j } = await panggil(model, gambar, false))
+    if (status === 400 && /response_format|json/i.test(j.error?.message ?? '')) ({ status, j } = await panggil(model, gambar, false, prompt))
     if (status === 401) throw new HttpError(502, 'API key Groq ditolak. Periksa GROQ_API_KEY di server.')
     if (status === 429) throw new HttpError(429, 'Batas pemakaian AI Groq tercapai. Tunggu sebentar lalu coba lagi.')
     if (status === 404 || (status === 400 && /model/i.test(j.error?.message ?? ''))) {
@@ -169,7 +171,7 @@ export async function bacaStruk(isi: Buffer, mime: string): Promise<HasilStruk> 
     }
     if (status !== 200) throw new HttpError(502, `AI gagal membaca struk (${status}). Coba lagi.`)
     try {
-      return rapikan(ambilJson(j.choices?.[0]?.message?.content ?? ''), model)
+      return rapikan(ambilJson(j.choices?.[0]?.message?.content ?? ''), model, kategori)
     } catch (e) {
       if (e instanceof HttpError) throw e
       throw new HttpError(502, 'Jawaban AI tidak bisa dibaca. Coba foto ulang atau isi manual.')

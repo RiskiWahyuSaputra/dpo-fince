@@ -22,7 +22,7 @@ const uang = z.coerce.number().int().min(0).max(10_000_000_000)
 const skema = z.object({
   tanggal: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'format tanggal YYYY-MM-DD'),
   toko: teks(150).min(1, 'wajib diisi'),
-  kategori: z.enum(KATEGORI, { message: 'pilih kategori' }),
+  kategori: teks(40).min(1, 'wajib diisi'),
   metode_bayar: z.enum(METODE_BAYAR).or(z.literal('')).default(''),
   item: z.array(z.object({
     nama: teks(150).min(1, 'nama barang wajib diisi'),
@@ -61,8 +61,18 @@ function filter(q: Record<string, unknown>) {
   return { sql: where.length ? `WHERE ${where.join(' AND ')}` : '', params }
 }
 
+/** Kategori bawaan + kategori yang pernah diketik sendiri (paling sering dipakai dulu) */
+async function daftarKategori(): Promise<string[]> {
+  const dipakai = await rows<{ kategori: string }>('SELECT kategori FROM pengeluaran GROUP BY kategori ORDER BY COUNT(*) DESC, kategori')
+  const semua = [...KATEGORI as readonly string[]]
+  for (const { kategori } of dipakai) if (!semua.some((k) => k.toLowerCase() === kategori.toLowerCase())) semua.push(kategori)
+  return semua
+}
+/** Samakan penulisan dengan kategori yang sudah ada, mis. "konsumsi " -> "Konsumsi" */
+const rapikanKategori = async (k: string) => (await daftarKategori()).find((x) => x.toLowerCase() === k.toLowerCase()) ?? k
+
 pengeluaranRouter.get('/pengeluaran/status', butuh('pengeluaran.lihat'), h(async () => ({
-  ai: aiAktif(), kategori: KATEGORI, metode_bayar: METODE_BAYAR,
+  ai: aiAktif(), kategori: await daftarKategori(), metode_bayar: METODE_BAYAR,
 })))
 
 pengeluaranRouter.get('/pengeluaran', butuh('pengeluaran.lihat'), h(async (req) => {
@@ -104,7 +114,7 @@ async function cariKembar(tanggal: string, total: number, kecuali = 0) {
 // Unggah foto -> AI membaca -> langsung disimpan (perlu dicek)
 pengeluaranRouter.post('/pengeluaran/scan', butuh('pengeluaran.kelola'), upload.single('foto'), h(async (req) => {
   const foto = cekFoto(req.file)
-  const hasil = await bacaStruk(foto.buffer, foto.mimetype)
+  const hasil = await bacaStruk(foto.buffer, foto.mimetype, await daftarKategori())
   const kembar = await cariKembar(hasil.tanggal, hasil.total)
   const catatanAi = [kembar && `mungkin sama dengan struk ${kembar.toko} yang sudah ada`, hasil.catatan_ai].filter(Boolean).join('; ').slice(0, 255)
 
@@ -114,7 +124,7 @@ pengeluaranRouter.post('/pengeluaran/scan', butuh('pengeluaran.kelola'), upload.
     const [r] = await c.query<ResultSetHeader>(
       `INSERT INTO pengeluaran (tanggal, toko, kategori, metode_bayar, item, diskon, pajak, total, sumber, perlu_cek, catatan_ai, dibuat_oleh)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'ai', 1, ?, ?)`,
-      [hasil.tanggal, hasil.toko, hasil.kategori, hasil.metode_bayar, JSON.stringify(hasil.item), hasil.diskon, hasil.pajak, hasil.total,
+      [hasil.tanggal, hasil.toko, hasil.kategori, hasil.metode_bayar, JSON.stringify(hasil.item), 0, 0, hasil.total,
         catatanAi, req.pengguna?.nama ?? ''])
     await c.query('INSERT INTO pengeluaran_foto (pengeluaran_id, mime, isi) VALUES (?, ?, ?)', [r.insertId, foto.mimetype, foto.buffer])
     await catat(req, 'buat', 'pengeluaran', r.insertId, `${ringkas(hasil)} (dibaca AI)`, c)
@@ -132,6 +142,7 @@ const kolom = (d: Data) => [d.tanggal, d.toko, d.kategori, d.metode_bayar, JSON.
 
 pengeluaranRouter.post('/pengeluaran', butuh('pengeluaran.kelola'), h(async (req) => {
   const d = skema.parse(req.body)
+  d.kategori = await rapikanKategori(d.kategori)
   const [r] = await pool.query<ResultSetHeader>(
     `INSERT INTO pengeluaran (tanggal, toko, kategori, metode_bayar, item, diskon, pajak, total, catatan, sumber, perlu_cek, dibuat_oleh)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'manual', 0, ?)`, [...kolom(d), req.pengguna?.nama ?? ''])
@@ -143,6 +154,7 @@ pengeluaranRouter.post('/pengeluaran', butuh('pengeluaran.kelola'), h(async (req
 pengeluaranRouter.put('/pengeluaran/:id', butuh('pengeluaran.kelola'), h(async (req) => {
   const id = idParam(req)
   const d = skema.parse(req.body)
+  d.kategori = await rapikanKategori(d.kategori)
   const lama = await ambil(id)
   await pool.query(
     `UPDATE pengeluaran SET tanggal = ?, toko = ?, kategori = ?, metode_bayar = ?, item = ?, diskon = ?, pajak = ?, total = ?, catatan = ?,

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import Ikon from '../components/Ikon'
 import { Field, InputUang, KartuSet, useAksi } from '../components/ui'
@@ -11,11 +11,11 @@ import { useData } from '../lib/useData'
 
 type Form = {
   tanggal: string; toko: string; kategori: string; metode_bayar: string
-  item: ItemPengeluaran[]; diskon: number; pajak: number; total: number; catatan: string
+  item: ItemPengeluaran[]; total: number; catatan: string
 }
 const formKosong = (): Form => ({
   tanggal: hariIni(), toko: '', kategori: '', metode_bayar: '', item: [{ nama: '', qty: 1, harga: 0, jumlah: 0 }],
-  diskon: 0, pajak: 0, total: 0, catatan: '',
+  total: 0, catatan: '',
 })
 
 export default function PengeluaranForm() {
@@ -24,6 +24,8 @@ export default function PengeluaranForm() {
   const { bisa } = useAuth()
   const boleh = bisa('pengeluaran.kelola')
   const { data: lama, error, muat } = useData<Pengeluaran>(id ? `/pengeluaran/${id}` : null)
+  const { data: status } = useData<{ kategori: string[] }>('/pengeluaran/status')
+  const idSaran = useId()
   const [f, setF] = useState<Form>(formKosong)
   const [totalManual, setTotalManual] = useState(false)
   const [versiFoto, setVersiFoto] = useState(0)
@@ -35,15 +37,14 @@ export default function PengeluaranForm() {
     if (!lama) return
     setF({
       tanggal: lama.tanggal, toko: lama.toko, kategori: lama.kategori, metode_bayar: lama.metode_bayar,
-      item: lama.item.length ? lama.item : [], diskon: lama.diskon, pajak: lama.pajak, total: lama.total, catatan: lama.catatan,
+      item: lama.item.length ? lama.item : [], total: lama.total, catatan: lama.catatan,
     })
     setTotalManual(true) // total dari struk dipertahankan; tidak dihitung ulang kecuali diminta
   }, [lama])
 
   const subtotal = f.item.reduce((s, x) => s + x.jumlah, 0)
-  const hitungan = subtotal - f.diskon + f.pajak
-  const totalTampil = totalManual ? f.total : Math.max(0, hitungan)
-  const selisih = f.item.length > 0 && subtotal > 0 && Math.abs(hitungan - totalTampil) > 0
+  const totalTampil = totalManual ? f.total : subtotal
+  const selisih = f.item.length > 0 && subtotal > 0 && subtotal !== totalTampil
 
   const ubah = <K extends keyof Form>(k: K, v: Form[K]) => setF((x) => ({ ...x, [k]: v }))
   const ubahItem = (i: number, k: keyof ItemPengeluaran, v: string | number) => setF((x) => {
@@ -137,13 +138,12 @@ export default function PengeluaranForm() {
           <fieldset disabled={!boleh} className="tanpa-bingkai">
             <KartuSet judul="Struk">
               <div className="isian-grid">
-                <Field label="Toko / penjual"><input value={f.toko} onChange={(e) => ubah('toko', e.target.value)} required maxLength={150} placeholder="mis. Toko Makmur" /></Field>
+                <Field label="Penerima"><input value={f.toko} onChange={(e) => ubah('toko', e.target.value)} required maxLength={150} placeholder="mis. Toko Makmur" /></Field>
                 <Field label="Tanggal"><input type="date" value={f.tanggal} onChange={(e) => ubah('tanggal', e.target.value)} required max={hariIni()} /></Field>
-                <Field label="Kategori">
-                  <select value={f.kategori} onChange={(e) => ubah('kategori', e.target.value)} required>
-                    <option value="" disabled>Pilih kategori</option>
-                    {KATEGORI.map((k) => <option key={k} value={k}>{k}</option>)}
-                  </select>
+                <Field label="Kategori" bantuan="Ketik bebas, atau pilih dari saran.">
+                  <input value={f.kategori} onChange={(e) => ubah('kategori', e.target.value)} required maxLength={40}
+                    list={idSaran} placeholder="mis. Konsumsi" autoComplete="off" />
+                  <datalist id={idSaran}>{(status?.kategori ?? KATEGORI).map((k) => <option key={k} value={k} />)}</datalist>
                 </Field>
                 <Field label="Cara bayar">
                   <select value={f.metode_bayar} onChange={(e) => ubah('metode_bayar', e.target.value)}>
@@ -174,18 +174,16 @@ export default function PengeluaranForm() {
             </KartuSet>
 
             <KartuSet judul="Total">
-              <div className="isian-grid isian-tiga">
-                <Field label="Diskon"><InputUang value={f.diskon} onChange={(n) => ubah('diskon', n)} /></Field>
-                <Field label="Pajak & biaya layanan"><InputUang value={f.pajak} onChange={(n) => ubah('pajak', n)} /></Field>
+              <div className="isian-grid">
                 <Field label="Total dibayar" bantuan={totalManual && subtotal > 0
-                  ? <button type="button" className="btn-tautan" onClick={() => setTotalManual(false)}>Hitung dari rincian ({rupiah(Math.max(0, hitungan))})</button>
+                  ? <button type="button" className="btn-tautan" onClick={() => setTotalManual(false)}>Hitung dari rincian ({rupiah(subtotal)})</button>
                   : subtotal > 0 ? 'Otomatis dari rincian. Ketik untuk mengubah.' : undefined}>
                   <InputUang value={totalTampil} onChange={(n) => { setTotalManual(true); ubah('total', n) }} required />
                 </Field>
               </div>
               {selisih && (
                 <p className="peringatan-selisih"><Ikon nama="peringatan" />
-                  Rincian {rupiah(subtotal)}{f.diskon ? ` − diskon ${rupiah(f.diskon)}` : ''}{f.pajak ? ` + pajak ${rupiah(f.pajak)}` : ''} = {rupiah(hitungan)}, beda {rupiah(Math.abs(hitungan - totalTampil))} dari total. Cocokkan dengan struk.
+                  Jumlah rincian {rupiah(subtotal)}, beda {rupiah(Math.abs(subtotal - totalTampil))} dari total. Wajar bila ada diskon, pajak, atau biaya layanan; selain itu cocokkan dengan struk.
                 </p>
               )}
               <Field label="Catatan" lebar><input value={f.catatan} onChange={(e) => ubah('catatan', e.target.value)} maxLength={255} placeholder="Opsional, mis. untuk acara apa" /></Field>

@@ -1143,7 +1143,6 @@ html.tema-berganti, html.tema-berganti * {
 .btn-tautan { border: 0; background: none; padding: 0; color: var(--primary-soft-text); font: inherit; font-weight: 700; cursor: pointer; text-align: left; }
 .btn-tautan:hover { text-decoration: underline; }
 .tanpa-bingkai { border: 0; margin: 0; padding: 0; min-width: 0; display: contents; }
-.isian-tiga { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
 .unggah-panel { margin-bottom: 24px; }
 .zona-struk {
@@ -1220,7 +1219,6 @@ html.tema-berganti, html.tema-berganti * {
   .zona-aksi > * { flex: 1 1 140px; justify-content: center; }
   .bar-kategori button { grid-template-columns: minmax(0, 1fr) auto; }
   .bk-jalur { grid-column: 1 / -1; grid-row: 2; }
-  .isian-tiga { grid-template-columns: minmax(0, 1fr); }
   .rs-kepala { display: none; }
   .rs-baris { grid-template-columns: 78px minmax(0, 1fr) minmax(0, 1fr) 44px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
   .rs-baris > input:first-child { grid-column: 1 / -1; }

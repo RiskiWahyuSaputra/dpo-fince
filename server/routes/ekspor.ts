@@ -135,7 +135,7 @@ const lapPengeluaran: Laporan<BarisPengeluaran> = {
   judul: 'Rekap Pengeluaran', satuan: 'struk',
   kolom: [
     { judul: 'Tanggal', tipe: 'tanggal', nilai: (r) => r.tanggal, excel: 12, pdf: 86 },
-    { judul: 'Toko / penjual', tipe: 'teks', nilai: (r) => r.toko, sub: (r) => [daftarBarang(r), r.catatan].filter(Boolean).join(' · '), excel: 44, pdf: 0 },
+    { judul: 'Penerima', tipe: 'teks', nilai: (r) => r.toko, sub: (r) => [daftarBarang(r), r.catatan].filter(Boolean).join(' · '), excel: 44, pdf: 0 },
     { judul: 'Kategori', tipe: 'teks', nilai: (r) => r.kategori, excel: 22, pdf: 120 },
     { judul: 'Bayar', tipe: 'teks', nilai: (r) => r.metode_bayar || '-', excel: 12, pdf: 66 },
     { judul: 'Total', tipe: 'uang', nilai: (r) => Number(r.total), total: true, excel: 16, pdf: 90 },

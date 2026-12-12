@@ -9,7 +9,7 @@ import { useAuth } from '../lib/auth'
 import { bulanIni, rupiah, tanggalPendek } from '../lib/format'
 import { useNotifikasi } from '../lib/notifikasi'
 import { usePaginasi } from '../lib/paginasi'
-import { kompresFoto, WARNA_KATEGORI, type Pengeluaran } from '../lib/pengeluaran'
+import { kompresFoto, warnaKategori, type Pengeluaran } from '../lib/pengeluaran'
 import { useData } from '../lib/useData'
 
 type Status = { ai: boolean }
@@ -203,8 +203,8 @@ export default function PengeluaranPage() {
               <li key={k.kategori}>
                 <button type="button" className={kategori === k.kategori ? 'dipilih' : undefined}
                   onClick={() => setKategori(kategori === k.kategori ? '' : k.kategori)} aria-pressed={kategori === k.kategori}>
-                  <span className="bk-nama"><i style={{ background: WARNA_KATEGORI[k.kategori] ?? '#8a94a6' }} />{k.kategori}<small>{k.n} struk</small></span>
-                  <span className="bk-jalur"><span style={{ width: `${Math.max(2, (k.total / perKategori[0].total) * 100)}%`, background: WARNA_KATEGORI[k.kategori] ?? '#8a94a6' }} /></span>
+                  <span className="bk-nama"><i style={{ background: warnaKategori(k.kategori) }} />{k.kategori}<small>{k.n} struk</small></span>
+                  <span className="bk-jalur"><span style={{ width: `${Math.max(2, (k.total / perKategori[0].total) * 100)}%`, background: warnaKategori(k.kategori) }} /></span>
                   <strong>{rupiah(k.total)}</strong>
                 </button>
               </li>
@@ -216,7 +216,7 @@ export default function PengeluaranPage() {
       <div className="panel panel-daftar">
         <div className="form-baris form-baris-voucher">
           <Field label="Bulan"><input type="month" value={bulan} onChange={(e) => setBulan(e.target.value)} /></Field>
-          <Field label="Cari toko / barang"><input type="search" value={cari} onChange={(e) => setCari(e.target.value)} /></Field>
+          <Field label="Cari penerima / barang"><input type="search" value={cari} onChange={(e) => setCari(e.target.value)} /></Field>
           <Field label="Kategori">
             <select value={kategori} onChange={(e) => setKategori(e.target.value)}>
               <option value="">Semua kategori</option>
@@ -235,7 +235,7 @@ export default function PengeluaranPage() {
           <div className="tabel-wrap">
             <table className="tabel tabel-kartu tabel-pengeluaran">
               <thead>
-                <tr><th>Toko</th><th>Tanggal</th><th>Kategori</th><th className="angka">Total</th><th>Status</th><th className="kolom-aksi"><span className="sr-only">Aksi</span></th></tr>
+                <tr><th>Penerima</th><th>Tanggal</th><th>Kategori</th><th className="angka">Total</th><th>Status</th><th className="kolom-aksi"><span className="sr-only">Aksi</span></th></tr>
               </thead>
               <tbody>
                 {pag.isi.map((x) => (
@@ -252,7 +252,7 @@ export default function PengeluaranPage() {
                       </span>
                     </td>
                     <td className="nowrap" data-label="Tanggal">{tanggalPendek(x.tanggal)}</td>
-                    <td data-label="Kategori"><span className="label-kategori"><i style={{ background: WARNA_KATEGORI[x.kategori] ?? '#8a94a6' }} />{x.kategori}</span></td>
+                    <td data-label="Kategori"><span className="label-kategori"><i style={{ background: warnaKategori(x.kategori) }} />{x.kategori}</span></td>
                     <td className="angka" data-label="Total">{rupiah(x.total)}</td>
                     <td data-label="Status">
                       {x.perlu_cek ? <span className="label-kuning" title={x.catatan_ai || undefined}>Perlu dicek</span>
