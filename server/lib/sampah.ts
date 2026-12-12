@@ -8,10 +8,10 @@ import { HttpError } from './http.ts'
 import { formatNomor, urutBerikut } from './nomor.ts'
 
 export const SIMPAN_HARI = 30
-export type JenisSampah = 'invoice' | 'kuitansi' | 'tukar_voucher'
+export type JenisSampah = 'invoice' | 'kuitansi' | 'tukar_voucher' | 'pengeluaran'
 
 type Baris = Record<string, unknown>
-type Salinan = { baris: Baris; item?: Baris[]; kuitansi_terkait?: number[] }
+type Salinan = { baris: Baris; item?: Baris[]; kuitansi_terkait?: number[]; foto?: { mime: string; isi: string } }
 
 async function dalamTransaksi<T>(fn: (c: PoolConnection) => Promise<T>) {
   const c = await pool.getConnection()
@@ -32,6 +32,7 @@ const ambil = async (c: PoolConnection, sql: string, p: unknown[]) => (await c.q
 
 function ringkas(jenis: JenisSampah, b: Baris) {
   if (jenis === 'tukar_voucher') return `${b.nama} · ${b.bank} · ${rupiah(Number(b.jumlah))}`
+  if (jenis === 'pengeluaran') return `${b.toko} · ${b.kategori} · ${rupiah(Number(b.total))}`
   if (jenis === 'kuitansi') return `${b.nomor} · ${b.nama} · ${rupiah(Number(b.jumlah))}`
   return `${b.nomor} · ${b.sapaan ? `${b.sapaan} ` : ''}${b.nama}`
 }
@@ -48,6 +49,11 @@ export async function buang(req: Request, jenis: JenisSampah, id: number) {
       salinan.kuitansi_terkait = (await ambil(c, 'SELECT id FROM kuitansi WHERE invoice_id = ?', [id])).map((k) => Number(k.id))
       const total = salinan.item.reduce((s, x) => s + Number(x.jumlah), 0)
       tambahan = ` · ${rupiah(total)}`
+    }
+    if (jenis === 'pengeluaran') {
+      // Foto struk ikut disimpan (base64) agar bisa dipulihkan
+      const [f] = await ambil(c, 'SELECT mime, isi FROM pengeluaran_foto WHERE pengeluaran_id = ?', [id])
+      if (f) salinan.foto = { mime: String(f.mime), isi: (f.isi as Buffer).toString('base64') }
     }
     const ringkasan = ringkas(jenis, baris) + tambahan
     await c.query('INSERT INTO tempat_sampah (jenis, objek_id, ringkasan, data, dihapus_oleh) VALUES (?, ?, ?, ?, ?)',
@@ -103,6 +109,9 @@ export async function pulihkan(req: Request, sampahId: number) {
       if (terkait.length) {
         await c.query(`UPDATE kuitansi SET invoice_id = ? WHERE invoice_id IS NULL AND id IN (${terkait.map(() => '?').join(',')})`, [id, ...terkait])
       }
+    }
+    if (jenis === 'pengeluaran' && salinan.foto) {
+      await c.query('INSERT INTO pengeluaran_foto (pengeluaran_id, mime, isi) VALUES (?, ?, ?)', [id, salinan.foto.mime, Buffer.from(salinan.foto.isi, 'base64')])
     }
     await c.query('DELETE FROM tempat_sampah WHERE id = ?', [sampahId])
     await catat(req, 'pulihkan', jenis as Jenis, id, String(s.ringkasan) + catatan, c)

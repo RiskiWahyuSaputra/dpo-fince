@@ -5,6 +5,7 @@ export const IZIN = [
   'invoice.lihat', 'invoice.kelola', 'invoice.hapus',
   'kuitansi.lihat', 'kuitansi.kelola', 'kuitansi.hapus',
   'voucher.lihat', 'voucher.kelola', 'voucher.hapus',
+  'pengeluaran.lihat', 'pengeluaran.kelola', 'pengeluaran.hapus',
   'template.kelola',
   'pengguna.kelola',
   'hak_akses.kelola',
@@ -20,6 +21,7 @@ export const IZIN_STAF: Izin[] = [
   'invoice.lihat', 'invoice.kelola',
   'kuitansi.lihat', 'kuitansi.kelola',
   'voucher.lihat', 'voucher.kelola',
+  'pengeluaran.lihat', 'pengeluaran.kelola',
 ]
 
 /** Baca kolom izin (JSON) dan buang izin yang tidak dikenal */

@@ -14,6 +14,8 @@ import KuitansiPage from './pages/KuitansiPage'
 import LoginPage from './pages/LoginPage'
 import PengaturanPage from './pages/PengaturanPage'
 import PenggunaPage from './pages/PenggunaPage'
+import PengeluaranForm from './pages/PengeluaranForm'
+import PengeluaranPage from './pages/PengeluaranPage'
 import RiwayatPage from './pages/RiwayatPage'
 import TukarVoucherForm from './pages/TukarVoucherForm'
 import TukarVoucherPage from './pages/TukarVoucherPage'
@@ -45,6 +47,10 @@ export default function App() {
         <Route path="/tukar-voucher" element={jaga(<TukarVoucherPage />, 'voucher.lihat')} />
         <Route path="/tukar-voucher/baru" element={jaga(<TukarVoucherForm />, 'voucher.kelola')} />
         <Route path="/tukar-voucher/:id/ubah" element={jaga(<TukarVoucherForm />, 'voucher.kelola')} />
+        <Route path="/pengeluaran" element={jaga(<PengeluaranPage />, 'pengeluaran.lihat')} />
+        <Route path="/pengeluaran/baru" element={jaga(<PengeluaranForm />, 'pengeluaran.kelola')} />
+        <Route path="/pengeluaran/:id" element={jaga(<PengeluaranForm />, 'pengeluaran.lihat')} />
+        <Route path="/pengeluaran/:id/ubah" element={jaga(<PengeluaranForm />, 'pengeluaran.lihat')} />
         <Route path="/template-surat" element={jaga(<PengaturanPage />, 'template.kelola')} />
         <Route path="/pengguna" element={jaga(<PenggunaPage />, 'pengguna.kelola')} />
         <Route path="/hak-akses" element={jaga(<HakAksesPage />, 'hak_akses.kelola')} />

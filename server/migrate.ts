@@ -36,6 +36,17 @@ if (kolomPeran.length) {
   await conn.query('ALTER TABLE pengguna DROP COLUMN peran')
 }
 await conn.query('UPDATE pengguna SET peran_id = ? WHERE peran_id IS NULL', [pAdmin.id])
+// Menu Pengeluaran (2026-12): peran Staf bawaan ikut boleh melihat dan mencatat, sekali saja (agar pilihan admin tidak ditimpa)
+const [[sudahPengeluaran]] = await conn.query<mysql.RowDataPacket[]>("SELECT 1 AS ada FROM pengaturan WHERE kunci = 'migrasi_izin_pengeluaran'")
+if (!sudahPengeluaran) {
+  const [[staf]] = await conn.query<mysql.RowDataPacket[]>("SELECT id, izin FROM peran WHERE nama = 'Staf' AND sistem = 0")
+  if (staf) {
+    const izin = new Set<string>(JSON.parse(staf.izin || '[]'))
+    izin.add('pengeluaran.lihat'); izin.add('pengeluaran.kelola')
+    await conn.query('UPDATE peran SET izin = ? WHERE id = ?', [JSON.stringify([...izin]), staf.id])
+  }
+  await conn.query("INSERT INTO pengaturan (kunci, nilai) VALUES ('migrasi_izin_pengeluaran', '1')")
+}
 
 // Kolom lama "diskon" pada tukar voucher berganti nama menjadi "admin fee"
 const [kolomLama] = await conn.query<mysql.RowDataPacket[]>(

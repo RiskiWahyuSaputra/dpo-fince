@@ -42,6 +42,11 @@ const KELAS = {
   sampah: 'bi-trash3-fill',
   bayar: 'bi-cash-coin',
   kalender: 'bi-calendar-event',
+  pengeluaran: 'bi-bag-check-fill',
+  kamera: 'bi-camera-fill',
+  ai: 'bi-stars',
+  gambar: 'bi-image',
+  unggah: 'bi-cloud-arrow-up-fill',
 } as const
 
 export type NamaIkon = keyof typeof KELAS

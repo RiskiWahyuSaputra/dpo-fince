@@ -4,6 +4,7 @@ export type Izin =
   | 'invoice.lihat' | 'invoice.kelola' | 'invoice.hapus'
   | 'kuitansi.lihat' | 'kuitansi.kelola' | 'kuitansi.hapus'
   | 'voucher.lihat' | 'voucher.kelola' | 'voucher.hapus'
+  | 'pengeluaran.lihat' | 'pengeluaran.kelola' | 'pengeluaran.hapus'
   | 'template.kelola' | 'pengguna.kelola' | 'hak_akses.kelola'
   | 'riwayat.lihat' | 'sampah.kelola' | 'backup.unduh'
 
@@ -33,6 +34,14 @@ export const GRUP_IZIN: GrupIzin[] = [
       { kode: 'voucher.lihat', label: 'Lihat, ekspor' },
       { kode: 'voucher.kelola', label: 'Tambah, ubah' },
       { kode: 'voucher.hapus', label: 'Hapus', ket: 'Masuk tempat sampah' },
+    ],
+  },
+  {
+    judul: 'Pengeluaran',
+    izin: [
+      { kode: 'pengeluaran.lihat', label: 'Lihat, ekspor' },
+      { kode: 'pengeluaran.kelola', label: 'Scan struk, tambah, ubah' },
+      { kode: 'pengeluaran.hapus', label: 'Hapus', ket: 'Masuk tempat sampah' },
     ],
   },
   {

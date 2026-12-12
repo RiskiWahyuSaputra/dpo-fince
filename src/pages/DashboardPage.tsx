@@ -76,8 +76,10 @@ type Rekap = {
     jumlah_invoice: number; tagihan: number; dibayar: number; sisa: number; lunas: number; belum_lunas: number
     jumlah_kuitansi: number; diterima: number; kuitansi_lepas: number
     jumlah_voucher: number; laba_voucher: number; saldo_voucher: number; ditransfer_voucher: number
+    jumlah_pengeluaran: number; pengeluaran: number; pengeluaran_perlu_cek: number
   }
-  bulanan: (BarisBulan & { jumlah_voucher: number; laba_voucher: number })[]
+  bulanan: (BarisBulan & { jumlah_voucher: number; laba_voucher: number; jumlah_pengeluaran: number; pengeluaran: number })[]
+  pengeluaran_kategori: { kategori: string; jumlah: number; total: number }[]
   belum_lunas: { id: number; nomor: string; tanggal: string; sapaan: string; nama: string; lokasi: string; total: number; dibayar: number; sisa: number }[]
   kuitansi_terbaru: { id: number; nomor: string; tanggal: string; nama: string; jumlah: number; untuk_pembayaran: string }[]
   voucher_terbaru: { id: number; tanggal: string; nama: string; bank: string; jumlah: number; admin_fee_persen: number; laba: number }[]
@@ -87,6 +89,7 @@ const AKSES_CEPAT: { ke: string; ikon: NamaIkon; warna: string; judul: string; k
   { ke: '/invoice/baru', ikon: 'invoice', warna: 'stat-ungu', judul: 'Buat invoice', ket: 'Tagihan ke mitra', izin: 'invoice.kelola' },
   { ke: '/kuitansi/baru', ikon: 'kuitansi', warna: 'stat-biru', judul: 'Buat kuitansi', ket: 'Bukti terima uang', izin: 'kuitansi.kelola' },
   { ke: '/tukar-voucher/baru', ikon: 'voucher', warna: 'stat-hijau', judul: 'Tukar voucher', ket: 'Catat penukaran saldo', izin: 'voucher.kelola' },
+  { ke: '/pengeluaran', ikon: 'kamera', warna: 'stat-merah', judul: 'Scan struk', ket: 'Catat pengeluaran dengan AI', izin: 'pengeluaran.kelola' },
 ]
 
 /** Judul bagian dashboard + tautan ke menunya */
@@ -101,7 +104,7 @@ function JudulBagian({ judul, ke, label }: { judul: string; ke: string; label: s
 
 export default function DashboardPage() {
   const { pengguna, bisa } = useAuth()
-  const lihatInv = bisa('invoice.lihat'), lihatKw = bisa('kuitansi.lihat'), lihatVc = bisa('voucher.lihat')
+  const lihatInv = bisa('invoice.lihat'), lihatKw = bisa('kuitansi.lihat'), lihatVc = bisa('voucher.lihat'), lihatPg = bisa('pengeluaran.lihat')
   const aksesCepat = AKSES_CEPAT.filter((a) => bisa(a.izin))
   const [tahun, setTahun] = useState(new Date().getFullYear())
   const { data, error } = useData<Rekap>(`/rekap?tahun=${tahun}`)
@@ -112,7 +115,7 @@ export default function DashboardPage() {
     <section>
       <header className="page-head">
         <h1>Dashboard</h1>
-        <p>Halo, {pengguna?.nama ?? ''}. Ringkasan {[lihatInv && 'invoice', lihatKw && 'kuitansi', lihatVc && 'tukar voucher'].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' dan $1')} tahun {tahun}.</p>
+        <p>Halo, {pengguna?.nama ?? ''}. Ringkasan {[lihatInv && 'invoice', lihatKw && 'kuitansi', lihatVc && 'tukar voucher', lihatPg && 'pengeluaran'].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' dan $1')} tahun {tahun}.</p>
         <label className="field pilih-tahun">
           <span className="sr-only">Tahun</span>
           <select value={tahun} onChange={(e) => setTahun(Number(e.target.value))}>
@@ -149,6 +152,16 @@ export default function DashboardPage() {
         <KartuStat ikon="dompet" warna="biru" label="Saldo voucher" nilai={rupiah(r?.saldo_voucher ?? 0)} />
         <KartuStat ikon="transfer" warna="merah" label="Ditransfer" nilai={rupiah(r?.ditransfer_voucher ?? 0)} />
         <KartuStat ikon="laba" warna="hijau" label="Laba admin fee" nilai={rupiah(r?.laba_voucher ?? 0)} />
+      </div>
+      </>}
+
+      {lihatPg && <>
+      <JudulBagian judul="Pengeluaran" ke="/pengeluaran" label="Buka pengeluaran" />
+      <div className="stat-grid">
+        <KartuStat ikon="pengeluaran" warna="merah" label={`Pengeluaran · ${r?.jumlah_pengeluaran ?? 0} struk`} nilai={rupiah(r?.pengeluaran ?? 0)} />
+        <KartuStat ikon="dompet" warna="ungu" label="Rata-rata per struk" nilai={rupiah(r?.jumlah_pengeluaran ? Math.round(r.pengeluaran / r.jumlah_pengeluaran) : 0)} />
+        <KartuStat ikon="laba" warna="biru" label={data?.pengeluaran_kategori[0] ? `Terbesar · ${data.pengeluaran_kategori[0].kategori}` : 'Kategori terbesar'} nilai={rupiah(data?.pengeluaran_kategori[0]?.total ?? 0)} />
+        <KartuStat ikon="peringatan" warna="hijau" label="Perlu dicek" nilai={`${r?.pengeluaran_perlu_cek ?? 0} struk`} />
       </div>
       </>}
 
@@ -245,7 +258,7 @@ export default function DashboardPage() {
               <thead>
                 <tr>
                   <th>Bulan</th>{lihatInv && <><th className="angka">Invoice</th><th className="angka">Tagihan</th></>}{lihatKw && <><th className="angka">Kuitansi</th>
-                  <th className="angka">Uang diterima</th></>}{lihatVc && <><th className="angka">Tukar voucher</th><th className="angka">Laba admin fee</th></>}
+                  <th className="angka">Uang diterima</th></>}{lihatVc && <><th className="angka">Tukar voucher</th><th className="angka">Laba admin fee</th></>}{lihatPg && <th className="angka">Pengeluaran</th>}
                 </tr>
               </thead>
               <tbody>
@@ -258,6 +271,7 @@ export default function DashboardPage() {
                     <td className="angka" data-label="Uang diterima">{rupiah(b.diterima)}</td></>}
                     {lihatVc && <><td className="angka" data-label="Tukar voucher">{b.jumlah_voucher}</td>
                     <td className="angka" data-label="Laba admin fee">{rupiah(b.laba_voucher)}</td></>}
+                    {lihatPg && <td className="angka" data-label="Pengeluaran">{rupiah(b.pengeluaran)}</td>}
                   </tr>
                 ))}
               </tbody>
@@ -271,6 +285,7 @@ export default function DashboardPage() {
                     <td className="angka" data-label="Uang diterima">{rupiah(r.diterima)}</td></>}
                     {lihatVc && <><td className="angka" data-label="Tukar voucher">{r.jumlah_voucher}</td>
                     <td className="angka" data-label="Laba admin fee">{rupiah(r.laba_voucher)}</td></>}
+                    {lihatPg && <td className="angka" data-label="Pengeluaran">{rupiah(r.pengeluaran)}</td>}
                   </tr>
                 </tfoot>
               )}

@@ -38,6 +38,7 @@ Seeder menolak berjalan bila `DB_NAME` bukan `test_*` atau `NODE_ENV=production`
 | Dashboard | Rekap per tahun: total tagihan, dibayar, sisa, uang diterima, grafik dan tabel per bulan, tagihan belum lunas, kuitansi terbaru |
 | Invoice | Tagihan ke mitra, nomor otomatis `001/F/INV/XII/2026`, rincian beberapa baris, status bayar dari kuitansi terkait |
 | Kuitansi | Bukti terima uang, nomor otomatis `001/F/KUI/XII/2026`, bisa diisi otomatis dari invoice |
+| Pengeluaran | Foto struk/nota pembelian, dibaca AI (Groq) lalu langsung masuk rekap per bulan dan per kategori; hasil AI ditandai "Perlu dicek"; bisa isi manual, ekspor Excel/PDF |
 | Template Surat | Data perusahaan, rekening, penanda tangan, kode formulir, gambar kop / tanda tangan / stempel |
 | Pengguna | Tambah pengguna (password dan/atau email Google), pilih peran, nonaktifkan, reset password; keamanan login (logout otomatis, hanya Google) |
 | Hak Akses | Buat peran sendiri dan centang izinnya per menu: lihat, kelola, hapus, pengaturan, riwayat, backup |
@@ -48,6 +49,22 @@ Cetak: buka invoice/kuitansi, klik **Cetak / Simpan PDF**, pilih "Simpan sebagai
 
 Kop surat adalah satu gambar A4 penuh (header + footer) yang diunggah di menu Template Surat; isi dokumen diberi
 ruang yang diatur di Template Surat → Ruang kop surat (bawaan 55 mm atas, 38 mm bawah, 25 mm samping).
+
+## Scan struk (AI Groq)
+
+Menu Pengeluaran membaca foto struk dengan model vision Groq. Buat API key gratis di
+[console.groq.com/keys](https://console.groq.com/keys), lalu isi di `.env` server dan restart aplikasi:
+
+```
+GROQ_API_KEY=gsk_...
+# opsional, dicoba berurutan bila model pertama tidak tersedia
+GROQ_MODEL=qwen/qwen3.8-27b,meta-llama/llama-4-scout-17b-16e-instruct
+```
+
+Tanpa key, menu tetap bisa dipakai lewat **Isi manual**. Foto diperkecil di browser (maks. 1600 px) sebelum dikirim,
+disimpan di database sebagai bukti, dan ikut ke tempat sampah bila datanya dihapus. Struk dengan tanggal dan total
+sama dengan yang sudah ada diberi peringatan "mungkin sama". Semua hasil AI berstatus **Perlu dicek** sampai
+seseorang membuka dan menyimpannya.
 
 ## Struktur
 

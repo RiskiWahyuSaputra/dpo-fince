@@ -105,6 +105,34 @@ CREATE TABLE IF NOT EXISTS tukar_voucher (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Riwayat aktivitas: siapa membuat / mengubah / menghapus apa dan kapan
+-- Pengeluaran dari struk/nota pembelian (dibaca AI atau diisi manual)
+CREATE TABLE IF NOT EXISTS pengeluaran (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  tanggal DATE NOT NULL,
+  toko VARCHAR(150) NOT NULL,
+  kategori VARCHAR(40) NOT NULL,
+  metode_bayar VARCHAR(30) NOT NULL DEFAULT '',
+  item TEXT NOT NULL,                 -- JSON [{nama, qty, harga, jumlah}]
+  diskon BIGINT NOT NULL DEFAULT 0,
+  pajak BIGINT NOT NULL DEFAULT 0,    -- pajak + biaya layanan
+  total BIGINT NOT NULL,              -- yang benar-benar dibayar
+  catatan VARCHAR(255) NOT NULL DEFAULT '',
+  sumber VARCHAR(10) NOT NULL DEFAULT 'manual', -- ai | manual
+  perlu_cek TINYINT(1) NOT NULL DEFAULT 0,      -- hasil AI yang belum dikonfirmasi
+  catatan_ai VARCHAR(255) NOT NULL DEFAULT '',  -- keraguan/peringatan dari pembacaan AI
+  dibuat_oleh VARCHAR(100) NOT NULL DEFAULT '',
+  dibuat_pada TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX (tanggal),
+  INDEX (kategori)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS pengeluaran_foto (
+  pengeluaran_id INT PRIMARY KEY,
+  mime VARCHAR(50) NOT NULL,
+  isi MEDIUMBLOB NOT NULL,
+  FOREIGN KEY (pengeluaran_id) REFERENCES pengeluaran(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE IF NOT EXISTS aktivitas (
   id INT AUTO_INCREMENT PRIMARY KEY,
   waktu TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,

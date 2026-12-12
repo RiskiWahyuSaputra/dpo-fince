@@ -71,7 +71,7 @@ export function Kosong({ children }: { children: ReactNode }) {
 
 /** Tombol Lihat / Ubah / Hapus untuk satu baris tabel */
 export function AksiBaris({ dasar, nama, jenis, onHapus, onLihat, ekstra }: {
-  dasar: string; nama: string; jenis: 'invoice' | 'kuitansi' | 'voucher'; onHapus: () => void; onLihat?: () => void; ekstra?: ReactNode
+  dasar: string; nama: string; jenis: 'invoice' | 'kuitansi' | 'voucher' | 'pengeluaran'; onHapus: () => void; onLihat?: () => void; ekstra?: ReactNode
 }) {
   const { bisa } = useAuth()
   const bolehUbah = bisa(`${jenis}.kelola`), bolehHapus = bisa(`${jenis}.hapus`)

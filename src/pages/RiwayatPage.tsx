@@ -23,12 +23,12 @@ const AKSI: Record<string, { teks: string; kelas: string }> = {
   unduh_backup: { teks: 'Unduh backup', kelas: 'label-abu' },
 }
 const JENIS: Record<string, string> = {
-  invoice: 'Invoice', kuitansi: 'Kuitansi', tukar_voucher: 'Tukar voucher', pengaturan: 'Template surat',
+  invoice: 'Invoice', kuitansi: 'Kuitansi', tukar_voucher: 'Tukar voucher', pengeluaran: 'Pengeluaran', pengaturan: 'Template surat',
   berkas: 'Gambar dokumen', pengguna: 'Pengguna', hak_akses: 'Hak akses', sistem: 'Sistem',
 }
 /** Tautan ke data yang masih ada; data terhapus tidak ditautkan */
 const TAUTAN: Record<string, (id: number) => string> = {
-  invoice: (id) => `/invoice/${id}`, kuitansi: (id) => `/kuitansi/${id}`, tukar_voucher: () => '/tukar-voucher',
+  invoice: (id) => `/invoice/${id}`, kuitansi: (id) => `/kuitansi/${id}`, tukar_voucher: () => '/tukar-voucher', pengeluaran: (id) => `/pengeluaran/${id}`,
 }
 const waktu = (s: string) => `${tanggalPendek(s.slice(0, 10))} ${s.slice(11, 16)}`
 

@@ -120,12 +120,64 @@ const dataVoucher = (p: Periode) => {
   return rows<BarisVoucher>(`SELECT * FROM tukar_voucher WHERE ${w.sql} ORDER BY tanggal, id`, w.params)
 }
 
+// ---------- Pengeluaran ----------
+type BarisPengeluaran = {
+  tanggal: string; toko: string; kategori: string; metode_bayar: string; item: string
+  diskon: number; pajak: number; total: number; catatan: string; perlu_cek: number
+}
+const daftarBarang = (r: BarisPengeluaran) => {
+  try {
+    const it = JSON.parse(r.item) as { nama: string; qty: number }[]
+    return it.map((x) => (Number(x.qty) !== 1 ? `${x.nama} (${x.qty})` : x.nama)).join('; ')
+  } catch { return '' }
+}
+const lapPengeluaran: Laporan<BarisPengeluaran> = {
+  judul: 'Rekap Pengeluaran', satuan: 'struk',
+  kolom: [
+    { judul: 'Tanggal', tipe: 'tanggal', nilai: (r) => r.tanggal, excel: 12, pdf: 86 },
+    { judul: 'Toko / penjual', tipe: 'teks', nilai: (r) => r.toko, sub: (r) => [daftarBarang(r), r.catatan].filter(Boolean).join(' · '), excel: 44, pdf: 0 },
+    { judul: 'Kategori', tipe: 'teks', nilai: (r) => r.kategori, excel: 22, pdf: 120 },
+    { judul: 'Bayar', tipe: 'teks', nilai: (r) => r.metode_bayar || '-', excel: 12, pdf: 66 },
+    { judul: 'Total', tipe: 'uang', nilai: (r) => Number(r.total), total: true, excel: 16, pdf: 90 },
+  ],
+  kotak: (d) => {
+    const per = new Map<string, number>()
+    for (const r of d) per.set(r.kategori, (per.get(r.kategori) ?? 0) + Number(r.total))
+    const atas = [...per.entries()].sort((a, b) => b[1] - a[1])[0]
+    return [
+      { label: 'Struk', nilai: String(d.length) },
+      { label: 'Total pengeluaran', nilai: rupiah(jumlahkan(d, (r) => r.total)), sorot: true },
+      { label: 'Terbesar', nilai: atas ? `${atas[0]} · ${rupiah(atas[1])}` : '-' },
+    ]
+  },
+  catatan: (d) => {
+    const per = new Map<string, { n: number; total: number }>()
+    for (const r of d) {
+      const v = per.get(r.kategori) ?? { n: 0, total: 0 }
+      per.set(r.kategori, { n: v.n + 1, total: v.total + Number(r.total) })
+    }
+    const isi = [...per.entries()].sort((a, b) => b[1].total - a[1].total).map(([k, v]) => `${k} · ${v.n} struk · ${rupiah(v.total)}`)
+    const cek = d.filter((r) => Number(r.perlu_cek)).length
+    return [
+      ...(isi.length ? [`Per kategori:  ${isi.join('   |   ')}`] : []),
+      ...(cek ? [`${cek} struk hasil baca AI belum dicek.`] : []),
+    ]
+  },
+}
+const dataPengeluaran = (p: Periode) => {
+  const w = wherePeriode('tanggal', p)
+  return rows<BarisPengeluaran>(
+    `SELECT tanggal, toko, kategori, metode_bayar, item, diskon, pajak, total, catatan, perlu_cek
+     FROM pengeluaran WHERE ${w.sql} ORDER BY tanggal, id`, w.params)
+}
+
 // ---------- Endpoint ----------
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const MENU: Record<string, { lap: Laporan<any>; data: (p: Periode) => Promise<{ tanggal: string }[]>; nama: string }> = {
   invoice: { lap: lapInvoice, data: dataInvoice, nama: 'Rekap Invoice' },
   kuitansi: { lap: lapKuitansi, data: dataKuitansi, nama: 'Rekap Kuitansi' },
   'tukar-voucher': { lap: lapVoucher, data: dataVoucher, nama: 'Rekap Tukar Voucher' },
+  pengeluaran: { lap: lapPengeluaran, data: dataPengeluaran, nama: 'Rekap Pengeluaran' },
 }
 const FORMAT = {
   excel: { buat: buatExcel, ext: 'xlsx', mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' },
@@ -136,7 +188,7 @@ eksporRouter.get('/:menu/ekspor/:format', h(async (req, res) => {
   const menu = MENU[String(req.params.menu)]
   const fmt = FORMAT[req.params.format as keyof typeof FORMAT]
   if (!menu || !fmt) throw new HttpError(404, 'Ekspor tidak dikenal')
-  const izin: Record<string, Izin> = { invoice: 'invoice.lihat', kuitansi: 'kuitansi.lihat', 'tukar-voucher': 'voucher.lihat' }
+  const izin: Record<string, Izin> = { invoice: 'invoice.lihat', kuitansi: 'kuitansi.lihat', 'tukar-voucher': 'voucher.lihat', pengeluaran: 'pengeluaran.lihat' }
   if (!punya(req, izin[String(req.params.menu)])) throw new HttpError(403, 'Anda tidak memiliki hak akses untuk ini.')
   const periode = periodeDariQuery(req.query)
   if (!periode) throw new HttpError(400, 'Pilih bulan atau tahun yang akan diekspor')
