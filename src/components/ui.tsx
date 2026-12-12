@@ -31,7 +31,7 @@ export function KartuSet({ judul, ket, children, kanan }: { judul: string; ket?:
 }
 
 /** Input rupiah: tampil 1.250.000, nilai number */
-export function InputUang({ value, onChange, ...rest }: { value: number; onChange: (n: number) => void; required?: boolean; id?: string }) {
+export function InputUang({ value, onChange, ...rest }: { value: number; onChange: (n: number) => void; required?: boolean; id?: string; 'aria-label'?: string }) {
   const tampil = value ? new Intl.NumberFormat('id-ID').format(value) : ''
   return (
     <input inputMode="numeric" placeholder="0" value={tampil} {...rest}

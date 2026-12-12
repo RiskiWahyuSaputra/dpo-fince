@@ -5,7 +5,7 @@ export const KATEGORI = [
 ] as const
 export const METODE_BAYAR = ['Tunai', 'Transfer', 'QRIS', 'Kartu debit', 'Kartu kredit', 'E-wallet'] as const
 
-export type ItemPengeluaran = { nama: string; qty: number; harga: number; jumlah: number }
+export type ItemPengeluaran = { nama: string; jumlah: number }
 export type Pengeluaran = {
   id: number; tanggal: string; toko: string; kategori: string; metode_bayar: string
   item: ItemPengeluaran[]; diskon: number; pajak: number; total: number; catatan: string

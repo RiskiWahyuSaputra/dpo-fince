@@ -25,9 +25,7 @@ const skema = z.object({
   kategori: teks(40).min(1, 'wajib diisi'),
   metode_bayar: z.enum(METODE_BAYAR).or(z.literal('')).default(''),
   item: z.array(z.object({
-    nama: teks(150).min(1, 'nama barang wajib diisi'),
-    qty: z.coerce.number().positive().max(1_000_000),
-    harga: uang,
+    nama: teks(150).min(1, 'keterangan rincian wajib diisi'),
     jumlah: uang,
   })).max(200).default([]),
   diskon: uang.default(0),

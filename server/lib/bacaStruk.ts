@@ -66,7 +66,7 @@ const skema = z.object({
   catatan: z.string().catch(''),
 })
 
-export type ItemStruk = { nama: string; qty: number; harga: number; jumlah: number }
+export type ItemStruk = { nama: string; jumlah: number }
 export type HasilStruk = {
   toko: string; tanggal: string; metode_bayar: string; item: ItemStruk[]
   diskon: number; pajak: number; total: number; kategori: string
@@ -94,7 +94,9 @@ export function rapikan(mentah: unknown, model: string, daftarKategori: readonly
     .map((x) => {
       const qty = Math.round(x.qty * 1000) / 1000
       const jumlah = x.jumlah || Math.round(qty * x.harga)
-      return { nama: x.nama || 'Barang', qty, harga: x.harga || (qty ? Math.round(jumlah / qty) : jumlah), jumlah }
+      // Yang disimpan hanya keterangan + jumlah uang; banyaknya ditulis di keterangan bila lebih dari 1
+      const nama = (x.nama || 'Barang').slice(0, 140)
+      return { nama: qty !== 1 && qty > 0 ? `${nama} ×${String(qty).replace('.', ',')}` : nama, jumlah }
     })
   const subtotal = item.reduce((s, x) => s + x.jumlah, 0)
   let total = d.total

@@ -127,8 +127,8 @@ type BarisPengeluaran = {
 }
 const daftarBarang = (r: BarisPengeluaran) => {
   try {
-    const it = JSON.parse(r.item) as { nama: string; qty: number }[]
-    return it.map((x) => (Number(x.qty) !== 1 ? `${x.nama} (${x.qty})` : x.nama)).join('; ')
+    const it = JSON.parse(r.item) as { nama: string }[]
+    return it.map((x) => x.nama).join('; ')
   } catch { return '' }
 }
 const lapPengeluaran: Laporan<BarisPengeluaran> = {

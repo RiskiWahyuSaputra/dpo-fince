@@ -1202,7 +1202,7 @@ html.tema-berganti, html.tema-berganti * {
 .foto-kosong { display: grid; place-items: center; gap: 8px; padding: 40px 12px; border: 2px dashed var(--line); border-radius: 8px; color: var(--muted); }
 .foto-kosong .ikon { font-size: 1.8rem; }
 .rincian-struk { display: grid; gap: 8px; }
-.rs-kepala, .rs-baris { display: grid; grid-template-columns: minmax(0, 1fr) 76px 130px 140px 40px; gap: 8px; align-items: center; }
+.rs-kepala, .rs-baris { display: grid; grid-template-columns: minmax(0, 1fr) 170px 40px; gap: 8px; align-items: center; }
 .rs-kepala span { font-size: 0.8rem; font-weight: 700; color: var(--muted); }
 .rs-baris input { width: 100%; min-width: 0; }
 .btn-tambah-baris { justify-self: start; }
@@ -1219,9 +1219,7 @@ html.tema-berganti, html.tema-berganti * {
   .zona-aksi > * { flex: 1 1 140px; justify-content: center; }
   .bar-kategori button { grid-template-columns: minmax(0, 1fr) auto; }
   .bk-jalur { grid-column: 1 / -1; grid-row: 2; }
-  .rs-kepala { display: none; }
-  .rs-baris { grid-template-columns: 78px minmax(0, 1fr) minmax(0, 1fr) 44px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
-  .rs-baris > input:first-child { grid-column: 1 / -1; }
+  .rs-kepala, .rs-baris { grid-template-columns: minmax(0, 1fr) 120px 40px; }
   .antrean-struk li { grid-template-columns: 44px minmax(0, 1fr); }
   .antrean-struk img { width: 44px; height: 44px; }
   .antrean-kanan { grid-column: 2; }

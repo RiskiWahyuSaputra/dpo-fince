@@ -14,7 +14,7 @@ type Form = {
   item: ItemPengeluaran[]; total: number; catatan: string
 }
 const formKosong = (): Form => ({
-  tanggal: hariIni(), toko: '', kategori: '', metode_bayar: '', item: [{ nama: '', qty: 1, harga: 0, jumlah: 0 }],
+  tanggal: hariIni(), toko: '', kategori: '', metode_bayar: '', item: [{ nama: '', jumlah: 0 }],
   total: 0, catatan: '',
 })
 
@@ -37,7 +37,7 @@ export default function PengeluaranForm() {
     if (!lama) return
     setF({
       tanggal: lama.tanggal, toko: lama.toko, kategori: lama.kategori, metode_bayar: lama.metode_bayar,
-      item: lama.item.length ? lama.item : [], total: lama.total, catatan: lama.catatan,
+      item: lama.item.map((x) => ({ nama: x.nama, jumlah: x.jumlah })), total: lama.total, catatan: lama.catatan,
     })
     setTotalManual(true) // total dari struk dipertahankan; tidak dihitung ulang kecuali diminta
   }, [lama])
@@ -47,16 +47,9 @@ export default function PengeluaranForm() {
   const selisih = f.item.length > 0 && subtotal > 0 && subtotal !== totalTampil
 
   const ubah = <K extends keyof Form>(k: K, v: Form[K]) => setF((x) => ({ ...x, [k]: v }))
-  const ubahItem = (i: number, k: keyof ItemPengeluaran, v: string | number) => setF((x) => {
-    const item = x.item.map((it, j) => {
-      if (j !== i) return it
-      const baru = { ...it, [k]: v }
-      if (k === 'qty' || k === 'harga') baru.jumlah = Math.round(Number(baru.qty) * Number(baru.harga))
-      return baru
-    })
-    return { ...x, item }
-  })
-  const tambahItem = () => setF((x) => ({ ...x, item: [...x.item, { nama: '', qty: 1, harga: 0, jumlah: 0 }] }))
+  const ubahItem = <K extends keyof ItemPengeluaran>(i: number, k: K, v: ItemPengeluaran[K]) =>
+    setF((x) => ({ ...x, item: x.item.map((it, j) => (j === i ? { ...it, [k]: v } : it)) }))
+  const tambahItem = () => setF((x) => ({ ...x, item: [...x.item, { nama: '', jumlah: 0 }] }))
   const hapusItem = (i: number) => setF((x) => ({ ...x, item: x.item.filter((_, j) => j !== i) }))
 
   const simpan = async (e: FormEvent) => {
@@ -154,23 +147,20 @@ export default function PengeluaranForm() {
               </div>
             </KartuSet>
 
-            <KartuSet judul="Rincian barang" ket="Opsional. Jumlah dihitung dari qty × harga.">
+            <KartuSet judul="Rincian" ket="Opsional, bila satu struk berisi beberapa keperluan.">
               {f.item.length > 0 && (
                 <div className="rincian-struk">
-                  <div className="rs-kepala" aria-hidden="true"><span>Barang</span><span>Qty</span><span>Harga</span><span>Jumlah</span><span /></div>
+                  <div className="rs-kepala" aria-hidden="true"><span>Keterangan</span><span>Jumlah</span><span /></div>
                   {f.item.map((it, i) => (
                     <div className="rs-baris" key={i}>
-                      <input aria-label={`Nama barang ${i + 1}`} value={it.nama} onChange={(e) => ubahItem(i, 'nama', e.target.value)} placeholder="Nama barang" required maxLength={150} />
-                      <input aria-label={`Qty barang ${i + 1}`} type="number" min="0.001" step="any" inputMode="decimal" value={it.qty}
-                        onChange={(e) => ubahItem(i, 'qty', Number(e.target.value))} required />
-                      <InputUang value={it.harga} onChange={(n) => ubahItem(i, 'harga', n)} />
-                      <InputUang value={it.jumlah} onChange={(n) => ubahItem(i, 'jumlah', n)} />
-                      <button type="button" className="tombol-ikon bahaya" onClick={() => hapusItem(i)} aria-label={`Hapus barang ${i + 1}`} title="Hapus baris"><Ikon nama="hapus" /></button>
+                      <input aria-label={`Keterangan ${i + 1}`} value={it.nama} onChange={(e) => ubahItem(i, 'nama', e.target.value)} placeholder="mis. Semen 2 sak" required maxLength={150} />
+                      <InputUang value={it.jumlah} onChange={(n) => ubahItem(i, 'jumlah', n)} aria-label={`Jumlah ${i + 1}`} />
+                      <button type="button" className="tombol-ikon bahaya" onClick={() => hapusItem(i)} aria-label={`Hapus baris ${i + 1}`} title="Hapus baris"><Ikon nama="hapus" /></button>
                     </div>
                   ))}
                 </div>
               )}
-              {boleh && <button type="button" className="btn-kedua btn-tambah-baris" onClick={tambahItem}><Ikon nama="tambah" />Tambah barang</button>}
+              {boleh && <button type="button" className="btn-kedua btn-tambah-baris" onClick={tambahItem}><Ikon nama="tambah" />Tambah baris</button>}
             </KartuSet>
 
             <KartuSet judul="Total">
