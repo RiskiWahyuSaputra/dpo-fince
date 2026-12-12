@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { rupiah, tanggalIndo } from '../lib/format'
-import { warnaKategori, type Pengeluaran } from '../lib/pengeluaran'
+import { BUKU, warnaKategori, type Pengeluaran } from '../lib/pengeluaran'
 import Ikon from './Ikon'
 
 /** Pop-up detail satu pengeluaran, dibuka dari tombol Lihat di tabel */
@@ -25,7 +25,7 @@ export default function DetailPengeluaran({ p, onTutup, onHapus }: { p: Pengelua
             <span className="stat-ikon stat-merah"><Ikon nama="pengeluaran" /></span>
             <div>
               <h2 id="judul-detail-pg">{p.toko}</h2>
-              <p>Pengeluaran · {tanggalIndo(p.tanggal)}</p>
+              <p>{BUKU[p.buku]?.judul ?? 'Pengeluaran'} · {tanggalIndo(p.tanggal)}</p>
             </div>
             <button type="button" className="notif-tutup" onClick={() => ref.current?.close()} aria-label="Tutup"><Ikon nama="tutup" /></button>
           </header>
@@ -58,7 +58,7 @@ export default function DetailPengeluaran({ p, onTutup, onHapus }: { p: Pengelua
           <div className="detail-aksi">
             {bisa('pengeluaran.hapus') ? <button type="button" className="btn-teks-bahaya" onClick={() => onHapus(p)}><Ikon nama="hapus" />Hapus</button> : <span />}
             {bisa('pengeluaran.kelola') && (
-              <Link className="btn-utama" to={`/pengeluaran/${p.id}`}>
+              <Link className="btn-utama" to={`${BUKU[p.buku]?.path ?? '/pengeluaran'}/${p.id}`}>
                 {p.perlu_cek ? <><Ikon nama="cek" />Cek & ubah</> : <><Ikon nama="ubah" />Ubah</>}
               </Link>
             )}

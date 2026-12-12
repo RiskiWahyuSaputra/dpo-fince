@@ -539,8 +539,8 @@ body.laci-terbuka { overflow: hidden; }
 }
 
 /* ---------- Dashboard ---------- */
-:root { --seri-1: #435ebe; --seri-2: #1f9e78; --seri-3: #e5605c; }
-:root[data-theme='dark'] { --seri-1: #6f86e0; --seri-2: #2fae84; --seri-3: #f07b77; }
+:root { --seri-1: #435ebe; --seri-2: #1f9e78; --seri-3: #e5605c; --seri-4: #c47a14; }
+:root[data-theme='dark'] { --seri-1: #6f86e0; --seri-2: #2fae84; --seri-3: #f07b77; --seri-4: #eda43e; }
 .pilih-tahun select { min-width: 120px; font-weight: 700; color: var(--heading); }
 .dashboard-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
 .dashboard-lebar { grid-column: 1 / -1; }
@@ -555,6 +555,7 @@ body.laci-terbuka { overflow: hidden; }
 i.seri-1, .grafik path.seri-1 { background: var(--seri-1); fill: var(--seri-1); }
 i.seri-2, .grafik path.seri-2 { background: var(--seri-2); fill: var(--seri-2); }
 i.seri-3, .grafik path.seri-3 { background: var(--seri-3); fill: var(--seri-3); }
+i.seri-4, .grafik path.seri-4 { background: var(--seri-4); fill: var(--seri-4); }
 .grafik-kanvas { position: relative; min-width: 0; }
 .grafik-kanvas svg { display: block; overflow: visible; }
 .grafik-kanvas rect[tabindex]:focus { outline: none; }
@@ -1262,3 +1263,7 @@ html.tema-berganti, html.tema-berganti * {
 .rincian-voucher .rincian-total { padding-top: 8px; border-top: 1px solid var(--line); }
 .rincian-voucher .rincian-total dt { color: var(--heading); font-weight: 700; }
 .rincian-voucher .rincian-total dd { font-size: 1.05rem; }
+
+.bagian-tautan { display: flex; gap: 18px; flex-wrap: wrap; }
+.saring-buku { margin: 0; }
+.saring-buku .chip { padding: 4px 12px; font-size: 0.82rem; }

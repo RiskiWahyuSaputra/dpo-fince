@@ -29,18 +29,20 @@ rekapRouter.get('/rekap', butuh('dashboard.lihat'), h(async (req) => {
     `SELECT MONTH(tanggal) AS bulan, COUNT(*) AS jumlah, SUM(laba) AS laba, SUM(jumlah) AS saldo, SUM(dibayarkan) AS ditransfer
      FROM tukar_voucher WHERE YEAR(tanggal) = ? GROUP BY MONTH(tanggal)`, [tahun])
 
-  const pengeluaranBulan = await rows<{ bulan: number; jumlah: number; total: number; cek: number }>(
-    `SELECT MONTH(tanggal) AS bulan, COUNT(*) AS jumlah, SUM(total) AS total, SUM(perlu_cek) AS cek
-     FROM pengeluaran WHERE YEAR(tanggal) = ? GROUP BY MONTH(tanggal)`, [tahun])
-  const pengeluaranKategori = await rows<{ kategori: string; jumlah: number; total: number }>(
-    `SELECT kategori, COUNT(*) AS jumlah, SUM(total) AS total FROM pengeluaran WHERE YEAR(tanggal) = ?
-     GROUP BY kategori ORDER BY SUM(total) DESC`, [tahun])
+  // Pengeluaran per bulan per buku (Lion / Universal)
+  const pengeluaranBulan = await rows<{ bulan: number; buku: string; jumlah: number; total: number; cek: number }>(
+    `SELECT MONTH(tanggal) AS bulan, buku, COUNT(*) AS jumlah, SUM(total) AS total, SUM(perlu_cek) AS cek
+     FROM pengeluaran WHERE YEAR(tanggal) = ? GROUP BY MONTH(tanggal), buku`, [tahun])
+  const pengeluaranKategori = await rows<{ buku: string; kategori: string; jumlah: number; total: number }>(
+    `SELECT buku, kategori, COUNT(*) AS jumlah, SUM(total) AS total FROM pengeluaran WHERE YEAR(tanggal) = ?
+     GROUP BY buku, kategori ORDER BY SUM(total) DESC`, [tahun])
+  const pgJumlah = (filter: (x: { bulan: number; buku: string }) => boolean, k: 'jumlah' | 'total' | 'cek') =>
+    pengeluaranBulan.filter(filter).reduce((s, x) => s + angka(x[k]), 0)
 
   const bulanan = Array.from({ length: 12 }, (_, i) => {
     const inv = invoice.filter((x) => Number(String(x.tanggal).slice(5, 7)) === i + 1)
     const kw = kuitansiBulan.find((x) => angka(x.bulan) === i + 1)
     const vc = voucherBulan.find((x) => angka(x.bulan) === i + 1)
-    const pg = pengeluaranBulan.find((x) => angka(x.bulan) === i + 1)
     return {
       bulan: i + 1,
       jumlah_invoice: inv.length,
@@ -49,8 +51,10 @@ rekapRouter.get('/rekap', butuh('dashboard.lihat'), h(async (req) => {
       diterima: angka(kw?.total),
       jumlah_voucher: angka(vc?.jumlah),
       laba_voucher: angka(vc?.laba),
-      jumlah_pengeluaran: angka(pg?.jumlah),
-      pengeluaran: angka(pg?.total),
+      jumlah_pengeluaran: pgJumlah((x) => angka(x.bulan) === i + 1, 'jumlah'),
+      pengeluaran: pgJumlah((x) => angka(x.bulan) === i + 1, 'total'),
+      pengeluaran_lion: pgJumlah((x) => angka(x.bulan) === i + 1 && x.buku === 'lion', 'total'),
+      pengeluaran_universal: pgJumlah((x) => angka(x.bulan) === i + 1 && x.buku === 'universal', 'total'),
     }
   })
 
@@ -64,8 +68,8 @@ rekapRouter.get('/rekap', butuh('dashboard.lihat'), h(async (req) => {
     `SELECT id, nomor, tanggal, nama, jumlah, untuk_pembayaran FROM kuitansi ORDER BY tanggal DESC, nomor_urut DESC LIMIT 6`)
   const voucherTerbaru = await rows(
     `SELECT id, tanggal, nama, bank, jumlah, admin_fee_persen, laba FROM tukar_voucher ORDER BY tanggal DESC, id DESC LIMIT 6`)
-  const pengeluaranTerbaru = await rows<{ id: number; tanggal: string; toko: string; kategori: string; total: number; perlu_cek: number }>(
-    `SELECT id, tanggal, toko, kategori, total, perlu_cek FROM pengeluaran ORDER BY tanggal DESC, id DESC LIMIT 6`)
+  const pengeluaranTerbaru = await rows<{ id: number; buku: string; tanggal: string; toko: string; kategori: string; total: number; perlu_cek: number }>(
+    `SELECT id, buku, tanggal, toko, kategori, total, perlu_cek FROM pengeluaran ORDER BY tanggal DESC, id DESC LIMIT 6`)
   const tahunAda = await rows<{ tahun: number }>(
     `SELECT DISTINCT YEAR(tanggal) AS tahun FROM invoice UNION SELECT DISTINCT YEAR(tanggal) FROM kuitansi UNION SELECT DISTINCT YEAR(tanggal) FROM tukar_voucher UNION SELECT DISTINCT YEAR(tanggal) FROM pengeluaran`)
 
@@ -85,15 +89,19 @@ rekapRouter.get('/rekap', butuh('dashboard.lihat'), h(async (req) => {
       laba_voucher: voucherBulan.reduce((s, x) => s + angka(x.laba), 0),
       saldo_voucher: voucherBulan.reduce((s, x) => s + angka(x.saldo), 0),
       ditransfer_voucher: voucherBulan.reduce((s, x) => s + angka(x.ditransfer), 0),
-      jumlah_pengeluaran: pengeluaranBulan.reduce((s, x) => s + angka(x.jumlah), 0),
-      pengeluaran: pengeluaranBulan.reduce((s, x) => s + angka(x.total), 0),
-      pengeluaran_perlu_cek: pengeluaranBulan.reduce((s, x) => s + angka(x.cek), 0),
+      jumlah_pengeluaran: pgJumlah(() => true, 'jumlah'),
+      pengeluaran: pgJumlah(() => true, 'total'),
+      pengeluaran_perlu_cek: pgJumlah(() => true, 'cek'),
+      jumlah_pengeluaran_lion: pgJumlah((x) => x.buku === 'lion', 'jumlah'),
+      pengeluaran_lion: pgJumlah((x) => x.buku === 'lion', 'total'),
+      jumlah_pengeluaran_universal: pgJumlah((x) => x.buku === 'universal', 'jumlah'),
+      pengeluaran_universal: pgJumlah((x) => x.buku === 'universal', 'total'),
       kuitansi_lepas: kuitansiBulan.reduce((s, x) => s + angka(x.jumlah) - angka(x.terkait), 0),
     },
     bulanan,
     belum_lunas: belumLunas.map((x) => ({ ...x, total: angka(x.total), dibayar: angka(x.dibayar), sisa: angka(x.sisa) })),
     kuitansi_terbaru: kuitansiTerbaru.map((x) => ({ ...x, jumlah: angka(x.jumlah) })),
-    pengeluaran_kategori: pengeluaranKategori.map((x) => ({ kategori: x.kategori, jumlah: angka(x.jumlah), total: angka(x.total) })),
+    pengeluaran_kategori: pengeluaranKategori.map((x) => ({ buku: x.buku, kategori: x.kategori, jumlah: angka(x.jumlah), total: angka(x.total) })),
     pengeluaran_terbaru: pengeluaranTerbaru.map((x) => ({ ...x, total: angka(x.total), perlu_cek: Boolean(x.perlu_cek) })),
     voucher_terbaru: voucherTerbaru.map((x) => ({ ...x, jumlah: angka(x.jumlah), laba: angka(x.laba), admin_fee_persen: angka(x.admin_fee_persen) })),
   }
@@ -115,10 +123,11 @@ rekapRouter.get('/rekap', butuh('dashboard.lihat'), h(async (req) => {
     hasil.bulanan.forEach((b) => Object.assign(b, { jumlah_voucher: 0, laba_voucher: 0 }))
   }
   if (!punya(req, 'pengeluaran.lihat')) {
-    Object.assign(r, { jumlah_pengeluaran: 0, pengeluaran: 0, pengeluaran_perlu_cek: 0 })
+    Object.assign(r, { jumlah_pengeluaran: 0, pengeluaran: 0, pengeluaran_perlu_cek: 0,
+      jumlah_pengeluaran_lion: 0, pengeluaran_lion: 0, jumlah_pengeluaran_universal: 0, pengeluaran_universal: 0 })
     hasil.pengeluaran_kategori = []
     hasil.pengeluaran_terbaru = []
-    hasil.bulanan.forEach((b) => Object.assign(b, { jumlah_pengeluaran: 0, pengeluaran: 0 }))
+    hasil.bulanan.forEach((b) => Object.assign(b, { jumlah_pengeluaran: 0, pengeluaran: 0, pengeluaran_lion: 0, pengeluaran_universal: 0 }))
   }
   return hasil
 }))

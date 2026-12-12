@@ -8,7 +8,7 @@ import { KartuStat, Kosong } from '../components/ui'
 import { useAuth } from '../lib/auth'
 import type { Izin } from '../lib/izin'
 import { persen, rupiah, tanggalIndo } from '../lib/format'
-import { warnaKategori } from '../lib/pengeluaran'
+import { BUKU, warnaKategori, type Buku } from '../lib/pengeluaran'
 import { infoTagihan, labelTenggat, selisihHari } from '../lib/tagihan'
 import type { Invoice, Pengaturan } from '../lib/types'
 import { useData } from '../lib/useData'
@@ -79,10 +79,11 @@ type Rekap = {
     jumlah_kuitansi: number; diterima: number; kuitansi_lepas: number
     jumlah_voucher: number; laba_voucher: number; saldo_voucher: number; ditransfer_voucher: number
     jumlah_pengeluaran: number; pengeluaran: number; pengeluaran_perlu_cek: number
+    jumlah_pengeluaran_lion: number; pengeluaran_lion: number; jumlah_pengeluaran_universal: number; pengeluaran_universal: number
   }
-  bulanan: (BarisBulan & { jumlah_voucher: number; laba_voucher: number; jumlah_pengeluaran: number; pengeluaran: number })[]
-  pengeluaran_kategori: { kategori: string; jumlah: number; total: number }[]
-  pengeluaran_terbaru: { id: number; tanggal: string; toko: string; kategori: string; total: number; perlu_cek: boolean }[]
+  bulanan: (BarisBulan & { jumlah_voucher: number; laba_voucher: number; jumlah_pengeluaran: number; pengeluaran: number; pengeluaran_lion: number; pengeluaran_universal: number })[]
+  pengeluaran_kategori: { buku: Buku; kategori: string; jumlah: number; total: number }[]
+  pengeluaran_terbaru: { id: number; buku: Buku; tanggal: string; toko: string; kategori: string; total: number; perlu_cek: boolean }[]
   belum_lunas: { id: number; nomor: string; tanggal: string; sapaan: string; nama: string; lokasi: string; total: number; dibayar: number; sisa: number }[]
   kuitansi_terbaru: { id: number; nomor: string; tanggal: string; nama: string; jumlah: number; untuk_pembayaran: string }[]
   voucher_terbaru: { id: number; tanggal: string; nama: string; bank: string; jumlah: number; admin_fee_persen: number; laba: number }[]
@@ -96,11 +97,40 @@ const AKSES_CEPAT: { ke: string; ikon: NamaIkon; warna: string; judul: string; k
 ]
 
 type BarisRekap = Rekap['bulanan'][number]
-const SERI_ARUS: Seri<BarisRekap>[] = [
-  { kunci: 'diterima', label: 'Uang diterima (kuitansi)', pendek: 'Masuk', kelas: 'seri-2' },
-  { kunci: 'pengeluaran', label: 'Pengeluaran', pendek: 'Keluar', kelas: 'seri-3' },
+const SERI_MASUK: Seri<BarisRekap> = { kunci: 'diterima', label: 'Uang diterima (kuitansi)', pendek: 'Masuk', kelas: 'seri-2' }
+const SERI_KELUAR: Seri<BarisRekap>[] = [
+  { kunci: 'pengeluaran_lion', label: 'Pengeluaran Lion', pendek: 'Lion', kelas: 'seri-3' },
+  { kunci: 'pengeluaran_universal', label: 'Pengeluaran Universal', pendek: 'Universal', kelas: 'seri-4' },
 ]
-const SERI_KELUAR: Seri<BarisRekap>[] = [SERI_ARUS[1]]
+
+/** Donat kategori dengan pilihan buku: semua, Lion, atau Universal */
+function KategoriPerBuku({ data, tahun }: { data: Rekap['pengeluaran_kategori']; tahun: number }) {
+  const [pilih, setPilih] = useState<'semua' | Buku>('semua')
+  const isi = useMemo(() => {
+    const peta = new Map<string, { kategori: string; jumlah: number; total: number }>()
+    for (const x of data) {
+      if (pilih !== 'semua' && x.buku !== pilih) continue
+      const v = peta.get(x.kategori) ?? { kategori: x.kategori, jumlah: 0, total: 0 }
+      peta.set(x.kategori, { ...v, jumlah: v.jumlah + x.jumlah, total: v.total + x.total })
+    }
+    return [...peta.values()]
+  }, [data, pilih])
+  return (
+    <section className="panel">
+      <div className="judul-baris">
+        <h2 className="judul-panel">Pengeluaran per kategori {tahun}</h2>
+        <div className="saring-status saring-buku" role="group" aria-label="Pilih buku pengeluaran">
+          {(['semua', 'lion', 'universal'] as const).map((b) => (
+            <button key={b} type="button" className="chip" aria-pressed={pilih === b} onClick={() => setPilih(b)}>
+              {b === 'semua' ? 'Semua' : BUKU[b].pendek}
+            </button>
+          ))}
+        </div>
+      </div>
+      <GrafikKategori data={isi} />
+    </section>
+  )
+}
 
 /** Judul bagian dashboard + tautan ke menunya */
 function JudulBagian({ judul, ke, label }: { judul: string; ke: string; label: string }) {
@@ -166,11 +196,17 @@ export default function DashboardPage() {
       </>}
 
       {lihatPg && <>
-      <JudulBagian judul="Pengeluaran Lion" ke="/pengeluaran" label="Buka pengeluaran" />
+      <div className="bagian-judul">
+        <h2>Pengeluaran</h2>
+        <span className="bagian-tautan">
+          <Link className="tautan" to={BUKU.lion.path}>{BUKU.lion.judul} <Ikon nama="panah" /></Link>
+          <Link className="tautan" to={BUKU.universal.path}>{BUKU.universal.judul} <Ikon nama="panah" /></Link>
+        </span>
+      </div>
       <div className="stat-grid">
-        <KartuStat ikon="pengeluaran" warna="merah" label={`Pengeluaran · ${r?.jumlah_pengeluaran ?? 0} struk`} nilai={rupiah(r?.pengeluaran ?? 0)} />
-        <KartuStat ikon="dompet" warna="ungu" label="Rata-rata per struk" nilai={rupiah(r?.jumlah_pengeluaran ? Math.round(r.pengeluaran / r.jumlah_pengeluaran) : 0)} />
-        <KartuStat ikon="laba" warna="biru" label={data?.pengeluaran_kategori[0] ? `Terbesar · ${data.pengeluaran_kategori[0].kategori}` : 'Kategori terbesar'} nilai={rupiah(data?.pengeluaran_kategori[0]?.total ?? 0)} />
+        <KartuStat ikon="pengeluaran" warna="merah" label={`Lion · ${r?.jumlah_pengeluaran_lion ?? 0} struk`} nilai={rupiah(r?.pengeluaran_lion ?? 0)} />
+        <KartuStat ikon="universal" warna="ungu" label={`Universal · ${r?.jumlah_pengeluaran_universal ?? 0} struk`} nilai={rupiah(r?.pengeluaran_universal ?? 0)} />
+        <KartuStat ikon="dompet" warna="biru" label={`Total · ${r?.jumlah_pengeluaran ?? 0} struk`} nilai={rupiah(r?.pengeluaran ?? 0)} />
         <KartuStat ikon="peringatan" warna="hijau" label="Perlu dicek" nilai={`${r?.pengeluaran_perlu_cek ?? 0} struk`} />
       </div>
       </>}
@@ -244,30 +280,26 @@ export default function DashboardPage() {
               </span>
             )}
           </div>
-          {data && <GrafikBulanan data={data.bulanan} seri={lihatKw ? SERI_ARUS : SERI_KELUAR}
+          {data && <GrafikBulanan data={data.bulanan} seri={lihatKw ? [SERI_MASUK, ...SERI_KELUAR] : SERI_KELUAR}
             judul="Grafik uang masuk dan pengeluaran per bulan" kosong="Belum ada uang masuk atau pengeluaran di tahun ini."
             ket={(b) => [lihatKw && `${b.jumlah_kuitansi} kuitansi`, `${b.jumlah_pengeluaran} struk`, lihatKw && `selisih ${b.diterima - b.pengeluaran < 0 ? '−' : ''}${rupiah(Math.abs(b.diterima - b.pengeluaran))}`].filter(Boolean).join(' · ')} />}
         </section>}
 
-        {lihatPg && <section className="panel">
-          <h2 className="judul-panel">Pengeluaran per kategori {tahun}</h2>
-          {data && <GrafikKategori data={data.pengeluaran_kategori} />}
-        </section>}
+        {lihatPg && data && <KategoriPerBuku data={data.pengeluaran_kategori} tahun={tahun} />}
 
         {lihatPg && <section className="panel">
           <div className="judul-baris">
             <h2 className="judul-panel">Pengeluaran terbaru</h2>
-            <Link className="tautan" to="/pengeluaran">Semua pengeluaran <Ikon nama="panah" /></Link>
           </div>
           {data?.pengeluaran_terbaru.length === 0 ? <Kosong>Belum ada pengeluaran.</Kosong> : (
             <ul className="daftar-ringkas">
               {data?.pengeluaran_terbaru.map((x) => (
                 <li key={x.id}>
-                  <Link to={`/pengeluaran/${x.id}`}>
-                    <span className="daftar-ikon stat-merah"><Ikon nama="pengeluaran" /></span>
+                  <Link to={`${BUKU[x.buku]?.path ?? '/pengeluaran'}/${x.id}`}>
+                    <span className={x.buku === 'universal' ? 'daftar-ikon stat-ungu' : 'daftar-ikon stat-merah'}><Ikon nama={x.buku === 'universal' ? 'universal' : 'pengeluaran'} /></span>
                     <span className="daftar-isi">
                       <strong>{x.toko}</strong>
-                      <small><i className="titik-kategori" style={{ background: warnaKategori(x.kategori) }} />{x.kategori}{x.perlu_cek ? ' · perlu dicek' : ''}</small>
+                      <small><i className="titik-kategori" style={{ background: warnaKategori(x.kategori) }} />{BUKU[x.buku]?.pendek} · {x.kategori}{x.perlu_cek ? ' · perlu dicek' : ''}</small>
                     </span>
                     <span className="daftar-nilai">
                       <strong>{rupiah(x.total)}</strong>
@@ -313,7 +345,7 @@ export default function DashboardPage() {
               <thead>
                 <tr>
                   <th>Bulan</th>{lihatInv && <><th className="angka">Invoice</th><th className="angka">Tagihan</th></>}{lihatKw && <><th className="angka">Kuitansi</th>
-                  <th className="angka">Uang diterima</th></>}{lihatVc && <><th className="angka">Tukar voucher</th><th className="angka">Laba admin fee</th></>}{lihatPg && <th className="angka">Pengeluaran</th>}
+                  <th className="angka">Uang diterima</th></>}{lihatVc && <><th className="angka">Tukar voucher</th><th className="angka">Laba admin fee</th></>}{lihatPg && <><th className="angka">Pengeluaran Lion</th><th className="angka">Pengeluaran Universal</th></>}
                 </tr>
               </thead>
               <tbody>
@@ -326,7 +358,8 @@ export default function DashboardPage() {
                     <td className="angka" data-label="Uang diterima">{rupiah(b.diterima)}</td></>}
                     {lihatVc && <><td className="angka" data-label="Tukar voucher">{b.jumlah_voucher}</td>
                     <td className="angka" data-label="Laba admin fee">{rupiah(b.laba_voucher)}</td></>}
-                    {lihatPg && <td className="angka" data-label="Pengeluaran">{rupiah(b.pengeluaran)}</td>}
+                    {lihatPg && <><td className="angka" data-label="Pengeluaran Lion">{rupiah(b.pengeluaran_lion)}</td>
+                    <td className="angka" data-label="Pengeluaran Universal">{rupiah(b.pengeluaran_universal)}</td></>}
                   </tr>
                 ))}
               </tbody>
@@ -340,7 +373,8 @@ export default function DashboardPage() {
                     <td className="angka" data-label="Uang diterima">{rupiah(r.diterima)}</td></>}
                     {lihatVc && <><td className="angka" data-label="Tukar voucher">{r.jumlah_voucher}</td>
                     <td className="angka" data-label="Laba admin fee">{rupiah(r.laba_voucher)}</td></>}
-                    {lihatPg && <td className="angka" data-label="Pengeluaran">{rupiah(r.pengeluaran)}</td>}
+                    {lihatPg && <><td className="angka" data-label="Pengeluaran Lion">{rupiah(r.pengeluaran_lion)}</td>
+                    <td className="angka" data-label="Pengeluaran Universal">{rupiah(r.pengeluaran_universal)}</td></>}
                   </tr>
                 </tfoot>
               )}

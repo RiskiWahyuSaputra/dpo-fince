@@ -10,7 +10,7 @@ import { useAuth } from '../lib/auth'
 import { bulanIni, namaBulan, rupiah, tanggalPendek } from '../lib/format'
 import { useNotifikasi } from '../lib/notifikasi'
 import { usePaginasi } from '../lib/paginasi'
-import { kompresFoto, warnaKategori, type Pengeluaran } from '../lib/pengeluaran'
+import { BUKU, kompresFoto, warnaKategori, type Buku, type Pengeluaran } from '../lib/pengeluaran'
 import { useData } from '../lib/useData'
 
 type Status = { ai: boolean }
@@ -20,7 +20,7 @@ type Antrean = {
 }
 
 /** Area unggah struk: banyak foto sekaligus, dibaca AI satu per satu lalu langsung tersimpan */
-function UnggahStruk({ onTersimpan, bulan, keBulan }: { onTersimpan: () => void; bulan: string; keBulan: (b: string) => void }) {
+function UnggahStruk({ buku, onTersimpan, bulan, keBulan }: { buku: Buku; onTersimpan: () => void; bulan: string; keBulan: (b: string) => void }) {
   const [antrean, setAntrean] = useState<Antrean[]>([])
   const [seret, setSeret] = useState(false)
   const kamera = useRef<HTMLInputElement>(null)
@@ -42,7 +42,7 @@ function UnggahStruk({ onTersimpan, bulan, keBulan }: { onTersimpan: () => void;
       try {
         const fd = new FormData()
         fd.append('foto', await kompresFoto(x.file), 'struk.jpg')
-        const hasil = await api.post<Pengeluaran & { kembar_id: number | null }>('/pengeluaran/scan', fd)
+        const hasil = await api.post<Pengeluaran & { kembar_id: number | null }>(`/pengeluaran/scan?buku=${buku}`, fd)
         perbarui(x.kunci, { status: 'selesai', hasil, pesan: '' })
         onTersimpan()
       } catch (e) {
@@ -118,7 +118,7 @@ function UnggahStruk({ onTersimpan, bulan, keBulan }: { onTersimpan: () => void;
                         <button type="button" className="btn-kecil" onClick={() => keBulan(x.hasil!.tanggal.slice(0, 7))}
                           title="Tanggal struk ada di bulan lain, jadi tidak tampil di daftar bulan ini">Lihat {namaBulan(x.hasil.tanggal.slice(0, 7))}</button>
                       )}
-                      <Link className="btn-kecil" to={`/pengeluaran/${x.hasil.id}`}>Cek</Link>
+                      <Link className="btn-kecil" to={`${BUKU[buku].path}/${x.hasil.id}`}>Cek</Link>
                     </>
                   )}
                   {x.status === 'gagal' && <button type="button" className="btn-kecil" onClick={() => ulang(x.kunci)}><Ikon nama="pulihkan" />Coba lagi</button>}
@@ -133,7 +133,8 @@ function UnggahStruk({ onTersimpan, bulan, keBulan }: { onTersimpan: () => void;
   )
 }
 
-export default function PengeluaranPage() {
+export default function PengeluaranPage({ buku }: { buku: Buku }) {
+  const info = BUKU[buku]
   const { bisa, admin } = useAuth()
   // ?bulan=YYYY-MM dari halaman simpan: langsung tampilkan bulan sesuai tanggal struk
   const [param] = useSearchParams()
@@ -141,7 +142,7 @@ export default function PengeluaranPage() {
   const [cari, setCari] = useState('')
   const [kategori, setKategori] = useState('')
   const [hanyaCek, setHanyaCek] = useState(false)
-  const q = new URLSearchParams({ bulan, cari }).toString()
+  const q = new URLSearchParams({ buku, bulan, cari }).toString()
   const { data, error, muat } = useData<Pengeluaran[]>(`/pengeluaran?${q}`)
   const { data: status } = useData<Status>('/pengeluaran/status')
   const { beritahu, konfirmasi } = useNotifikasi()
@@ -178,16 +179,16 @@ export default function PengeluaranPage() {
   return (
     <section>
       <header className="page-head">
-        <h1>Pengeluaran</h1>
+        <h1>{info.judul}</h1>
         <p>Belanja dan pembelian dari struk atau nota. Cukup foto strukmu, AI yang mencatat dan memasukkannya ke rekap.</p>
         <div className="aksi-kepala aksi-sebaris">
-          <DialogEkspor menu="/pengeluaran" judul="rekap pengeluaran" bulanAwal={bulan} />
-          {bisa('pengeluaran.kelola') && <Link to="/pengeluaran/baru" className="btn-kedua"><Ikon nama="tambah" />Isi manual</Link>}
+          <DialogEkspor menu={info.ekspor} judul={`rekap ${info.judul.toLowerCase()}`} bulanAwal={bulan} />
+          {bisa('pengeluaran.kelola') && <Link to={`${info.path}/baru`} className="btn-kedua"><Ikon nama="tambah" />Isi manual</Link>}
         </div>
       </header>
 
       {bisa('pengeluaran.kelola') && status && (status.ai
-        ? <UnggahStruk onTersimpan={muat} bulan={bulan} keBulan={setBulan} />
+        ? <UnggahStruk buku={buku} onTersimpan={muat} bulan={bulan} keBulan={setBulan} />
         : (
           <div className="panel info-ai">
             <Ikon nama="ai" />
@@ -268,7 +269,7 @@ export default function PengeluaranPage() {
                         : x.sumber === 'ai' ? <span className="label-hijau"><Ikon nama="ai" /> AI · dicek</span>
                         : <span className="label-abu">Manual</span>}
                     </td>
-                    <td className="kolom-aksi"><AksiBaris dasar={`/pengeluaran/${x.id}`} nama={`pengeluaran ${x.toko}`} jenis="pengeluaran" onLihat={() => setDilihat(x)} onHapus={() => hapus(x)} /></td>
+                    <td className="kolom-aksi"><AksiBaris dasar={`${info.path}/${x.id}`} nama={`pengeluaran ${x.toko}`} jenis="pengeluaran" onLihat={() => setDilihat(x)} onHapus={() => hapus(x)} /></td>
                   </tr>
                 ))}
               </tbody>

@@ -1,7 +1,7 @@
 // Daftar menu sidebar, dikelompokkan per bagian. Tambah menu baru cukup di sini + route di App.tsx.
 import type { Izin } from './lib/izin'
 
-export type IkonMenu = 'dashboard' | 'invoice' | 'kuitansi' | 'voucher' | 'pengeluaran' | 'template' | 'orang' | 'perisai' | 'riwayat'
+export type IkonMenu = 'dashboard' | 'invoice' | 'kuitansi' | 'voucher' | 'pengeluaran' | 'universal' | 'template' | 'orang' | 'perisai' | 'riwayat'
 /** izin: menu tampil bila pengguna memiliki salah satunya */
 export type MenuItem = { path: string; label: string; ikon: IkonMenu; izin: Izin[] }
 export type GrupMenu = { judul: string; item: MenuItem[] }
@@ -21,6 +21,7 @@ export const menu: GrupMenu[] = [
       { path: '/tukar-voucher', label: 'Tukar Voucher', ikon: 'voucher', izin: ['voucher.lihat'] },
       // Foto struk/nota pembelian dibaca AI lalu masuk rekap
       { path: '/pengeluaran', label: 'Pengeluaran Lion', ikon: 'pengeluaran', izin: ['pengeluaran.lihat'] },
+      { path: '/pengeluaran-universal', label: 'Pengeluaran Universal', ikon: 'universal', izin: ['pengeluaran.lihat'] },
     ],
   },
   {

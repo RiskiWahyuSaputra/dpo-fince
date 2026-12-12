@@ -6,7 +6,7 @@ import { api } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { hariIni, rupiah } from '../lib/format'
 import { useNotifikasi } from '../lib/notifikasi'
-import { KATEGORI, kompresFoto, METODE_BAYAR, type ItemPengeluaran, type Pengeluaran } from '../lib/pengeluaran'
+import { BUKU, KATEGORI_BUKU, kompresFoto, METODE_BAYAR, type Buku, type ItemPengeluaran, type Pengeluaran } from '../lib/pengeluaran'
 import { useData } from '../lib/useData'
 
 type Form = {
@@ -18,12 +18,15 @@ const formKosong = (): Form => ({
   total: 0, catatan: '',
 })
 
-export default function PengeluaranForm() {
+export default function PengeluaranForm({ buku: bukuRute }: { buku: Buku }) {
   const { id } = useParams()
   const nav = useNavigate()
   const { bisa } = useAuth()
   const boleh = bisa('pengeluaran.kelola')
   const { data: lama, error, muat } = useData<Pengeluaran>(id ? `/pengeluaran/${id}` : null)
+  // Data yang sudah ada selalu ikut bukunya sendiri (mis. dibuka dari Riwayat lewat /pengeluaran/:id)
+  const buku: Buku = lama?.buku ?? bukuRute
+  const info = BUKU[buku]
   const [f, setF] = useState<Form>(formKosong)
   const [totalManual, setTotalManual] = useState(false)
   const [versiFoto, setVersiFoto] = useState(0)
@@ -58,13 +61,13 @@ export default function PengeluaranForm() {
     const ok = await aksi.jalankan(async () => {
       if (id) await api.put(`/pengeluaran/${id}`, isi)
       else {
-        await api.post<{ id: number }>('/pengeluaran', isi)
+        await api.post<{ id: number }>('/pengeluaran', { ...isi, buku })
       }
     })
     if (!ok) return
     beritahu(id ? (lama?.perlu_cek ? 'Sudah dicek dan disimpan' : 'Perubahan disimpan') : 'Pengeluaran dicatat', `${f.toko} · ${rupiah(totalTampil)}`)
     if (id) await muat()
-    nav(`/pengeluaran?bulan=${f.tanggal.slice(0, 7)}`) // bulan sesuai tanggal struk, agar datanya langsung terlihat
+    nav(`${info.path}?bulan=${f.tanggal.slice(0, 7)}`) // bulan sesuai tanggal struk, agar datanya langsung terlihat
   }
 
   const gantiFoto = async (file: File | undefined) => {
@@ -83,7 +86,7 @@ export default function PengeluaranForm() {
     if (!ya) return
     if (await aksi.jalankan(() => api.del(`/pengeluaran/${lama.id}`))) {
       beritahu('Pengeluaran dihapus', `${lama.toko} · ${rupiah(lama.total)}`)
-      nav(`/pengeluaran?bulan=${lama.tanggal.slice(0, 7)}`)
+      nav(`${info.path}?bulan=${lama.tanggal.slice(0, 7)}`)
     }
   }
 
@@ -95,8 +98,8 @@ export default function PengeluaranForm() {
   return (
     <section className={id ? undefined : 'halaman-tengah'}>
       <header className="page-head">
-        <Link className="tautan-kembali" to="/pengeluaran"><Ikon nama="kembali" />Pengeluaran</Link>
-        <h1>{!id ? 'Catat pengeluaran' : lama?.perlu_cek ? 'Cek hasil baca AI' : lama?.toko}</h1>
+        <Link className="tautan-kembali" to={info.path}><Ikon nama="kembali" />{info.judul}</Link>
+        <h1>{!id ? `Catat ${info.judul.toLowerCase()}` : lama?.perlu_cek ? 'Cek hasil baca AI' : lama?.toko}</h1>
         <p>{!id ? 'Isi manual untuk pembelian tanpa struk.' : lama?.perlu_cek
           ? 'Cocokkan dengan foto struk, betulkan bila ada yang salah, lalu simpan.'
           : `Dicatat ${lama?.sumber === 'ai' ? 'dari scan struk' : 'manual'}${lama?.dibuat_oleh ? ` oleh ${lama.dibuat_oleh}` : ''}.`}</p>
@@ -136,9 +139,9 @@ export default function PengeluaranForm() {
                 <Field label="Kategori">
                   <select value={f.kategori} onChange={(e) => ubah('kategori', e.target.value)} required>
                     <option value="" disabled>Pilih kategori</option>
-                    {KATEGORI.map((k) => <option key={k} value={k}>{k}</option>)}
+                    {KATEGORI_BUKU[buku].map((k) => <option key={k} value={k}>{k}</option>)}
                     {/* data lama dengan kategori yang sudah tidak ada di daftar tetap bisa disimpan apa adanya */}
-                    {lama && f.kategori === lama.kategori && !(KATEGORI as readonly string[]).includes(lama.kategori) && <option value={lama.kategori}>{lama.kategori}</option>}
+                    {lama && f.kategori === lama.kategori && !KATEGORI_BUKU[buku].includes(lama.kategori) && <option value={lama.kategori}>{lama.kategori}</option>}
                   </select>
                 </Field>
                 <Field label="Cara bayar">

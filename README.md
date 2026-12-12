@@ -38,7 +38,7 @@ Seeder menolak berjalan bila `DB_NAME` bukan `test_*` atau `NODE_ENV=production`
 | Dashboard | Rekap per tahun: total tagihan, dibayar, sisa, uang diterima, grafik dan tabel per bulan, tagihan belum lunas, kuitansi terbaru |
 | Invoice | Tagihan ke mitra, nomor otomatis `001/F/INV/XII/2026`, rincian beberapa baris, status bayar dari kuitansi terkait |
 | Kuitansi | Bukti terima uang, nomor otomatis `001/F/KUI/XII/2026`, bisa diisi otomatis dari invoice |
-| Pengeluaran | Foto struk/nota pembelian, dibaca AI (Groq) lalu langsung masuk rekap per bulan dan per kategori; hasil AI ditandai "Perlu dicek"; bisa isi manual, ekspor Excel/PDF |
+| Pengeluaran Lion / Universal | Dua buku pengeluaran terpisah (Universal punya kategori Listrik & air). Foto struk/nota pembelian, dibaca AI (Groq) lalu langsung masuk rekap per bulan dan per kategori; hasil AI ditandai "Perlu dicek"; bisa isi manual, ekspor Excel/PDF |
 | Template Surat | Data perusahaan, rekening, penanda tangan, kode formulir, gambar kop / tanda tangan / stempel |
 | Pengguna | Tambah pengguna (password dan/atau email Google), pilih peran, nonaktifkan, reset password; keamanan login (logout otomatis, hanya Google) |
 | Hak Akses | Buat peran sendiri dan centang izinnya per menu: lihat, kelola, hapus, pengaturan, riwayat, backup |
@@ -52,7 +52,7 @@ ruang yang diatur di Template Surat → Ruang kop surat (bawaan 55 mm atas, 38 m
 
 ## Scan struk (AI Groq)
 
-Menu Pengeluaran membaca foto struk dengan model vision Groq. Buat API key gratis di
+Menu Pengeluaran Lion dan Pengeluaran Universal membaca foto struk dengan model vision Groq. Buat API key gratis di
 [console.groq.com/keys](https://console.groq.com/keys), lalu isi di `.env` server dan restart aplikasi:
 
 ```

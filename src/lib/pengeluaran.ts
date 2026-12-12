@@ -4,9 +4,21 @@ export const KATEGORI = [
 ] as const
 export const METODE_BAYAR = ['Tunai', 'Transfer', 'QRIS', 'Kartu debit', 'Kartu kredit', 'E-wallet'] as const
 
+/** Dua buku pengeluaran yang datanya terpisah; API sama, dibedakan kolom buku */
+export const BUKU = {
+  lion: { judul: 'Pengeluaran Lion', pendek: 'Lion', path: '/pengeluaran', ekspor: '/pengeluaran', ikon: 'pengeluaran' },
+  universal: { judul: 'Pengeluaran Universal', pendek: 'Universal', path: '/pengeluaran-universal', ekspor: '/pengeluaran-universal', ikon: 'universal' },
+} as const
+export type Buku = keyof typeof BUKU
+/** Kategori per buku: samakan dengan KATEGORI_BUKU di server/lib/bacaStruk.ts */
+export const KATEGORI_BUKU: Record<Buku, readonly string[]> = {
+  lion: KATEGORI,
+  universal: [...KATEGORI.filter((k) => k !== 'Lainnya'), 'Listrik & air', 'Lainnya'],
+}
+
 export type ItemPengeluaran = { nama: string; jumlah: number }
 export type Pengeluaran = {
-  id: number; tanggal: string; toko: string; kategori: string; metode_bayar: string
+  id: number; buku: Buku; tanggal: string; toko: string; kategori: string; metode_bayar: string
   item: ItemPengeluaran[]; diskon: number; pajak: number; total: number; catatan: string
   sumber: 'ai' | 'manual'; perlu_cek: boolean; catatan_ai: string; dibuat_oleh: string; dibuat_pada: string; ada_foto: boolean
 }
@@ -14,7 +26,7 @@ export type Pengeluaran = {
 /** Warna tetap per kategori (dipakai di label dan grafik); kategori lama di luar daftar dapat warna dari namanya */
 export const WARNA_KATEGORI: Record<string, string> = {
   'Bahan & perlengkapan': '#435ebe', 'Operasional kantor': '#57caeb', Konsumsi: '#ff7976',
-  'Transportasi & BBM': '#f0a54a', 'Perawatan & perbaikan': '#b07ad6', Lainnya: '#8a94a6',
+  'Transportasi & BBM': '#f0a54a', 'Perawatan & perbaikan': '#b07ad6', 'Listrik & air': '#2bb3a3', Lainnya: '#8a94a6',
 }
 export function warnaKategori(k: string): string {
   if (WARNA_KATEGORI[k]) return WARNA_KATEGORI[k]

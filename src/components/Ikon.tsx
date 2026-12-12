@@ -43,6 +43,7 @@ const KELAS = {
   bayar: 'bi-cash-coin',
   kalender: 'bi-calendar-event',
   pengeluaran: 'bi-bag-check-fill',
+  universal: 'bi-basket2-fill',
   kamera: 'bi-camera-fill',
   ai: 'bi-stars',
   gambar: 'bi-image',

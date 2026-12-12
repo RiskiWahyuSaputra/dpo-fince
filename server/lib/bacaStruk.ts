@@ -7,6 +7,16 @@ import { HttpError } from './http.ts'
 export const KATEGORI = [
   'Bahan & perlengkapan', 'Operasional kantor', 'Konsumsi', 'Transportasi & BBM', 'Perawatan & perbaikan', 'Lainnya',
 ] as const
+/** Dua buku pengeluaran yang dipisah datanya */
+export const BUKU = { lion: 'Lion', universal: 'Universal' } as const
+export type Buku = keyof typeof BUKU
+/** Kategori per buku: Universal punya tambahan Listrik & air */
+export const KATEGORI_BUKU: Record<Buku, readonly string[]> = {
+  lion: KATEGORI,
+  universal: [...KATEGORI.filter((k) => k !== 'Lainnya'), 'Listrik & air', 'Lainnya'],
+}
+export const bukuValid = (v: unknown): Buku | null => (v === 'lion' || v === 'universal' ? v : null)
+
 export const METODE_BAYAR = ['Tunai', 'Transfer', 'QRIS', 'Kartu debit', 'Kartu kredit', 'E-wallet'] as const
 
 const MODEL_BAWAAN = 'qwen/qwen3.8-27b,meta-llama/llama-4-scout-17b-16e-instruct'

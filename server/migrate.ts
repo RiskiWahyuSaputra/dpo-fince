@@ -28,6 +28,9 @@ const [[pStaf]] = await conn.query<mysql.RowDataPacket[]>("SELECT id FROM peran 
 await conn.query('ALTER TABLE pengguna ADD COLUMN IF NOT EXISTS email VARCHAR(150) NULL UNIQUE AFTER nama')
 await conn.query('ALTER TABLE pengguna ADD COLUMN IF NOT EXISTS peran_id INT NULL AFTER password_hash')
 await conn.query('ALTER TABLE pengguna ADD COLUMN IF NOT EXISTS aktif TINYINT(1) NOT NULL DEFAULT 1 AFTER peran_id')
+// Dua buku pengeluaran (Lion & Universal); data lama masuk buku Lion
+await conn.query("ALTER TABLE pengeluaran ADD COLUMN IF NOT EXISTS buku VARCHAR(20) NOT NULL DEFAULT 'lion' AFTER id")
+await conn.query('CREATE INDEX IF NOT EXISTS buku ON pengeluaran (buku, tanggal)')
 // Kolom lama "peran" (teks admin/staf) dipindah ke peran_id lalu dihapus
 const [kolomPeran] = await conn.query<mysql.RowDataPacket[]>(
   `SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'pengguna' AND COLUMN_NAME = 'peran'`, [config.database])

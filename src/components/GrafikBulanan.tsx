@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { rupiah } from '../lib/format'
 
 export type BarisBulan = { bulan: number; tagihan: number; diterima: number; jumlah_invoice: number; jumlah_kuitansi: number }
-type Kelas = 'seri-1' | 'seri-2' | 'seri-3'
+type Kelas = 'seri-1' | 'seri-2' | 'seri-3' | 'seri-4'
 export type Seri<T> = { kunci: keyof T & string; label: string; pendek: string; kelas: Kelas }
 
 const SERI_BAWAAN: Seri<BarisBulan>[] = [

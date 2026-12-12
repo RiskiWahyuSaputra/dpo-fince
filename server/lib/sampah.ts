@@ -32,7 +32,7 @@ const ambil = async (c: PoolConnection, sql: string, p: unknown[]) => (await c.q
 
 function ringkas(jenis: JenisSampah, b: Baris) {
   if (jenis === 'tukar_voucher') return `${b.nama} · ${b.bank} · ${rupiah(Number(b.jumlah))}`
-  if (jenis === 'pengeluaran') return `${b.toko} · ${b.kategori} · ${rupiah(Number(b.total))}`
+  if (jenis === 'pengeluaran') return `${b.buku === 'universal' ? 'Universal' : 'Lion'}: ${b.toko} · ${b.kategori} · ${rupiah(Number(b.total))}`
   if (jenis === 'kuitansi') return `${b.nomor} · ${b.nama} · ${rupiah(Number(b.jumlah))}`
   return `${b.nomor} · ${b.sapaan ? `${b.sapaan} ` : ''}${b.nama}`
 }
