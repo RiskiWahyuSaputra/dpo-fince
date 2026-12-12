@@ -96,6 +96,8 @@ rekapRouter.get('/rekap', butuh('dashboard.lihat'), h(async (req) => {
       pengeluaran_lion: pgJumlah((x) => x.buku === 'lion', 'total'),
       jumlah_pengeluaran_universal: pgJumlah((x) => x.buku === 'universal', 'jumlah'),
       pengeluaran_universal: pgJumlah((x) => x.buku === 'universal', 'total'),
+      perlu_cek_lion: pgJumlah((x) => x.buku === 'lion', 'cek'),
+      perlu_cek_universal: pgJumlah((x) => x.buku === 'universal', 'cek'),
       kuitansi_lepas: kuitansiBulan.reduce((s, x) => s + angka(x.jumlah) - angka(x.terkait), 0),
     },
     bulanan,
@@ -124,7 +126,7 @@ rekapRouter.get('/rekap', butuh('dashboard.lihat'), h(async (req) => {
   }
   if (!punya(req, 'pengeluaran.lihat')) {
     Object.assign(r, { jumlah_pengeluaran: 0, pengeluaran: 0, pengeluaran_perlu_cek: 0,
-      jumlah_pengeluaran_lion: 0, pengeluaran_lion: 0, jumlah_pengeluaran_universal: 0, pengeluaran_universal: 0 })
+      jumlah_pengeluaran_lion: 0, pengeluaran_lion: 0, jumlah_pengeluaran_universal: 0, pengeluaran_universal: 0, perlu_cek_lion: 0, perlu_cek_universal: 0 })
     hasil.pengeluaran_kategori = []
     hasil.pengeluaran_terbaru = []
     hasil.bulanan.forEach((b) => Object.assign(b, { jumlah_pengeluaran: 0, pengeluaran: 0, pengeluaran_lion: 0, pengeluaran_universal: 0 }))

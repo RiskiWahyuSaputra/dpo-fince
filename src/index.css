@@ -1267,3 +1267,4 @@ html.tema-berganti, html.tema-berganti * {
 .bagian-tautan { display: flex; gap: 18px; flex-wrap: wrap; }
 .saring-buku { margin: 0; }
 .saring-buku .chip { padding: 4px 12px; font-size: 0.82rem; }
+.saldo-per-buku { display: flex; gap: 6px 18px; flex-wrap: wrap; justify-content: flex-end; }

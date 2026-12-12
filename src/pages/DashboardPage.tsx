@@ -79,7 +79,7 @@ type Rekap = {
     jumlah_kuitansi: number; diterima: number; kuitansi_lepas: number
     jumlah_voucher: number; laba_voucher: number; saldo_voucher: number; ditransfer_voucher: number
     jumlah_pengeluaran: number; pengeluaran: number; pengeluaran_perlu_cek: number
-    jumlah_pengeluaran_lion: number; pengeluaran_lion: number; jumlah_pengeluaran_universal: number; pengeluaran_universal: number
+    jumlah_pengeluaran_lion: number; pengeluaran_lion: number; jumlah_pengeluaran_universal: number; pengeluaran_universal: number; perlu_cek_lion: number; perlu_cek_universal: number
   }
   bulanan: (BarisBulan & { jumlah_voucher: number; laba_voucher: number; jumlah_pengeluaran: number; pengeluaran: number; pengeluaran_lion: number; pengeluaran_universal: number })[]
   pengeluaran_kategori: { buku: Buku; kategori: string; jumlah: number; total: number }[]
@@ -103,13 +103,13 @@ const SERI_KELUAR: Seri<BarisRekap>[] = [
   { kunci: 'pengeluaran_universal', label: 'Pengeluaran Universal', pendek: 'Universal', kelas: 'seri-4' },
 ]
 
-/** Donat kategori dengan pilihan buku: semua, Lion, atau Universal */
+/** Donat kategori per buku (Lion atau Universal, tidak digabung) */
 function KategoriPerBuku({ data, tahun }: { data: Rekap['pengeluaran_kategori']; tahun: number }) {
-  const [pilih, setPilih] = useState<'semua' | Buku>('semua')
+  const [pilih, setPilih] = useState<Buku>('lion')
   const isi = useMemo(() => {
     const peta = new Map<string, { kategori: string; jumlah: number; total: number }>()
     for (const x of data) {
-      if (pilih !== 'semua' && x.buku !== pilih) continue
+      if (x.buku !== pilih) continue
       const v = peta.get(x.kategori) ?? { kategori: x.kategori, jumlah: 0, total: 0 }
       peta.set(x.kategori, { ...v, jumlah: v.jumlah + x.jumlah, total: v.total + x.total })
     }
@@ -120,10 +120,8 @@ function KategoriPerBuku({ data, tahun }: { data: Rekap['pengeluaran_kategori'];
       <div className="judul-baris">
         <h2 className="judul-panel">Pengeluaran per kategori {tahun}</h2>
         <div className="saring-status saring-buku" role="group" aria-label="Pilih buku pengeluaran">
-          {(['semua', 'lion', 'universal'] as const).map((b) => (
-            <button key={b} type="button" className="chip" aria-pressed={pilih === b} onClick={() => setPilih(b)}>
-              {b === 'semua' ? 'Semua' : BUKU[b].pendek}
-            </button>
+          {(['lion', 'universal'] as const).map((b) => (
+            <button key={b} type="button" className="chip" aria-pressed={pilih === b} onClick={() => setPilih(b)}>{BUKU[b].pendek}</button>
           ))}
         </div>
       </div>
@@ -206,8 +204,8 @@ export default function DashboardPage() {
       <div className="stat-grid">
         <KartuStat ikon="pengeluaran" warna="merah" label={`Lion · ${r?.jumlah_pengeluaran_lion ?? 0} struk`} nilai={rupiah(r?.pengeluaran_lion ?? 0)} />
         <KartuStat ikon="universal" warna="ungu" label={`Universal · ${r?.jumlah_pengeluaran_universal ?? 0} struk`} nilai={rupiah(r?.pengeluaran_universal ?? 0)} />
-        <KartuStat ikon="dompet" warna="biru" label={`Total · ${r?.jumlah_pengeluaran ?? 0} struk`} nilai={rupiah(r?.pengeluaran ?? 0)} />
-        <KartuStat ikon="peringatan" warna="hijau" label="Perlu dicek" nilai={`${r?.pengeluaran_perlu_cek ?? 0} struk`} />
+        <KartuStat ikon="peringatan" warna="biru" label="Lion · perlu dicek" nilai={`${r?.perlu_cek_lion ?? 0} struk`} />
+        <KartuStat ikon="peringatan" warna="hijau" label="Universal · perlu dicek" nilai={`${r?.perlu_cek_universal ?? 0} struk`} />
       </div>
       </>}
 
@@ -275,14 +273,21 @@ export default function DashboardPage() {
           <div className="judul-baris">
             <h2 className="judul-panel">{lihatKw ? 'Uang masuk dan pengeluaran per bulan' : 'Pengeluaran per bulan'}</h2>
             {lihatKw && r && (
-              <span className={r.diterima - r.pengeluaran >= 0 ? 'saldo-bersih plus' : 'saldo-bersih minus'}>
-                Selisih {tahun}: <strong>{r.diterima - r.pengeluaran < 0 ? '−' : ''}{rupiah(Math.abs(r.diterima - r.pengeluaran))}</strong>
+              <span className="saldo-per-buku">
+                {(['lion', 'universal'] as const).map((b) => {
+                  const sisa = r.diterima - r[`pengeluaran_${b}`]
+                  return (
+                    <span key={b} className={sisa >= 0 ? 'saldo-bersih plus' : 'saldo-bersih minus'}>
+                      Masuk − {BUKU[b].pendek}: <strong>{sisa < 0 ? '−' : ''}{rupiah(Math.abs(sisa))}</strong>
+                    </span>
+                  )
+                })}
               </span>
             )}
           </div>
           {data && <GrafikBulanan data={data.bulanan} seri={lihatKw ? [SERI_MASUK, ...SERI_KELUAR] : SERI_KELUAR}
             judul="Grafik uang masuk dan pengeluaran per bulan" kosong="Belum ada uang masuk atau pengeluaran di tahun ini."
-            ket={(b) => [lihatKw && `${b.jumlah_kuitansi} kuitansi`, `${b.jumlah_pengeluaran} struk`, lihatKw && `selisih ${b.diterima - b.pengeluaran < 0 ? '−' : ''}${rupiah(Math.abs(b.diterima - b.pengeluaran))}`].filter(Boolean).join(' · ')} />}
+            ket={(b) => (lihatKw ? `${b.jumlah_kuitansi} kuitansi` : '')} />}
         </section>}
 
         {lihatPg && data && <KategoriPerBuku data={data.pengeluaran_kategori} tahun={tahun} />}

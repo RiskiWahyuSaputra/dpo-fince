@@ -199,7 +199,7 @@ export default function PengeluaranPage({ buku }: { buku: Buku }) {
         ))}
 
       <div className="stat-grid">
-        <KartuStat ikon="pengeluaran" warna="merah" label={`Total pengeluaran · ${data?.length ?? 0} struk`} nilai={rupiah(total)} />
+        <KartuStat ikon="pengeluaran" warna="merah" label={`Total ${info.judul.toLowerCase()} · ${data?.length ?? 0} struk`} nilai={rupiah(total)} />
         <KartuStat ikon="dompet" warna="ungu" label="Rata-rata per struk" nilai={rupiah(data?.length ? Math.round(total / data.length) : 0)} />
         <KartuStat ikon="laba" warna="biru" label={perKategori[0] ? `Terbesar · ${perKategori[0].kategori}` : 'Kategori terbesar'} nilai={rupiah(perKategori[0]?.total ?? 0)} />
         <KartuStat ikon="peringatan" warna="hijau" label="Perlu dicek" nilai={`${perluCek} struk`} />
