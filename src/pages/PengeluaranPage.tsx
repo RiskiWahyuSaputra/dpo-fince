@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState, type DragEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import DetailPengeluaran from '../components/DetailPengeluaran'
 import DialogEkspor from '../components/DialogEkspor'
 import Ikon from '../components/Ikon'
 import Paginasi from '../components/Paginasi'
@@ -145,6 +146,7 @@ export default function PengeluaranPage() {
   const { data: status } = useData<Status>('/pengeluaran/status')
   const { beritahu, konfirmasi } = useNotifikasi()
   const [gagal, setGagal] = useState('')
+  const [dilihat, setDilihat] = useState<Pengeluaran | null>(null)
 
   const perKategori = useMemo(() => {
     const peta = new Map<string, { n: number; total: number }>()
@@ -165,6 +167,7 @@ export default function PengeluaranPage() {
     setGagal('')
     try {
       await api.del(`/pengeluaran/${x.id}`)
+      setDilihat(null)
       beritahu('Pengeluaran dihapus', `${x.toko} · ${rupiah(x.total)}`)
       await muat()
     } catch (e) { setGagal((e as Error).message) }
@@ -252,7 +255,7 @@ export default function PengeluaranPage() {
                           ? <img className="pg-mini" src={`/api/pengeluaran/${x.id}/foto`} alt="" loading="lazy" />
                           : <span className="pg-mini pg-mini-kosong"><Ikon nama="pengeluaran" /></span>}
                         <span>
-                          <Link className="tautan" to={`/pengeluaran/${x.id}`}>{x.toko}</Link>
+                          <button type="button" className="tautan tombol-tautan" onClick={() => setDilihat(x)}>{x.toko}</button>
                           <div className="sub">{x.item.slice(0, 3).map((i) => i.nama).join(', ')}{x.item.length > 3 ? ` +${x.item.length - 3} lagi` : ''}{x.metode_bayar ? ` · ${x.metode_bayar}` : ''}</div>
                         </span>
                       </span>
@@ -265,7 +268,7 @@ export default function PengeluaranPage() {
                         : x.sumber === 'ai' ? <span className="label-hijau"><Ikon nama="ai" /> AI · dicek</span>
                         : <span className="label-abu">Manual</span>}
                     </td>
-                    <td className="kolom-aksi"><AksiBaris dasar={`/pengeluaran/${x.id}`} nama={`pengeluaran ${x.toko}`} jenis="pengeluaran" onHapus={() => hapus(x)} /></td>
+                    <td className="kolom-aksi"><AksiBaris dasar={`/pengeluaran/${x.id}`} nama={`pengeluaran ${x.toko}`} jenis="pengeluaran" onLihat={() => setDilihat(x)} onHapus={() => hapus(x)} /></td>
                   </tr>
                 ))}
               </tbody>
@@ -274,6 +277,7 @@ export default function PengeluaranPage() {
         )}
         <Paginasi p={pag} satuan="struk" />
       </div>
+      <DetailPengeluaran p={dilihat} onTutup={() => setDilihat(null)} onHapus={hapus} />
     </section>
   )
 }
