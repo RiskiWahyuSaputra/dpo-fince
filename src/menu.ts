@@ -20,7 +20,7 @@ export const menu: GrupMenu[] = [
     item: [
       { path: '/tukar-voucher', label: 'Tukar Voucher', ikon: 'voucher', izin: ['voucher.lihat'] },
       // Foto struk/nota pembelian dibaca AI lalu masuk rekap
-      { path: '/pengeluaran', label: 'Pengeluaran', ikon: 'pengeluaran', izin: ['pengeluaran.lihat'] },
+      { path: '/pengeluaran', label: 'Pengeluaran Lion', ikon: 'pengeluaran', izin: ['pengeluaran.lihat'] },
     ],
   },
   {
