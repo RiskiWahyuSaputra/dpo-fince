@@ -1,12 +1,12 @@
 import { useMemo, useRef, useState, type DragEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import DialogEkspor from '../components/DialogEkspor'
 import Ikon from '../components/Ikon'
 import Paginasi from '../components/Paginasi'
 import { AksiBaris, Field, KartuStat, Kosong } from '../components/ui'
 import { api } from '../lib/api'
 import { useAuth } from '../lib/auth'
-import { bulanIni, rupiah, tanggalPendek } from '../lib/format'
+import { bulanIni, namaBulan, rupiah, tanggalPendek } from '../lib/format'
 import { useNotifikasi } from '../lib/notifikasi'
 import { usePaginasi } from '../lib/paginasi'
 import { kompresFoto, warnaKategori, type Pengeluaran } from '../lib/pengeluaran'
@@ -19,7 +19,7 @@ type Antrean = {
 }
 
 /** Area unggah struk: banyak foto sekaligus, dibaca AI satu per satu lalu langsung tersimpan */
-function UnggahStruk({ onTersimpan }: { onTersimpan: () => void }) {
+function UnggahStruk({ onTersimpan, bulan, keBulan }: { onTersimpan: () => void; bulan: string; keBulan: (b: string) => void }) {
   const [antrean, setAntrean] = useState<Antrean[]>([])
   const [seret, setSeret] = useState(false)
   const kamera = useRef<HTMLInputElement>(null)
@@ -113,6 +113,10 @@ function UnggahStruk({ onTersimpan }: { onTersimpan: () => void }) {
                   {x.status === 'selesai' && x.hasil && (
                     <>
                       <strong>{rupiah(x.hasil.total)}</strong>
+                      {bulan && x.hasil.tanggal.slice(0, 7) !== bulan && (
+                        <button type="button" className="btn-kecil" onClick={() => keBulan(x.hasil!.tanggal.slice(0, 7))}
+                          title="Tanggal struk ada di bulan lain, jadi tidak tampil di daftar bulan ini">Lihat {namaBulan(x.hasil.tanggal.slice(0, 7))}</button>
+                      )}
                       <Link className="btn-kecil" to={`/pengeluaran/${x.hasil.id}`}>Cek</Link>
                     </>
                   )}
@@ -130,7 +134,9 @@ function UnggahStruk({ onTersimpan }: { onTersimpan: () => void }) {
 
 export default function PengeluaranPage() {
   const { bisa, admin } = useAuth()
-  const [bulan, setBulan] = useState(bulanIni)
+  // ?bulan=YYYY-MM dari halaman simpan: langsung tampilkan bulan sesuai tanggal struk
+  const [param] = useSearchParams()
+  const [bulan, setBulan] = useState(() => param.get('bulan') ?? bulanIni())
   const [cari, setCari] = useState('')
   const [kategori, setKategori] = useState('')
   const [hanyaCek, setHanyaCek] = useState(false)
@@ -178,7 +184,7 @@ export default function PengeluaranPage() {
       </header>
 
       {bisa('pengeluaran.kelola') && status && (status.ai
-        ? <UnggahStruk onTersimpan={muat} />
+        ? <UnggahStruk onTersimpan={muat} bulan={bulan} keBulan={setBulan} />
         : (
           <div className="panel info-ai">
             <Ikon nama="ai" />

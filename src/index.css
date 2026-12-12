@@ -1196,7 +1196,7 @@ html.tema-berganti, html.tema-berganti * {
 .info-cek { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; margin-bottom: 20px; border-radius: var(--radius-kecil); background: var(--peringatan-soft); color: var(--peringatan-text); line-height: 1.5; }
 .info-cek .ikon { font-size: 1.2rem; margin-top: 1px; }
 .pengeluaran-grid { display: grid; grid-template-columns: minmax(260px, 360px) minmax(0, 1fr); gap: 24px; align-items: start; }
-.pengeluaran-grid.tanpa-foto { grid-template-columns: minmax(0, 860px); }
+.pengeluaran-grid.tanpa-foto { grid-template-columns: minmax(0, 1fr); }
 .foto-struk { position: sticky; top: 24px; display: grid; gap: 14px; }
 .foto-struk img { width: 100%; max-height: 70vh; object-fit: contain; border-radius: 8px; background: var(--line-soft); display: block; cursor: zoom-in; }
 .foto-kosong { display: grid; place-items: center; gap: 8px; padding: 40px 12px; border: 2px dashed var(--line); border-radius: 8px; color: var(--muted); }

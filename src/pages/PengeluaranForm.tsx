@@ -39,7 +39,9 @@ export default function PengeluaranForm() {
       tanggal: lama.tanggal, toko: lama.toko, kategori: lama.kategori, metode_bayar: lama.metode_bayar,
       item: lama.item.map((x) => ({ nama: x.nama, jumlah: x.jumlah })), total: lama.total, catatan: lama.catatan,
     })
-    setTotalManual(true) // total dari struk dipertahankan; tidak dihitung ulang kecuali diminta
+    // Total ikut rincian bila selama ini memang sama; bila beda (mis. ada diskon di struk), total dari struk dipertahankan
+    const jumlahRincian = lama.item.reduce((s, x) => s + Number(x.jumlah), 0)
+    setTotalManual(!lama.item.length || jumlahRincian !== Number(lama.total))
   }, [lama])
 
   const subtotal = f.item.reduce((s, x) => s + x.jumlah, 0)
@@ -58,13 +60,13 @@ export default function PengeluaranForm() {
     const ok = await aksi.jalankan(async () => {
       if (id) await api.put(`/pengeluaran/${id}`, isi)
       else {
-        const r = await api.post<{ id: number }>('/pengeluaran', isi)
-        nav(`/pengeluaran/${r.id}`, { replace: true })
+        await api.post<{ id: number }>('/pengeluaran', isi)
       }
     })
     if (!ok) return
     beritahu(id ? (lama?.perlu_cek ? 'Sudah dicek dan disimpan' : 'Perubahan disimpan') : 'Pengeluaran dicatat', `${f.toko} · ${rupiah(totalTampil)}`)
-    if (id) { await muat(); nav('/pengeluaran') }
+    if (id) await muat()
+    nav(`/pengeluaran?bulan=${f.tanggal.slice(0, 7)}`) // bulan sesuai tanggal struk, agar datanya langsung terlihat
   }
 
   const gantiFoto = async (file: File | undefined) => {
@@ -83,7 +85,7 @@ export default function PengeluaranForm() {
     if (!ya) return
     if (await aksi.jalankan(() => api.del(`/pengeluaran/${lama.id}`))) {
       beritahu('Pengeluaran dihapus', `${lama.toko} · ${rupiah(lama.total)}`)
-      nav('/pengeluaran')
+      nav(`/pengeluaran?bulan=${lama.tanggal.slice(0, 7)}`)
     }
   }
 
@@ -93,7 +95,7 @@ export default function PengeluaranForm() {
   const urlFoto = id && lama?.ada_foto ? `/api/pengeluaran/${id}/foto${versiFoto ? `?v=${versiFoto}` : ''}` : ''
 
   return (
-    <section>
+    <section className={id ? undefined : 'halaman-tengah'}>
       <header className="page-head">
         <Link className="tautan-kembali" to="/pengeluaran"><Ikon nama="kembali" />Pengeluaran</Link>
         <h1>{!id ? 'Catat pengeluaran' : lama?.perlu_cek ? 'Cek hasil baca AI' : lama?.toko}</h1>
