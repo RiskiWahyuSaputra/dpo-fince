@@ -11,7 +11,7 @@ import { butuh } from './auth.ts'
 export const voucherRouter = Router()
 
 /** Pilihan admin fee (%). Samakan dengan ADMIN_FEE_VOUCHER di src/lib/format.ts */
-export const ADMIN_FEE_VOUCHER = [1, 2]
+export const ADMIN_FEE_VOUCHER = [1, 2, 5]
 
 const teks = (maks: number) => z.string().trim().max(maks)
 

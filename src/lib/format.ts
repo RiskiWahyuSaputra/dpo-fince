@@ -85,7 +85,7 @@ export function formatNomor(urut: number, tanggal: string, jenis: 'INV' | 'KUI')
 }
 
 /** Pilihan admin fee tukar voucher (%). Samakan dengan ADMIN_FEE_VOUCHER di server/routes/voucher.ts */
-export const ADMIN_FEE_VOUCHER = [1, 2]
+export const ADMIN_FEE_VOUCHER = [1, 2, 5]
 
 /** Laba tukar voucher = jumlah x admin fee (dibulatkan seperti di server) */
 export function labaVoucher(jumlah: number, feePersen: number): number {
