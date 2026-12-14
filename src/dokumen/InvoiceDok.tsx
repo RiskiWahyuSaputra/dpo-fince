@@ -130,7 +130,6 @@ export default function InvoiceDok({ d, set }: { d: DataInvoice; set: Pengaturan
         <div className="ttd-nama-garis">{set.penandatangan_nama}</div>
         <div>{set.penandatangan_jabatan}</div>
       </div>
-      {set.kode_formulir_invoice && <div className="inv-kode">{set.kode_formulir_invoice}</div>}
     </Kertas>
   )
 }

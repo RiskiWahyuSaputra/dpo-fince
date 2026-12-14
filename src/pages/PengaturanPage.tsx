@@ -41,13 +41,6 @@ const BAGIAN: Bagian[] = [
     ],
   },
   {
-    judul: 'Kode formulir',
-    ket: 'Nomor dokumen dibuat otomatis: 001/F/INV/XII/2026 dan 001/F/KUI/XII/2026.',
-    isian: [
-      { k: 'kode_formulir_invoice', label: 'Kode formulir invoice', contoh: 'F-CRC/FAT/001', bantuan: 'Di pojok kanan bawah invoice.' },
-    ],
-  },
-  {
     judul: 'Ruang kop surat',
     ket: 'Jarak isi dokumen dari tepi kertas (mm) agar tidak menimpa header dan footer kop. Sesuaikan bila kop diganti.',
     isian: [

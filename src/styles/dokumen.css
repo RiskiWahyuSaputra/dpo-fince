@@ -66,7 +66,6 @@
 .inv-rekening li { padding-left: 0; }
 .inv-ttd { width: 70mm; margin: 6mm 0 0 auto; text-align: center; line-height: 14.6pt; break-inside: avoid; }
 .inv-ttd > div:first-child { line-height: 18pt; }
-.inv-kode { position: absolute; right: var(--kop-samping, 25mm); bottom: calc(var(--kop-bawah, 38mm) - 4mm); font-size: 10pt; line-height: 1; z-index: 1; }
 
 /* Kuitansi: Arial 12 pt (ukuran dari kuitansi contoh) */
 .dok-kuitansi { font-family: 'Arimo', 'Arial', sans-serif; font-size: 12pt; line-height: 1.2; }
@@ -118,7 +117,6 @@
   .kertas { box-shadow: none; margin: 0; transform: none !important; min-height: 0; overflow: visible; }
   .pratinjau { height: auto !important; overflow: visible !important; }
   .kop-latar { position: fixed; }
-  .inv-kode { position: fixed; }
 }
 
 /* Teks panjang tanpa spasi (mis. nomor atau ketikan acak) dipatahkan agar tidak keluar kolom */
