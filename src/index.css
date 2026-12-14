@@ -1351,66 +1351,44 @@ html.tema-berganti, html.tema-berganti * {
 .stat { transition: transform 0.2s ease, box-shadow 0.2s ease; }
 .stat:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgb(37 57 111 / 0.12); }
 
-/* ---------- Popup sambutan setelah masuk ---------- */
+/* ---------- Sambutan setelah masuk: notifikasi kecil pojok kanan atas ---------- */
 .sambutan {
-  border: 0; padding: 0; border-radius: 1.25rem; background: var(--panel); color: var(--text); overflow: hidden;
-  width: min(400px, calc(100vw - 32px)); box-shadow: 0 30px 80px rgb(20 30 70 / 0.35);
+  position: fixed; top: 18px; right: 20px; z-index: 60; overflow: hidden;
+  display: flex; align-items: center; gap: 12px; width: min(380px, calc(100vw - 32px));
+  padding: 12px 10px 14px 12px; border-radius: var(--radius); background: var(--panel); color: var(--heading);
+  border: 1px solid var(--line); box-shadow: 0 12px 32px rgb(37 57 111 / 0.18), 0 2px 6px rgb(37 57 111 / 0.06);
+  animation: sambutan-masuk 0.5s cubic-bezier(0.2, 1.2, 0.3, 1);
 }
-.sambutan[open] { animation: sambutan-masuk 0.55s cubic-bezier(0.2, 1.2, 0.3, 1); }
-.sambutan.keluar { animation: sambutan-keluar 0.26s ease-in forwards; }
-.sambutan::backdrop { background: var(--tirai); backdrop-filter: blur(4px); animation: tirai-masuk 0.4s ease; }
-.sambutan.keluar::backdrop { animation: tirai-keluar 0.26s ease forwards; }
-.sambutan-isi { position: relative; display: grid; justify-items: center; text-align: center; gap: 6px; padding: 34px 28px 28px; }
-.sambutan-isi::before {
-  content: ''; position: absolute; inset: 0 0 auto; height: 120px; z-index: 0;
-  background: linear-gradient(135deg, var(--primary), #6c84e0 55%, #2fae84);
-}
-.sambutan-isi > * { position: relative; z-index: 1; }
-.sambutan-logo {
-  width: 96px; height: 96px; border-radius: 50%; background: var(--panel); display: grid; place-items: center; margin: 22px 0 8px;
-  box-shadow: 0 0 0 6px var(--panel), 0 12px 28px rgb(20 30 70 / 0.25); position: relative;
-  animation: logo-masuk 0.7s 0.1s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
-}
-.sambutan-logo::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 3px solid var(--sukses); opacity: 0; animation: denyut 1.6s 0.6s ease-out 2; }
+.sambutan.keluar { animation: sambutan-keluar 0.3s ease-in forwards; }
+.sambutan-logo { position: relative; flex-shrink: 0; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--primary-soft); animation: ikon-pop 0.5s 0.15s cubic-bezier(0.3, 1.5, 0.5, 1) backwards; }
 .sambutan-cek {
-  position: absolute; right: -2px; bottom: 2px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
-  background: var(--sukses); color: #fff; font-size: 1rem; box-shadow: 0 0 0 3px var(--panel);
-  animation: ikon-pop 0.5s 0.55s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+  position: absolute; right: -3px; bottom: -3px; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--sukses); color: #fff; font-size: 0.7rem; box-shadow: 0 0 0 2px var(--panel);
+  animation: ikon-pop 0.45s 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
 }
-.sambutan-kecil { margin: 0; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sukses-text); animation: muncul 0.4s 0.35s backwards; }
-.sambutan h2 { font-size: 1.45rem; animation: muncul 0.45s 0.45s backwards; }
-.sambutan-ket { margin: 0 0 16px; color: var(--muted); font-size: 0.92rem; animation: muncul 0.45s 0.55s backwards; }
-.sambutan-tombol { justify-content: center; width: 100%; animation: muncul 0.45s 0.65s backwards; }
-.sambutan-waktu { position: absolute !important; left: 0; bottom: 0; height: 4px; width: 100%; background: linear-gradient(90deg, var(--primary), #2fae84); transform-origin: left; animation: notif-waktu var(--lama, 4s) linear forwards; }
-/* Taburan titik warna di belakang logo */
-.sambutan-hias { position: absolute !important; inset: 0; pointer-events: none; overflow: hidden; z-index: 2 !important; }
-.sambutan-hias i {
-  position: absolute; top: 110px; left: 50%; width: 8px; height: 8px; border-radius: 2px; opacity: 0;
-  background: hsl(calc(var(--i) * 47deg + 200deg) 75% 60%);
-  animation: tabur 1.3s calc(0.45s + var(--i) * 25ms) cubic-bezier(0.1, 0.7, 0.3, 1) forwards;
-  --sudut: calc(var(--i) * 25.7deg - 170deg);
-}
-.sambutan-hias i:nth-child(3n) { border-radius: 50%; width: 6px; height: 6px; }
-.sambutan-hias i:nth-child(4n) { width: 4px; height: 12px; }
-@keyframes tabur {
-  0% { opacity: 1; transform: translate(-50%, 0) rotate(0) scale(0.4); }
-  100% { opacity: 0; transform: translate(calc(-50% + cos(var(--sudut)) * 170px), calc(sin(var(--sudut)) * 120px + 60px)) rotate(540deg) scale(1); }
-}
-@keyframes sambutan-masuk { from { opacity: 0; transform: translateY(24px) scale(0.9); } }
-@keyframes sambutan-keluar { to { opacity: 0; transform: translateY(10px) scale(0.96); } }
-@keyframes tirai-masuk { from { opacity: 0; } }
-@keyframes tirai-keluar { to { opacity: 0; } }
-@keyframes logo-masuk { from { opacity: 0; transform: scale(0.3) rotate(-30deg); } }
-@keyframes denyut { 0% { opacity: 0.8; transform: scale(1); } 100% { opacity: 0; transform: scale(1.35); } }
+.sambutan-teks { flex: 1; min-width: 0; display: grid; gap: 2px; line-height: 1.3; }
+.sambutan-teks strong { font-size: 0.98rem; }
+.sambutan-teks small { font-size: 0.82rem; color: var(--muted); }
+.sambutan-waktu { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: linear-gradient(90deg, var(--primary), #2fae84); transform-origin: left; animation: notif-waktu var(--lama, 4s) linear forwards; }
+@keyframes sambutan-masuk { from { opacity: 0; transform: translateX(40px) scale(0.96); } }
+@keyframes sambutan-keluar { to { opacity: 0; transform: translateX(40px); } }
+@media (max-width: 719px) { .sambutan { top: 10px; right: 16px; left: 16px; width: auto; } }
+
+/* Bagian di bawah layar menunggu sampai di-scroll ke sana, baru animasinya (dan animasi isinya) berjalan */
+.belum-tampak { opacity: 0; }
+.belum-tampak, .belum-tampak * { animation: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
   .content > section > *, .stat-grid > *, .akses-cepat > *, .dashboard-grid > *, .bagian-dash > *, .stat-ikon,
   .tabel tbody tr, .daftar-ringkas > li, .grafik-kanvas path.batang, .donat-kanvas svg,
-  .sambutan[open], .sambutan.keluar, .sambutan::backdrop, .sambutan-logo, .sambutan-logo::after, .sambutan-cek,
-  .sambutan-isi > *, .sambutan-hias i { animation: none !important; }
-  .sambutan-hias { display: none; }
+  .sambutan, .sambutan-logo, .sambutan-cek { animation: none !important; }
+  .sambutan-waktu { display: none; }
+  .belum-tampak { opacity: 1; }
   .stat, .stat:hover { transition: none; transform: none; }
 }
 
 /* Cetak: tanpa animasi agar tidak ada elemen yang tertangkap transparan */
 @media print { *, *::before, *::after { animation: none !important; } }
+
+/* Selama layar pembuka tampil, animasi halaman ditahan dulu agar tidak habis di balik layar pembuka */
+#splash:not(.selesai) ~ #root * { animation-play-state: paused !important; }

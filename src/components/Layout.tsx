@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
+import { useMunculSaatGulir } from '../lib/munculSaatGulir'
 import { menu } from '../menu'
 import Ikon from './Ikon'
 import PengawasSesi from './PengawasSesi'
@@ -25,6 +26,7 @@ export default function Layout() {
   const [buka, setBuka] = useState(false)
   const lokasi = useLocation()
   const tombolTutup = useRef<HTMLButtonElement>(null)
+  useMunculSaatGulir(lokasi.pathname)
 
   // Di ponsel sidebar adalah laci: tutup setelah pindah halaman, dengan Esc, atau ketuk di luar
   useEffect(() => setBuka(false), [lokasi.pathname])

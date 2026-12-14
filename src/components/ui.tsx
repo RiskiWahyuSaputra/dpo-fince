@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react'
 import { angka } from '../lib/format'
 import { useAuth } from '../lib/auth'
+import { saatTerlihat } from '../lib/munculSaatGulir'
 
 export function Field({ label, children, lebar, bantuan }: { label: string; children: ReactNode; lebar?: boolean; bantuan?: ReactNode }) {
   return (
@@ -94,10 +95,19 @@ const geraknyaDikurangi = () => typeof window !== 'undefined' && window.matchMed
 export function AngkaNaik({ teks, lama = 750 }: { teks: string; lama?: number }) {
   const cocok = teks.match(/\d[\d.]*/)
   const target = cocok ? Number(cocok[0].replace(/\./g, '')) : 0
-  const [n, setN] = useState(target)
+  const [n, setN] = useState(() => (geraknyaDikurangi() ? target : 0))
   const awal = useRef(0)
+  const ref = useRef<HTMLSpanElement>(null)
+  // Baru mulai menghitung saat kartunya terlihat (kartu di bawah layar menunggu di-scroll)
+  const [terlihat, setTerlihat] = useState(false)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) { setTerlihat(true); return }
+    return saatTerlihat(el, () => setTerlihat(true))
+  }, [])
   useEffect(() => {
     if (!cocok || geraknyaDikurangi()) { setN(target); awal.current = target; return }
+    if (!terlihat) { setN(awal.current); return }
     const dari = awal.current
     const mulai = performance.now()
     let id = 0
@@ -111,9 +121,9 @@ export function AngkaNaik({ teks, lama = 750 }: { teks: string; lama?: number })
     id = requestAnimationFrame(langkah)
     return () => { cancelAnimationFrame(id); awal.current = target }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [target, lama])
+  }, [target, lama, terlihat])
   if (!cocok) return <>{teks}</>
-  return <>{teks.replace(cocok[0], n.toLocaleString('id-ID'))}</>
+  return <span ref={ref}>{teks.replace(cocok[0], n.toLocaleString('id-ID'))}</span>
 }
 
 export function KartuStat({ ikon, warna, label, nilai }: { ikon: NamaIkon; warna: 'ungu' | 'biru' | 'hijau' | 'merah'; label: string; nilai: ReactNode }) {
