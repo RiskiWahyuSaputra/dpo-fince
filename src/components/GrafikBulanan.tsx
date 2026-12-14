@@ -101,7 +101,7 @@ export default function GrafikBulanan<T extends { bulan: number }>({
               <g key={b.bulan}>
                 {aktif === i && <rect x={kiri + kolom * i} y={atasP} width={kolom} height={tinggiPlot} className="grafik-sorot" />}
                 {seri.map((k, j) => nilai(b, k) > 0 && (
-                  <path key={k.kunci} d={batang(cx + geser(j), y(nilai(b, k)), wBatang, y(0) - y(nilai(b, k)))} className={k.kelas} />
+                  <path key={k.kunci} d={batang(cx + geser(j), y(nilai(b, k)), wBatang, y(0) - y(nilai(b, k)))} className={`${k.kelas} batang`} style={{ '--b': i } as React.CSSProperties} />
                 ))}
                 <text x={cx} y={tinggi - 8} textAnchor="middle" className="grafik-teks">{kolom < 36 ? NAMA_BULAN[i].charAt(0) : NAMA_BULAN[i]}</text>
                 {/* area sentuh selebar kolom, lebih besar dari batangnya */}

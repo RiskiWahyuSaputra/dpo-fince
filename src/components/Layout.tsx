@@ -5,6 +5,7 @@ import { menu } from '../menu'
 import Ikon from './Ikon'
 import PengawasSesi from './PengawasSesi'
 import PenggantiTema from './PenggantiTema'
+import SambutanMasuk from './SambutanMasuk'
 
 function Merek() {
   return (
@@ -87,10 +88,11 @@ export default function Layout() {
         </div>
       </aside>
 
-      <main className="content">
+      <main className="content" data-rute={lokasi.pathname}>
         <Outlet />
       </main>
       <PengawasSesi />
+      <SambutanMasuk />
     </div>
   )
 }

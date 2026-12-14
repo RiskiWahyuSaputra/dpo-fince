@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent, type KeyboardEvent } from 'react'
 import Ikon, { type NamaIkon } from '../components/Ikon'
 import PenggantiTema from '../components/PenggantiTema'
 import { api } from '../lib/api'
-import { useAuth } from '../lib/auth'
+import { tandaiBaruMasuk, useAuth } from '../lib/auth'
 
 const FITUR: { ikon: NamaIkon; judul: string; teks: string }[] = [
   { ikon: 'invoice', judul: 'Invoice & kasbon', teks: 'Nomor otomatis, cicilan angsuran, siap cetak dengan kop surat.' },
@@ -83,7 +83,7 @@ export default function LoginPage() {
 
           {status.google && (
             <>
-              <a className="btn-google" href="/api/auth/google"><IkonGoogle />Masuk dengan Google</a>
+              <a className="btn-google" href="/api/auth/google" onClick={tandaiBaruMasuk}><IkonGoogle />Masuk dengan Google</a>
               {status.password && <div className="pemisah-atau"><span>atau dengan username</span></div>}
             </>
           )}

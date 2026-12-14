@@ -23,6 +23,12 @@ type Ctx = {
   muatUlang: () => Promise<void>
 }
 
+/** Penanda "baru saja masuk" (sessionStorage) untuk popup sambutan; dipasang setelah login berhasil atau sebelum ke Google */
+// eslint-disable-next-line react-refresh/only-export-components
+export const KUNCI_SAMBUT = 'dpo_sambut'
+// eslint-disable-next-line react-refresh/only-export-components
+export const tandaiBaruMasuk = () => { try { sessionStorage.setItem(KUNCI_SAMBUT, '1') } catch { /* penyimpanan diblokir */ } }
+
 const AuthCtx = createContext<Ctx | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -53,6 +59,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(async (username: string, password: string) => {
     await api.post('/auth/login', { username, password })
+    tandaiBaruMasuk()
     setPesanKeluar('')
     await muatUlang()
   }, [muatUlang])

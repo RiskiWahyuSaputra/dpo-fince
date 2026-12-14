@@ -1,6 +1,6 @@
 import Ikon, { type NamaIkon } from './Ikon'
 import { Link } from 'react-router-dom'
-import { useState, type ChangeEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react'
 import { angka } from '../lib/format'
 import { useAuth } from '../lib/auth'
 
@@ -88,11 +88,39 @@ export function AksiBaris({ dasar, nama, jenis, onHapus, onLihat, ekstra }: {
 }
 
 /** Kartu statistik: kotak ikon berwarna + label + nilai */
+const geraknyaDikurangi = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/** Angka di dalam teks (mis. "Rp24.137.000" atau "34 penukaran") naik dari angka sebelumnya ke nilai baru */
+export function AngkaNaik({ teks, lama = 750 }: { teks: string; lama?: number }) {
+  const cocok = teks.match(/\d[\d.]*/)
+  const target = cocok ? Number(cocok[0].replace(/\./g, '')) : 0
+  const [n, setN] = useState(target)
+  const awal = useRef(0)
+  useEffect(() => {
+    if (!cocok || geraknyaDikurangi()) { setN(target); awal.current = target; return }
+    const dari = awal.current
+    const mulai = performance.now()
+    let id = 0
+    const langkah = (t: number) => {
+      const p = Math.min(1, (t - mulai) / lama)
+      const e = 1 - (1 - p) ** 3
+      setN(Math.round(dari + (target - dari) * e))
+      if (p < 1) id = requestAnimationFrame(langkah)
+      else awal.current = target
+    }
+    id = requestAnimationFrame(langkah)
+    return () => { cancelAnimationFrame(id); awal.current = target }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [target, lama])
+  if (!cocok) return <>{teks}</>
+  return <>{teks.replace(cocok[0], n.toLocaleString('id-ID'))}</>
+}
+
 export function KartuStat({ ikon, warna, label, nilai }: { ikon: NamaIkon; warna: 'ungu' | 'biru' | 'hijau' | 'merah'; label: string; nilai: ReactNode }) {
   return (
     <div className="stat">
       <span className={`stat-ikon stat-${warna}`}><Ikon nama={ikon} /></span>
-      <div><span className="stat-label">{label}</span><strong>{nilai}</strong></div>
+      <div><span className="stat-label">{label}</span><strong>{typeof nilai === 'string' ? <><span className="sr-only">{nilai}</span><span aria-hidden="true"><AngkaNaik teks={nilai} /></span></> : nilai}</strong></div>
     </div>
   )
 }
