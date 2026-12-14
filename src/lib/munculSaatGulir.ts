@@ -26,7 +26,12 @@ if (typeof window !== 'undefined') {
 const gerakDikurangi = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** Layar pembuka (index.html) masih menutupi aplikasi? */
-const splashAktif = () => { const el = document.getElementById('splash'); return !!el && !el.classList.contains('selesai') }
+const splashAktif = () => {
+  // Saat dimuat ulang, splash tidak ditampilkan (kelas "tanpa-splash") walau elemennya masih ada
+  if (document.documentElement.classList.contains('tanpa-splash')) return false
+  const el = document.getElementById('splash')
+  return !!el && !el.classList.contains('selesai')
+}
 
 /** Panggil cb setelah layar pembuka mulai menghilang (langsung bila tidak ada). Mengembalikan fungsi batal. */
 export function setelahSplash(cb: () => void): () => void {

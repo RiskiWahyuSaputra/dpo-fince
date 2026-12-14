@@ -1391,4 +1391,4 @@ html.tema-berganti, html.tema-berganti * {
 @media print { *, *::before, *::after { animation: none !important; } }
 
 /* Selama layar pembuka tampil, animasi halaman ditahan dulu agar tidak habis di balik layar pembuka */
-#splash:not(.selesai) ~ #root * { animation-play-state: paused !important; }
+html:not(.tanpa-splash) #splash:not(.selesai) ~ #root * { animation-play-state: paused !important; }
