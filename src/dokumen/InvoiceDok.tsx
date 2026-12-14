@@ -48,7 +48,7 @@ export default function InvoiceDok({ d, set }: { d: DataInvoice; set: Pengaturan
             </td>
             <td>
               <b>Dari:</b>
-              <div>{set.perusahaan_nama}</div>
+              <div><b>{set.perusahaan_nama}</b></div>
               <div className="inv-alamat">{set.perusahaan_alamat}</div>
             </td>
           </tr>
