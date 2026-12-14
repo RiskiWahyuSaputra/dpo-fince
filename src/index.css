@@ -1374,16 +1374,15 @@ html.tema-berganti, html.tema-berganti * {
 @keyframes sambutan-keluar { to { opacity: 0; transform: translateX(40px); } }
 @media (max-width: 719px) { .sambutan { top: 10px; right: 16px; left: 16px; width: auto; } }
 
-/* Bagian di bawah layar menunggu sampai di-scroll ke sana, baru animasinya (dan animasi isinya) berjalan */
-.belum-tampak { opacity: 0; }
-.belum-tampak, .belum-tampak * { animation: none !important; }
+/* Bagian di bawah layar: animasinya (dan animasi isinya) dimatikan sampai di-scroll ke sana.
+   Sengaja tanpa opacity: 0, jadi bila pemicunya terlewat isinya tetap tampil. */
+.nanti, .nanti * { animation: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
   .content > section > *, .stat-grid > *, .akses-cepat > *, .dashboard-grid > *, .bagian-dash > *, .stat-ikon,
   .tabel tbody tr, .daftar-ringkas > li, .grafik-kanvas path.batang, .donat-kanvas svg,
   .sambutan, .sambutan-logo, .sambutan-cek { animation: none !important; }
   .sambutan-waktu { display: none; }
-  .belum-tampak { opacity: 1; }
   .stat, .stat:hover { transition: none; transform: none; }
 }
 

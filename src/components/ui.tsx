@@ -1,6 +1,6 @@
 import Ikon, { type NamaIkon } from './Ikon'
 import { Link } from 'react-router-dom'
-import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react'
 import { angka } from '../lib/format'
 import { useAuth } from '../lib/auth'
 import { saatTerlihat } from '../lib/munculSaatGulir'
@@ -95,22 +95,23 @@ const geraknyaDikurangi = () => typeof window !== 'undefined' && window.matchMed
 export function AngkaNaik({ teks, lama = 750 }: { teks: string; lama?: number }) {
   const cocok = teks.match(/\d[\d.]*/)
   const target = cocok ? Number(cocok[0].replace(/\./g, '')) : 0
-  const [n, setN] = useState(() => (geraknyaDikurangi() ? target : 0))
+  // Nilai asli ditampilkan sejak awal; hitungan dari 0 baru diputar saat kartunya terlihat.
+  // Bila pemicunya terlewat, angka tetap benar (hanya tanpa animasi), tidak tertahan di 0.
+  const [n, setN] = useState(target)
   const awal = useRef(0)
   const ref = useRef<HTMLSpanElement>(null)
-  // Baru mulai menghitung saat kartunya terlihat (kartu di bawah layar menunggu di-scroll)
   const [terlihat, setTerlihat] = useState(false)
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = ref.current
-    if (!el) { setTerlihat(true); return }
+    if (!el || geraknyaDikurangi()) return
     return saatTerlihat(el, () => setTerlihat(true))
   }, [])
-  useEffect(() => {
-    if (!cocok || geraknyaDikurangi()) { setN(target); awal.current = target; return }
-    if (!terlihat) { setN(awal.current); return }
+  useLayoutEffect(() => {
+    if (!cocok || !terlihat || geraknyaDikurangi()) { setN(target); if (terlihat) awal.current = target; return }
     const dari = awal.current
     const mulai = performance.now()
     let id = 0
+    setN(dari)
     const langkah = (t: number) => {
       const p = Math.min(1, (t - mulai) / lama)
       const e = 1 - (1 - p) ** 3
@@ -119,7 +120,7 @@ export function AngkaNaik({ teks, lama = 750 }: { teks: string; lama?: number })
       else awal.current = target
     }
     id = requestAnimationFrame(langkah)
-    return () => { cancelAnimationFrame(id); awal.current = target }
+    return () => { cancelAnimationFrame(id); setN(target); awal.current = target }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [target, lama, terlihat])
   if (!cocok) return <>{teks}</>
