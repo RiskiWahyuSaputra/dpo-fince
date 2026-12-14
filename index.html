@@ -39,10 +39,13 @@
           return
         }
         var ditutup = false
+        // Penanda di <html> selama splash tampil: dipakai CSS/JS untuk menahan animasi halaman
+        document.documentElement.classList.add('splash-tampil')
         window.tutupSplash = function () {
           if (ditutup) return
           ditutup = true
           setTimeout(function () {
+            document.documentElement.classList.remove('splash-tampil')
             var el = document.getElementById('splash')
             if (!el) return
             el.classList.add('selesai')
