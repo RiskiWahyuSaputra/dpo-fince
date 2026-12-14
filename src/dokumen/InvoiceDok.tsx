@@ -43,7 +43,7 @@ export default function InvoiceDok({ d, set }: { d: DataInvoice; set: Pengaturan
           <tr>
             <td>
               <b>Kepada Yth:</b>
-              <div>{d.sapaan && `${d.sapaan} `}<b>{d.nama}</b></div>
+              <div><b>{[d.sapaan, d.nama].filter(Boolean).join(' ')}</b></div>
               <div className="inv-alamat">{d.alamat}</div>
             </td>
             <td>

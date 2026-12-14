@@ -109,11 +109,8 @@ export default function InvoiceForm() {
                   <option>Bapak</option><option>Ibu</option><option value="">Tanpa sapaan</option>
                 </select>
               </Field>
-              <Field label="Lokasi / cabang" bantuan="Untuk nama file PDF, tidak dicetak.">
-                <input value={f.lokasi} onChange={(e) => ubah('lokasi', e.target.value)} placeholder="Cirebon" />
-              </Field>
-              <Field label="Nama lengkap dan gelar" lebar><input value={f.nama} onChange={(e) => ubah('nama', e.target.value)} required /></Field>
-              <Field label="Nomor WhatsApp" bantuan="Opsional, tidak dicetak. Untuk tombol kirim dan ingatkan lewat WA.">
+              <Field label="Nama lengkap dan gelar"><input value={f.nama} onChange={(e) => ubah('nama', e.target.value)} required /></Field>
+              <Field label="Nomor WhatsApp" lebar bantuan="Opsional, tidak dicetak. Untuk tombol kirim dan ingatkan lewat WA.">
                 <input type="tel" inputMode="tel" value={f.telepon} onChange={(e) => ubah('telepon', e.target.value)} placeholder="0812-3456-7890" />
               </Field>
               <Field label="Alamat" lebar><textarea rows={3} value={f.alamat} onChange={(e) => ubah('alamat', e.target.value)} /></Field>
