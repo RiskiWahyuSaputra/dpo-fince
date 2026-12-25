@@ -10,7 +10,7 @@ import { useAuth } from '../lib/auth'
 import { bulanIni, namaBulan, rupiah, tanggalPendek } from '../lib/format'
 import { useNotifikasi } from '../lib/notifikasi'
 import { usePaginasi } from '../lib/paginasi'
-import { BUKU, kompresFoto, warnaKategori, type Buku, type Pengeluaran } from '../lib/pengeluaran'
+import { BUKU, bukuSederhana, kompresFoto, warnaKategori, type Buku, type Pengeluaran } from '../lib/pengeluaran'
 import { useData } from '../lib/useData'
 
 type Status = { ai: boolean }
@@ -135,6 +135,9 @@ function UnggahStruk({ buku, onTersimpan, bulan, keBulan }: { buku: Buku; onTers
 
 export default function PengeluaranPage({ buku }: { buku: Buku }) {
   const info = BUKU[buku]
+  // Vacation: dicatat manual dengan bukti pembayaran, tanpa scan AI dan tanpa status "perlu dicek"
+  const sederhana = bukuSederhana(buku)
+  const satuan = sederhana ? 'catatan' : 'struk'
   const { bisa, admin } = useAuth()
   // ?bulan=YYYY-MM dari halaman simpan: langsung tampilkan bulan sesuai tanggal struk
   const [param] = useSearchParams()
@@ -163,7 +166,7 @@ export default function PengeluaranPage({ buku }: { buku: Buku }) {
   const perluCek = (data ?? []).filter((x) => x.perlu_cek).length
 
   const hapus = async (x: Pengeluaran) => {
-    const ya = await konfirmasi({ judul: 'Hapus pengeluaran?', pesan: <>Struk <strong>{x.toko}</strong> sebesar {rupiah(x.total)} akan dipindah ke tempat sampah dan masih bisa dipulihkan admin selama 30 hari.</> })
+    const ya = await konfirmasi({ judul: 'Hapus pengeluaran?', pesan: <>{sederhana ? 'Pengeluaran' : 'Struk'} <strong>{x.toko}</strong> sebesar {rupiah(x.total)} akan dipindah ke tempat sampah dan masih bisa dipulihkan admin selama 30 hari.</> })
     if (!ya) return
     setGagal('')
     try {
@@ -180,14 +183,16 @@ export default function PengeluaranPage({ buku }: { buku: Buku }) {
     <section>
       <header className="page-head">
         <h1>{info.judul}</h1>
-        <p>Belanja dan pembelian dari struk atau nota. Cukup foto strukmu, AI yang mencatat dan memasukkannya ke rekap.</p>
+        <p>{sederhana
+          ? 'Biaya liburan: kendaraan, hotel, villa, tiket, dan lainnya, lengkap dengan bukti pembayarannya.'
+          : 'Belanja dan pembelian dari struk atau nota. Cukup foto strukmu, AI yang mencatat dan memasukkannya ke rekap.'}</p>
         <div className="aksi-kepala aksi-sebaris">
           <DialogEkspor menu={info.ekspor} judul={`rekap ${info.judul.toLowerCase()}`} bulanAwal={bulan} />
-          {bisa('pengeluaran.kelola') && <Link to={`${info.path}/baru`} className="btn-kedua"><Ikon nama="tambah" />Isi manual</Link>}
+          {bisa('pengeluaran.kelola') && <Link to={`${info.path}/baru`} className={sederhana ? 'btn-utama' : 'btn-kedua'}><Ikon nama="tambah" />{sederhana ? 'Catat pengeluaran' : 'Isi manual'}</Link>}
         </div>
       </header>
 
-      {bisa('pengeluaran.kelola') && status && (status.ai
+      {!sederhana && bisa('pengeluaran.kelola') && status && (status.ai
         ? <UnggahStruk buku={buku} onTersimpan={muat} bulan={bulan} keBulan={setBulan} />
         : (
           <div className="panel info-ai">
@@ -199,10 +204,12 @@ export default function PengeluaranPage({ buku }: { buku: Buku }) {
         ))}
 
       <div className="stat-grid">
-        <KartuStat ikon="pengeluaran" warna="merah" label={`Total ${info.judul.toLowerCase()} · ${data?.length ?? 0} struk`} nilai={rupiah(total)} />
-        <KartuStat ikon="dompet" warna="ungu" label="Rata-rata per struk" nilai={rupiah(data?.length ? Math.round(total / data.length) : 0)} />
+        <KartuStat ikon={info.ikon} warna="merah" label={`Total ${info.judul.toLowerCase()} · ${data?.length ?? 0} ${satuan}`} nilai={rupiah(total)} />
+        <KartuStat ikon="dompet" warna="ungu" label={`Rata-rata per ${satuan}`} nilai={rupiah(data?.length ? Math.round(total / data.length) : 0)} />
         <KartuStat ikon="laba" warna="biru" label={perKategori[0] ? `Terbesar · ${perKategori[0].kategori}` : 'Kategori terbesar'} nilai={rupiah(perKategori[0]?.total ?? 0)} />
-        <KartuStat ikon="peringatan" warna="hijau" label="Perlu dicek" nilai={`${perluCek} struk`} />
+        {sederhana
+          ? <KartuStat ikon="gambar" warna="hijau" label="Tanpa bukti pembayaran" nilai={`${(data ?? []).filter((x) => !x.ada_foto).length} ${satuan}`} />
+          : <KartuStat ikon="peringatan" warna="hijau" label="Perlu dicek" nilai={`${perluCek} struk`} />}
       </div>
 
       {perKategori.length > 0 && (
@@ -213,7 +220,7 @@ export default function PengeluaranPage({ buku }: { buku: Buku }) {
               <li key={k.kategori}>
                 <button type="button" className={kategori === k.kategori ? 'dipilih' : undefined}
                   onClick={() => setKategori(kategori === k.kategori ? '' : k.kategori)} aria-pressed={kategori === k.kategori}>
-                  <span className="bk-nama"><i style={{ background: warnaKategori(k.kategori) }} />{k.kategori}<small>{k.n} struk</small></span>
+                  <span className="bk-nama"><i style={{ background: warnaKategori(k.kategori) }} />{k.kategori}<small>{k.n} {satuan}</small></span>
                   <span className="bk-jalur"><span style={{ width: `${Math.max(2, (k.total / perKategori[0].total) * 100)}%`, background: warnaKategori(k.kategori) }} /></span>
                   <strong>{rupiah(k.total)}</strong>
                 </button>
@@ -226,7 +233,7 @@ export default function PengeluaranPage({ buku }: { buku: Buku }) {
       <div className="panel panel-daftar">
         <div className="form-baris form-baris-voucher">
           <Field label="Bulan"><input type="month" value={bulan} onChange={(e) => setBulan(e.target.value)} /></Field>
-          <Field label="Cari penerima / barang"><input type="search" value={cari} onChange={(e) => setCari(e.target.value)} /></Field>
+          <Field label={sederhana ? 'Cari kebutuhan / catatan' : 'Cari penerima / barang'}><input type="search" value={cari} onChange={(e) => setCari(e.target.value)} /></Field>
           <Field label="Kategori">
             <select value={kategori} onChange={(e) => setKategori(e.target.value)}>
               <option value="">Semua kategori</option>
@@ -236,16 +243,16 @@ export default function PengeluaranPage({ buku }: { buku: Buku }) {
           </Field>
           <div className="ringkas">Total <strong>{rupiah(daftar.reduce((s, x) => s + x.total, 0))}</strong></div>
         </div>
-        <div className="saring-status" role="group" aria-label="Saring status">
+        {!sederhana && <div className="saring-status" role="group" aria-label="Saring status">
           <button type="button" className="chip" aria-pressed={!hanyaCek} onClick={() => setHanyaCek(false)}>Semua<span className="chip-jumlah">{data?.length ?? 0}</span></button>
           <button type="button" className="chip" aria-pressed={hanyaCek} onClick={() => setHanyaCek(true)}>Perlu dicek<span className="chip-jumlah">{perluCek}</span></button>
-        </div>
+        </div>}
         {(error || gagal) && <p className="pesan-error">{error || gagal}</p>}
-        {data && daftar.length === 0 ? <Kosong>{adaFilter ? 'Tidak ada pengeluaran yang cocok dengan filter.' : 'Belum ada pengeluaran. Foto struk pertamamu di atas.'}</Kosong> : (
+        {data && daftar.length === 0 ? <Kosong>{adaFilter ? 'Tidak ada pengeluaran yang cocok dengan filter.' : (sederhana ? 'Belum ada pengeluaran vacation. Klik "Catat pengeluaran" untuk mulai.' : 'Belum ada pengeluaran. Foto struk pertamamu di atas.')}</Kosong> : (
           <div className="tabel-wrap">
             <table className="tabel tabel-kartu tabel-pengeluaran">
               <thead>
-                <tr><th>Penerima</th><th>Tanggal</th><th>Kategori</th><th className="angka">Total</th><th>Status</th><th className="kolom-aksi"><span className="sr-only">Aksi</span></th></tr>
+                <tr><th>{sederhana ? 'Kebutuhan' : 'Penerima'}</th><th>Tanggal</th><th>Kategori</th><th className="angka">Total</th><th>{sederhana ? 'Bukti' : 'Status'}</th><th className="kolom-aksi"><span className="sr-only">Aksi</span></th></tr>
               </thead>
               <tbody>
                 {pag.isi.map((x) => (
@@ -254,7 +261,7 @@ export default function PengeluaranPage({ buku }: { buku: Buku }) {
                       <span className="pg-toko">
                         {x.ada_foto
                           ? <img className="pg-mini" src={`/api/pengeluaran/${x.id}/foto`} alt="" loading="lazy" />
-                          : <span className="pg-mini pg-mini-kosong"><Ikon nama="pengeluaran" /></span>}
+                          : <span className="pg-mini pg-mini-kosong"><Ikon nama={info.ikon} /></span>}
                         <span>
                           <button type="button" className="tautan tombol-tautan" onClick={() => setDilihat(x)}>{x.toko}</button>
                           <div className="sub">{x.item.slice(0, 3).map((i) => i.nama).join(', ')}{x.item.length > 3 ? ` +${x.item.length - 3} lagi` : ''}{x.metode_bayar ? ` · ${x.metode_bayar}` : ''}</div>
@@ -264,8 +271,9 @@ export default function PengeluaranPage({ buku }: { buku: Buku }) {
                     <td className="nowrap" data-label="Tanggal">{tanggalPendek(x.tanggal)}</td>
                     <td data-label="Kategori"><span className="label-kategori"><i style={{ background: warnaKategori(x.kategori) }} />{x.kategori}</span></td>
                     <td className="angka" data-label="Total">{rupiah(x.total)}</td>
-                    <td data-label="Status">
-                      {x.perlu_cek ? <span className="label-kuning" title={x.catatan_ai || undefined}>Perlu dicek</span>
+                    <td data-label={sederhana ? 'Bukti' : 'Status'}>
+                      {sederhana ? (x.ada_foto ? <span className="label-hijau"><Ikon nama="cek" /> Ada</span> : <span className="label-kuning">Belum ada</span>)
+                        : x.perlu_cek ? <span className="label-kuning" title={x.catatan_ai || undefined}>Perlu dicek</span>
                         : x.sumber === 'ai' ? <span className="label-hijau"><Ikon nama="ai" /> AI · dicek</span>
                         : <span className="label-abu">Manual</span>}
                     </td>
@@ -276,7 +284,7 @@ export default function PengeluaranPage({ buku }: { buku: Buku }) {
             </table>
           </div>
         )}
-        <Paginasi p={pag} satuan="struk" />
+        <Paginasi p={pag} satuan={satuan} />
       </div>
       <DetailPengeluaran p={dilihat} onTutup={() => setDilihat(null)} onHapus={hapus} />
     </section>

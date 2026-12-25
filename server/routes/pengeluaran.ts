@@ -37,7 +37,7 @@ type Data = z.infer<typeof skema>
 
 const ringkas = (d: { toko: string; kategori: string; total: number }, buku: string) =>
   `${BUKU[buku as Buku] ?? buku}: ${d.toko} · ${d.kategori} · ${rupiah(d.total)}`
-/** Buku dari ?buku= atau body; wajib salah satu dari lion / universal */
+/** Buku dari ?buku= atau body; wajib salah satu dari lion / universal / vacation */
 function ambilBuku(v: unknown): Buku {
   const b = bukuValid(v)
   if (!b) throw new HttpError(400, 'Buku pengeluaran tidak dikenal')

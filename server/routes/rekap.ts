@@ -29,7 +29,7 @@ rekapRouter.get('/rekap', butuh('dashboard.lihat'), h(async (req) => {
     `SELECT MONTH(tanggal) AS bulan, COUNT(*) AS jumlah, SUM(laba) AS laba, SUM(jumlah) AS saldo, SUM(dibayarkan) AS ditransfer
      FROM tukar_voucher WHERE YEAR(tanggal) = ? GROUP BY MONTH(tanggal)`, [tahun])
 
-  // Pengeluaran per bulan per buku (Lion / Universal)
+  // Pengeluaran per bulan per buku (Lion / Universal / Vacation)
   const pengeluaranBulan = await rows<{ bulan: number; buku: string; jumlah: number; total: number; cek: number }>(
     `SELECT MONTH(tanggal) AS bulan, buku, COUNT(*) AS jumlah, SUM(total) AS total, SUM(perlu_cek) AS cek
      FROM pengeluaran WHERE YEAR(tanggal) = ? GROUP BY MONTH(tanggal), buku`, [tahun])
@@ -55,6 +55,7 @@ rekapRouter.get('/rekap', butuh('dashboard.lihat'), h(async (req) => {
       pengeluaran: pgJumlah((x) => angka(x.bulan) === i + 1, 'total'),
       pengeluaran_lion: pgJumlah((x) => angka(x.bulan) === i + 1 && x.buku === 'lion', 'total'),
       pengeluaran_universal: pgJumlah((x) => angka(x.bulan) === i + 1 && x.buku === 'universal', 'total'),
+      pengeluaran_vacation: pgJumlah((x) => angka(x.bulan) === i + 1 && x.buku === 'vacation', 'total'),
     }
   })
 
@@ -96,6 +97,8 @@ rekapRouter.get('/rekap', butuh('dashboard.lihat'), h(async (req) => {
       pengeluaran_lion: pgJumlah((x) => x.buku === 'lion', 'total'),
       jumlah_pengeluaran_universal: pgJumlah((x) => x.buku === 'universal', 'jumlah'),
       pengeluaran_universal: pgJumlah((x) => x.buku === 'universal', 'total'),
+      jumlah_pengeluaran_vacation: pgJumlah((x) => x.buku === 'vacation', 'jumlah'),
+      pengeluaran_vacation: pgJumlah((x) => x.buku === 'vacation', 'total'),
       perlu_cek_lion: pgJumlah((x) => x.buku === 'lion', 'cek'),
       perlu_cek_universal: pgJumlah((x) => x.buku === 'universal', 'cek'),
       kuitansi_lepas: kuitansiBulan.reduce((s, x) => s + angka(x.jumlah) - angka(x.terkait), 0),
@@ -126,7 +129,8 @@ rekapRouter.get('/rekap', butuh('dashboard.lihat'), h(async (req) => {
   }
   if (!punya(req, 'pengeluaran.lihat')) {
     Object.assign(r, { jumlah_pengeluaran: 0, pengeluaran: 0, pengeluaran_perlu_cek: 0,
-      jumlah_pengeluaran_lion: 0, pengeluaran_lion: 0, jumlah_pengeluaran_universal: 0, pengeluaran_universal: 0, perlu_cek_lion: 0, perlu_cek_universal: 0 })
+      jumlah_pengeluaran_lion: 0, pengeluaran_lion: 0, jumlah_pengeluaran_universal: 0, pengeluaran_universal: 0, perlu_cek_lion: 0, perlu_cek_universal: 0,
+      jumlah_pengeluaran_vacation: 0, pengeluaran_vacation: 0 })
     hasil.pengeluaran_kategori = []
     hasil.pengeluaran_terbaru = []
     hasil.bulanan.forEach((b) => Object.assign(b, { jumlah_pengeluaran: 0, pengeluaran: 0, pengeluaran_lion: 0, pengeluaran_universal: 0 }))

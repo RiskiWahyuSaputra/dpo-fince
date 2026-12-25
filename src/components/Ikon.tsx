@@ -44,6 +44,7 @@ const KELAS = {
   kalender: 'bi-calendar-event',
   pengeluaran: 'bi-bag-check-fill',
   universal: 'bi-basket2-fill',
+  vacation: 'bi-airplane-fill',
   kamera: 'bi-camera-fill',
   ai: 'bi-stars',
   gambar: 'bi-image',

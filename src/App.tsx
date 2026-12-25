@@ -56,6 +56,10 @@ export default function App() {
         <Route path="/pengeluaran-universal/baru" element={jaga(<PengeluaranForm key="universal" buku="universal" />, 'pengeluaran.kelola')} />
         <Route path="/pengeluaran-universal/:id" element={jaga(<PengeluaranForm key="universal" buku="universal" />, 'pengeluaran.lihat')} />
         <Route path="/pengeluaran-universal/:id/ubah" element={jaga(<PengeluaranForm key="universal" buku="universal" />, 'pengeluaran.lihat')} />
+        <Route path="/pengeluaran-vacation" element={jaga(<PengeluaranPage key="vacation" buku="vacation" />, 'pengeluaran.lihat')} />
+        <Route path="/pengeluaran-vacation/baru" element={jaga(<PengeluaranForm key="vacation" buku="vacation" />, 'pengeluaran.kelola')} />
+        <Route path="/pengeluaran-vacation/:id" element={jaga(<PengeluaranForm key="vacation" buku="vacation" />, 'pengeluaran.lihat')} />
+        <Route path="/pengeluaran-vacation/:id/ubah" element={jaga(<PengeluaranForm key="vacation" buku="vacation" />, 'pengeluaran.lihat')} />
         <Route path="/template-surat" element={jaga(<PengaturanPage />, 'template.kelola')} />
         <Route path="/pengguna" element={jaga(<PenggunaPage />, 'pengguna.kelola')} />
         <Route path="/hak-akses" element={jaga(<HakAksesPage />, 'hak_akses.kelola')} />

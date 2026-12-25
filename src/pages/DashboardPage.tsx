@@ -8,7 +8,7 @@ import { KartuStat, Kosong } from '../components/ui'
 import { useAuth } from '../lib/auth'
 import type { Izin } from '../lib/izin'
 import { persen, rupiah, tanggalIndo } from '../lib/format'
-import { BUKU, warnaKategori, type Buku } from '../lib/pengeluaran'
+import { BUKU, DAFTAR_BUKU, warnaKategori, type Buku } from '../lib/pengeluaran'
 import { infoTagihan, labelTenggat, selisihHari } from '../lib/tagihan'
 import type { Invoice, Pengaturan } from '../lib/types'
 import { useData } from '../lib/useData'
@@ -80,8 +80,9 @@ type Rekap = {
     jumlah_voucher: number; laba_voucher: number; saldo_voucher: number; ditransfer_voucher: number
     jumlah_pengeluaran: number; pengeluaran: number; pengeluaran_perlu_cek: number
     jumlah_pengeluaran_lion: number; pengeluaran_lion: number; jumlah_pengeluaran_universal: number; pengeluaran_universal: number; perlu_cek_lion: number; perlu_cek_universal: number
+    jumlah_pengeluaran_vacation: number; pengeluaran_vacation: number
   }
-  bulanan: (BarisBulan & { jumlah_voucher: number; laba_voucher: number; jumlah_pengeluaran: number; pengeluaran: number; pengeluaran_lion: number; pengeluaran_universal: number })[]
+  bulanan: (BarisBulan & { jumlah_voucher: number; laba_voucher: number; jumlah_pengeluaran: number; pengeluaran: number; pengeluaran_lion: number; pengeluaran_universal: number; pengeluaran_vacation: number })[]
   pengeluaran_kategori: { buku: Buku; kategori: string; jumlah: number; total: number }[]
   pengeluaran_terbaru: { id: number; buku: Buku; tanggal: string; toko: string; kategori: string; total: number; perlu_cek: boolean }[]
   belum_lunas: { id: number; nomor: string; tanggal: string; sapaan: string; nama: string; lokasi: string; total: number; dibayar: number; sisa: number }[]
@@ -101,9 +102,10 @@ const SERI_MASUK: Seri<BarisRekap> = { kunci: 'diterima', label: 'Uang diterima 
 const SERI_KELUAR: Seri<BarisRekap>[] = [
   { kunci: 'pengeluaran_lion', label: 'Pengeluaran Lion', pendek: 'Lion', kelas: 'seri-3' },
   { kunci: 'pengeluaran_universal', label: 'Pengeluaran Universal', pendek: 'Universal', kelas: 'seri-4' },
+  { kunci: 'pengeluaran_vacation', label: 'Pengeluaran Vacation', pendek: 'Vacation', kelas: 'seri-5' },
 ]
 
-/** Donat kategori per buku (Lion atau Universal, tidak digabung) */
+/** Donat kategori per buku (Lion, Universal, atau Vacation, tidak digabung) */
 function KategoriPerBuku({ data, tahun }: { data: Rekap['pengeluaran_kategori']; tahun: number }) {
   const [pilih, setPilih] = useState<Buku>('lion')
   const isi = useMemo(() => {
@@ -120,7 +122,7 @@ function KategoriPerBuku({ data, tahun }: { data: Rekap['pengeluaran_kategori'];
       <div className="judul-baris">
         <h2 className="judul-panel">Pengeluaran per kategori {tahun}</h2>
         <div className="saring-status saring-buku" role="group" aria-label="Pilih buku pengeluaran">
-          {(['lion', 'universal'] as const).map((b) => (
+          {DAFTAR_BUKU.map((b) => (
             <button key={b} type="button" className="chip" aria-pressed={pilih === b} onClick={() => setPilih(b)}>{BUKU[b].pendek}</button>
           ))}
         </div>
@@ -256,13 +258,14 @@ export default function DashboardPage() {
         <span className="bagian-tautan">
           <Link className="tautan" to={BUKU.lion.path}>{BUKU.lion.judul} <Ikon nama="panah" /></Link>
           <Link className="tautan" to={BUKU.universal.path}>{BUKU.universal.judul} <Ikon nama="panah" /></Link>
+          <Link className="tautan" to={BUKU.vacation.path}>{BUKU.vacation.judul} <Ikon nama="panah" /></Link>
         </span>
       </div>
       <div className="stat-grid">
         <KartuStat ikon="pengeluaran" warna="merah" label={`Lion · ${r?.jumlah_pengeluaran_lion ?? 0} struk`} nilai={rupiah(r?.pengeluaran_lion ?? 0)} />
         <KartuStat ikon="universal" warna="ungu" label={`Universal · ${r?.jumlah_pengeluaran_universal ?? 0} struk`} nilai={rupiah(r?.pengeluaran_universal ?? 0)} />
-        <KartuStat ikon="peringatan" warna="biru" label="Lion · perlu dicek" nilai={`${r?.perlu_cek_lion ?? 0} struk`} />
-        <KartuStat ikon="peringatan" warna="hijau" label="Universal · perlu dicek" nilai={`${r?.perlu_cek_universal ?? 0} struk`} />
+        <KartuStat ikon="vacation" warna="biru" label={`Vacation · ${r?.jumlah_pengeluaran_vacation ?? 0} catatan`} nilai={rupiah(r?.pengeluaran_vacation ?? 0)} />
+        <KartuStat ikon="peringatan" warna="hijau" label={`Perlu dicek · Lion ${r?.perlu_cek_lion ?? 0} · Universal ${r?.perlu_cek_universal ?? 0}`} nilai={`${(r?.perlu_cek_lion ?? 0) + (r?.perlu_cek_universal ?? 0)} struk`} />
       </div>
       <div className="dashboard-grid">
         <section className="panel dashboard-lebar">
@@ -270,7 +273,7 @@ export default function DashboardPage() {
             <h2 className="judul-panel">{lihatKw ? 'Uang masuk dan pengeluaran per bulan' : 'Pengeluaran per bulan'}</h2>
             {lihatKw && r && (
               <span className="saldo-per-buku">
-                {(['lion', 'universal'] as const).map((b) => {
+                {DAFTAR_BUKU.map((b) => {
                   const sisa = r.diterima - r[`pengeluaran_${b}`]
                   return (
                     <span key={b} className={sisa >= 0 ? 'saldo-bersih plus' : 'saldo-bersih minus'}>
@@ -295,7 +298,7 @@ export default function DashboardPage() {
               {data?.pengeluaran_terbaru.map((x) => (
                 <li key={x.id}>
                   <Link to={`${BUKU[x.buku]?.path ?? '/pengeluaran'}/${x.id}`}>
-                    <span className={x.buku === 'universal' ? 'daftar-ikon stat-ungu' : 'daftar-ikon stat-merah'}><Ikon nama={x.buku === 'universal' ? 'universal' : 'pengeluaran'} /></span>
+                    <span className={`daftar-ikon ${BUKU[x.buku]?.warna ?? 'stat-merah'}`}><Ikon nama={BUKU[x.buku]?.ikon ?? 'pengeluaran'} /></span>
                     <span className="daftar-isi">
                       <strong>{x.toko}</strong>
                       <small><i className="titik-kategori" style={{ background: warnaKategori(x.kategori) }} />{BUKU[x.buku]?.pendek} · {x.kategori}{x.perlu_cek ? ' · perlu dicek' : ''}</small>
@@ -362,7 +365,7 @@ export default function DashboardPage() {
                   {lihatInv && <th className="angka">Tagihan</th>}
                   {lihatKw && <th className="angka">Uang diterima</th>}
                   {lihatVc && <th className="angka">Laba voucher</th>}
-                  {lihatPg && <><th className="angka">Pengeluaran Lion</th><th className="angka">Pengeluaran Universal</th></>}
+                  {lihatPg && <><th className="angka">Pengeluaran<br />Lion</th><th className="angka">Pengeluaran<br />Universal</th><th className="angka">Pengeluaran<br />Vacation</th></>}
                 </tr>
               </thead>
               <tbody>
@@ -373,7 +376,8 @@ export default function DashboardPage() {
                     {lihatKw && <td className="angka" data-label="Uang diterima"><SelUang n={b.diterima} ket={`${b.jumlah_kuitansi} kuitansi`} /></td>}
                     {lihatVc && <td className="angka" data-label="Laba voucher"><SelUang n={b.laba_voucher} ket={`${b.jumlah_voucher} penukaran`} /></td>}
                     {lihatPg && <><td className="angka" data-label="Pengeluaran Lion"><SelUang n={b.pengeluaran_lion} /></td>
-                    <td className="angka" data-label="Pengeluaran Universal"><SelUang n={b.pengeluaran_universal} /></td></>}
+                    <td className="angka" data-label="Pengeluaran Universal"><SelUang n={b.pengeluaran_universal} /></td>
+                    <td className="angka" data-label="Pengeluaran Vacation"><SelUang n={b.pengeluaran_vacation} /></td></>}
                   </tr>
                 ))}
               </tbody>
@@ -385,7 +389,8 @@ export default function DashboardPage() {
                     {lihatKw && <td className="angka" data-label="Uang diterima"><SelUang n={r.diterima} ket={`${r.jumlah_kuitansi} kuitansi`} /></td>}
                     {lihatVc && <td className="angka" data-label="Laba voucher"><SelUang n={r.laba_voucher} ket={`${r.jumlah_voucher} penukaran`} /></td>}
                     {lihatPg && <><td className="angka" data-label="Pengeluaran Lion"><SelUang n={r.pengeluaran_lion} ket={`${r.jumlah_pengeluaran_lion} struk`} /></td>
-                    <td className="angka" data-label="Pengeluaran Universal"><SelUang n={r.pengeluaran_universal} ket={`${r.jumlah_pengeluaran_universal} struk`} /></td></>}
+                    <td className="angka" data-label="Pengeluaran Universal"><SelUang n={r.pengeluaran_universal} ket={`${r.jumlah_pengeluaran_universal} struk`} /></td>
+                    <td className="angka" data-label="Pengeluaran Vacation"><SelUang n={r.pengeluaran_vacation} ket={`${r.jumlah_pengeluaran_vacation} catatan`} /></td></>}
                   </tr>
                 </tfoot>
               )}

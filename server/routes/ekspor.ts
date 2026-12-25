@@ -164,7 +164,15 @@ const lapPengeluaran: Laporan<BarisPengeluaran> = {
     ]
   },
 }
-const dataPengeluaran = (buku: 'lion' | 'universal') => (p: Periode) => {
+/** Vacation: kolom "Kebutuhan" (disimpan di kolom toko), satuan catatan, tanpa status baca AI */
+const lapVacation: Laporan<BarisPengeluaran> = {
+  ...lapPengeluaran,
+  judul: 'Rekap Pengeluaran Vacation', satuan: 'catatan',
+  kolom: lapPengeluaran.kolom.map((k) => (k.judul === 'Penerima' ? { ...k, judul: 'Kebutuhan', sub: (r: BarisPengeluaran) => r.catatan } : k)),
+  kotak: (d) => lapPengeluaran.kotak!(d).map((x) => (x.label === 'Struk' ? { ...x, label: 'Catatan' } : x)),
+  catatan: (d) => lapPengeluaran.catatan!(d).filter((x) => !x.includes('belum dicek')).map((x) => x.replaceAll(' struk ', ' catatan ')),
+}
+const dataPengeluaran = (buku: 'lion' | 'universal' | 'vacation') => (p: Periode) => {
   const w = wherePeriode('tanggal', p)
   return rows<BarisPengeluaran>(
     `SELECT tanggal, toko, kategori, metode_bayar, item, diskon, pajak, total, catatan, perlu_cek
@@ -179,6 +187,7 @@ const MENU: Record<string, { lap: Laporan<any>; data: (p: Periode) => Promise<{ 
   'tukar-voucher': { lap: lapVoucher, data: dataVoucher, nama: 'Rekap Tukar Voucher' },
   pengeluaran: { lap: { ...lapPengeluaran, judul: 'Rekap Pengeluaran Lion' }, data: dataPengeluaran('lion'), nama: 'Rekap Pengeluaran Lion' },
   'pengeluaran-universal': { lap: { ...lapPengeluaran, judul: 'Rekap Pengeluaran Universal' }, data: dataPengeluaran('universal'), nama: 'Rekap Pengeluaran Universal' },
+  'pengeluaran-vacation': { lap: lapVacation, data: dataPengeluaran('vacation'), nama: 'Rekap Pengeluaran Vacation' },
 }
 const FORMAT = {
   excel: { buat: buatExcel, ext: 'xlsx', mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' },
@@ -189,7 +198,7 @@ eksporRouter.get('/:menu/ekspor/:format', h(async (req, res) => {
   const menu = MENU[String(req.params.menu)]
   const fmt = FORMAT[req.params.format as keyof typeof FORMAT]
   if (!menu || !fmt) throw new HttpError(404, 'Ekspor tidak dikenal')
-  const izin: Record<string, Izin> = { invoice: 'invoice.lihat', kuitansi: 'kuitansi.lihat', 'tukar-voucher': 'voucher.lihat', pengeluaran: 'pengeluaran.lihat', 'pengeluaran-universal': 'pengeluaran.lihat' }
+  const izin: Record<string, Izin> = { invoice: 'invoice.lihat', kuitansi: 'kuitansi.lihat', 'tukar-voucher': 'voucher.lihat', pengeluaran: 'pengeluaran.lihat', 'pengeluaran-universal': 'pengeluaran.lihat', 'pengeluaran-vacation': 'pengeluaran.lihat' }
   if (!punya(req, izin[String(req.params.menu)])) throw new HttpError(403, 'Anda tidak memiliki hak akses untuk ini.')
   const periode = periodeDariQuery(req.query)
   if (!periode) throw new HttpError(400, 'Pilih bulan atau tahun yang akan diekspor')

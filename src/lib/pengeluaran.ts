@@ -4,16 +4,22 @@ export const KATEGORI = [
 ] as const
 export const METODE_BAYAR = ['Tunai', 'Transfer', 'QRIS', 'Kartu debit', 'Kartu kredit', 'E-wallet'] as const
 
-/** Dua buku pengeluaran yang datanya terpisah; API sama, dibedakan kolom buku */
+/** Buku pengeluaran yang datanya terpisah; API sama, dibedakan kolom buku */
 export const BUKU = {
-  lion: { judul: 'Pengeluaran Lion', pendek: 'Lion', path: '/pengeluaran', ekspor: '/pengeluaran', ikon: 'pengeluaran' },
-  universal: { judul: 'Pengeluaran Universal', pendek: 'Universal', path: '/pengeluaran-universal', ekspor: '/pengeluaran-universal', ikon: 'universal' },
+  lion: { judul: 'Pengeluaran Lion', pendek: 'Lion', path: '/pengeluaran', ekspor: '/pengeluaran', ikon: 'pengeluaran', warna: 'stat-merah' },
+  universal: { judul: 'Pengeluaran Universal', pendek: 'Universal', path: '/pengeluaran-universal', ekspor: '/pengeluaran-universal', ikon: 'universal', warna: 'stat-ungu' },
+  vacation: { judul: 'Pengeluaran Vacation', pendek: 'Vacation', path: '/pengeluaran-vacation', ekspor: '/pengeluaran-vacation', ikon: 'vacation', warna: 'stat-biru' },
 } as const
+/** Urutan tampil buku di dashboard dan pilihan */
+export const DAFTAR_BUKU = ['lion', 'universal', 'vacation'] as const
+/** Vacation: form sederhana (kebutuhan, kategori, tanggal, cara bayar, total, bukti), tanpa rincian dan tanpa scan AI */
+export const bukuSederhana = (b: Buku) => b === 'vacation'
 export type Buku = keyof typeof BUKU
 /** Kategori per buku: samakan dengan KATEGORI_BUKU di server/lib/bacaStruk.ts */
 export const KATEGORI_BUKU: Record<Buku, readonly string[]> = {
   lion: KATEGORI,
   universal: [...KATEGORI.filter((k) => k !== 'Lainnya'), 'Listrik & air', 'Lainnya'],
+  vacation: ['Kendaraan', 'Hotel', 'Villa', 'Tiket perjalanan', 'Makan & minum', 'Wisata & hiburan', 'Oleh-oleh', 'Lainnya'],
 }
 
 export type ItemPengeluaran = { nama: string; jumlah: number }
@@ -27,6 +33,8 @@ export type Pengeluaran = {
 export const WARNA_KATEGORI: Record<string, string> = {
   'Bahan & perlengkapan': '#435ebe', 'Operasional kantor': '#57caeb', Konsumsi: '#ff7976',
   'Transportasi & BBM': '#f0a54a', 'Perawatan & perbaikan': '#b07ad6', 'Listrik & air': '#2bb3a3', Lainnya: '#8a94a6',
+  Kendaraan: '#f0a54a', Hotel: '#435ebe', Villa: '#1f9e78', 'Tiket perjalanan': '#57caeb', 'Makan & minum': '#ff7976',
+  'Wisata & hiburan': '#b07ad6', 'Oleh-oleh': '#d4a017',
 }
 export function warnaKategori(k: string): string {
   if (WARNA_KATEGORI[k]) return WARNA_KATEGORI[k]

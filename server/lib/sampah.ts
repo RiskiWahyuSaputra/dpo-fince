@@ -6,6 +6,7 @@ import { pool } from '../db.ts'
 import { catat, rupiah, type Jenis } from './aktivitas.ts'
 import { HttpError } from './http.ts'
 import { formatNomor, urutBerikut } from './nomor.ts'
+import { BUKU, type Buku } from './bacaStruk.ts'
 
 export const SIMPAN_HARI = 30
 export type JenisSampah = 'invoice' | 'kuitansi' | 'tukar_voucher' | 'pengeluaran'
@@ -32,7 +33,7 @@ const ambil = async (c: PoolConnection, sql: string, p: unknown[]) => (await c.q
 
 function ringkas(jenis: JenisSampah, b: Baris) {
   if (jenis === 'tukar_voucher') return `${b.nama} · ${b.bank} · ${rupiah(Number(b.jumlah))}`
-  if (jenis === 'pengeluaran') return `${b.buku === 'universal' ? 'Universal' : 'Lion'}: ${b.toko} · ${b.kategori} · ${rupiah(Number(b.total))}`
+  if (jenis === 'pengeluaran') return `${BUKU[b.buku as Buku] ?? 'Lion'}: ${b.toko} · ${b.kategori} · ${rupiah(Number(b.total))}`
   if (jenis === 'kuitansi') return `${b.nomor} · ${b.nama} · ${rupiah(Number(b.jumlah))}`
   return `${b.nomor} · ${b.sapaan ? `${b.sapaan} ` : ''}${b.nama}`
 }

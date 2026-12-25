@@ -8,14 +8,18 @@ export const KATEGORI = [
   'Bahan & perlengkapan', 'Operasional kantor', 'Konsumsi', 'Transportasi & BBM', 'Perawatan & perbaikan', 'Lainnya',
 ] as const
 /** Dua buku pengeluaran yang dipisah datanya */
-export const BUKU = { lion: 'Lion', universal: 'Universal' } as const
+export const BUKU = { lion: 'Lion', universal: 'Universal', vacation: 'Vacation' } as const
 export type Buku = keyof typeof BUKU
-/** Kategori per buku: Universal punya tambahan Listrik & air */
+/** Kategori per buku: Universal punya tambahan Listrik & air; Vacation untuk biaya liburan */
+export const KATEGORI_VACATION = [
+  'Kendaraan', 'Hotel', 'Villa', 'Tiket perjalanan', 'Makan & minum', 'Wisata & hiburan', 'Oleh-oleh', 'Lainnya',
+] as const
 export const KATEGORI_BUKU: Record<Buku, readonly string[]> = {
   lion: KATEGORI,
   universal: [...KATEGORI.filter((k) => k !== 'Lainnya'), 'Listrik & air', 'Lainnya'],
+  vacation: KATEGORI_VACATION,
 }
-export const bukuValid = (v: unknown): Buku | null => (v === 'lion' || v === 'universal' ? v : null)
+export const bukuValid = (v: unknown): Buku | null => (typeof v === 'string' && Object.hasOwn(BUKU, v) ? (v as Buku) : null)
 
 export const METODE_BAYAR = ['Tunai', 'Transfer', 'QRIS', 'Kartu debit', 'Kartu kredit', 'E-wallet'] as const
 

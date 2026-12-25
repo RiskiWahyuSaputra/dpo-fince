@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { rupiah, tanggalIndo } from '../lib/format'
-import { BUKU, warnaKategori, type Pengeluaran } from '../lib/pengeluaran'
+import { BUKU, bukuSederhana, warnaKategori, type Pengeluaran } from '../lib/pengeluaran'
 import Ikon from './Ikon'
 
 /** Pop-up detail satu pengeluaran, dibuka dari tombol Lihat di tabel */
@@ -15,6 +15,8 @@ export default function DetailPengeluaran({ p, onTutup, onHapus }: { p: Pengelua
   }, [p])
 
   const foto = p?.ada_foto ? `/api/pengeluaran/${p.id}/foto` : ''
+  const sederhana = p ? bukuSederhana(p.buku) : false
+  const info = p ? BUKU[p.buku] : undefined
 
   return (
     <dialog ref={ref} className="dialog-konfirmasi dialog-detail dialog-pengeluaran" aria-labelledby="judul-detail-pg"
@@ -22,10 +24,10 @@ export default function DetailPengeluaran({ p, onTutup, onHapus }: { p: Pengelua
       {p && (
         <div className="dialog-form">
           <header className="detail-kepala">
-            <span className="stat-ikon stat-merah"><Ikon nama="pengeluaran" /></span>
+            <span className={`stat-ikon ${info?.warna ?? 'stat-merah'}`}><Ikon nama={info?.ikon ?? 'pengeluaran'} /></span>
             <div>
               <h2 id="judul-detail-pg">{p.toko}</h2>
-              <p>{BUKU[p.buku]?.judul ?? 'Pengeluaran'} · {tanggalIndo(p.tanggal)}</p>
+              <p>{info?.judul ?? 'Pengeluaran'} · {tanggalIndo(p.tanggal)}</p>
             </div>
             <button type="button" className="notif-tutup" onClick={() => ref.current?.close()} aria-label="Tutup"><Ikon nama="tutup" /></button>
           </header>
@@ -36,14 +38,15 @@ export default function DetailPengeluaran({ p, onTutup, onHapus }: { p: Pengelua
 
           {foto && (
             <a className="detail-foto" href={foto} target="_blank" rel="noreferrer" title="Buka foto ukuran penuh">
-              <img src={foto} alt={`Struk ${p.toko}`} />
+              <img src={foto} alt={`${sederhana ? 'Bukti pembayaran' : 'Struk'} ${p.toko}`} />
             </a>
           )}
+          {!foto && sederhana && <p className="detail-cek"><Ikon nama="gambar" /><span>Belum ada bukti pembayaran.</span></p>}
 
           <dl className="detail-rekening">
             <div><dt>Kategori</dt><dd><span className="label-kategori"><i style={{ background: warnaKategori(p.kategori) }} />{p.kategori}</span></dd></div>
             <div><dt>Cara bayar</dt><dd>{p.metode_bayar || '-'}</dd></div>
-            <div><dt>Dicatat</dt><dd>{p.sumber === 'ai' ? 'Scan struk AI' : 'Manual'}</dd></div>
+            {!sederhana && <div><dt>Dicatat</dt><dd>{p.sumber === 'ai' ? 'Scan struk AI' : 'Manual'}</dd></div>}
             <div><dt>Oleh</dt><dd>{p.dibuat_oleh || '-'}</dd></div>
             {p.catatan && <div className="lebar"><dt>Catatan</dt><dd>{p.catatan}</dd></div>}
           </dl>
