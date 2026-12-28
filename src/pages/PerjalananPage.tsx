@@ -2,7 +2,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import DialogEkspor from '../components/DialogEkspor'
 import DialogPerjalanan from '../components/DialogPerjalanan'
 import Ikon from '../components/Ikon'
-import RuteMobil from '../components/RuteMobil'
+import RutePesawat from '../components/RutePesawat'
 import { KartuStat, Kosong } from '../components/ui'
 import { useAuth } from '../lib/auth'
 import { bulanIni, rupiah } from '../lib/format'
@@ -47,7 +47,7 @@ export default function PerjalananPage() {
         {daftar.map((p, i) => (
           <li key={p.id}>
             <Link className="kartu-perjalanan" to={pathPerjalanan(p.id)} aria-label={`${namaPerjalanan(p)}, ${rupiah(p.total)}, ${p.jumlah} pengeluaran`}>
-              <RuteMobil asal={p.asal} tujuan={p.tujuan} mulai={i * 1.3} />
+              <RutePesawat asal={p.asal} tujuan={p.tujuan} mulai={i * 1.3} />
               <div className="kp-isi">
                 <span className="kp-tanggal"><Ikon nama="kalender" />{rentangPerjalanan(p)}</span>
                 <strong className="kp-total">{rupiah(p.total)}</strong>
