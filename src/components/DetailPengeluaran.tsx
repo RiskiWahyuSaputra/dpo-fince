@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { rupiah, tanggalIndo } from '../lib/format'
-import { BUKU, bukuSederhana, warnaKategori, type Pengeluaran } from '../lib/pengeluaran'
+import { BUKU, bukuSederhana, namaPerjalanan, warnaKategori, type Pengeluaran } from '../lib/pengeluaran'
 import Ikon from './Ikon'
 
 /** Pop-up detail satu pengeluaran, dibuka dari tombol Lihat di tabel */
@@ -44,6 +44,7 @@ export default function DetailPengeluaran({ p, onTutup, onHapus }: { p: Pengelua
           {!foto && sederhana && <p className="detail-cek"><Ikon nama="gambar" /><span>Belum ada bukti pembayaran.</span></p>}
 
           <dl className="detail-rekening">
+            {sederhana && <div className="lebar"><dt>Perjalanan</dt><dd>{p.perjalanan_tujuan ? namaPerjalanan({ asal: p.perjalanan_asal, tujuan: p.perjalanan_tujuan }) : 'Belum masuk perjalanan'}</dd></div>}
             <div><dt>Kategori</dt><dd><span className="label-kategori"><i style={{ background: warnaKategori(p.kategori) }} />{p.kategori}</span></dd></div>
             <div><dt>Cara bayar</dt><dd>{p.metode_bayar || '-'}</dd></div>
             {!sederhana && <div><dt>Dicatat</dt><dd>{p.sumber === 'ai' ? 'Scan struk AI' : 'Manual'}</dd></div>}

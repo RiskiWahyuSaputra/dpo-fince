@@ -1,7 +1,8 @@
 import { useMemo, useRef, useState, type DragEvent } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import DetailPengeluaran from '../components/DetailPengeluaran'
 import DialogEkspor from '../components/DialogEkspor'
+import DialogPerjalanan from '../components/DialogPerjalanan'
 import Ikon from '../components/Ikon'
 import Paginasi from '../components/Paginasi'
 import { AksiBaris, Field, KartuStat, Kosong } from '../components/ui'
@@ -10,7 +11,7 @@ import { useAuth } from '../lib/auth'
 import { bulanIni, namaBulan, rupiah, tanggalPendek } from '../lib/format'
 import { useNotifikasi } from '../lib/notifikasi'
 import { usePaginasi } from '../lib/paginasi'
-import { BUKU, bukuSederhana, kompresFoto, warnaKategori, type Buku, type Pengeluaran } from '../lib/pengeluaran'
+import { BUKU, bukuSederhana, kompresFoto, namaPerjalanan, rentangPerjalanan, warnaKategori, type Buku, type Pengeluaran, type Perjalanan } from '../lib/pengeluaran'
 import { useData } from '../lib/useData'
 
 type Status = { ai: boolean }
@@ -133,7 +134,8 @@ function UnggahStruk({ buku, onTersimpan, bulan, keBulan }: { buku: Buku; onTers
   )
 }
 
-export default function PengeluaranPage({ buku }: { buku: Buku }) {
+/** perjalanan: vacation per perjalanan (id, atau 'lepas' untuk yang belum masuk perjalanan) */
+export default function PengeluaranPage({ buku, perjalanan }: { buku: Buku; perjalanan?: string }) {
   const info = BUKU[buku]
   // Vacation: dicatat manual dengan bukti pembayaran, tanpa scan AI dan tanpa status "perlu dicek"
   const sederhana = bukuSederhana(buku)
@@ -141,11 +143,15 @@ export default function PengeluaranPage({ buku }: { buku: Buku }) {
   const { bisa, admin } = useAuth()
   // ?bulan=YYYY-MM dari halaman simpan: langsung tampilkan bulan sesuai tanggal struk
   const [param] = useSearchParams()
-  const [bulan, setBulan] = useState(() => param.get('bulan') ?? bulanIni())
+  // Isi satu perjalanan ditampilkan semuanya, tidak per bulan
+  const [bulan, setBulan] = useState(() => param.get('bulan') ?? (perjalanan ? '' : bulanIni()))
   const [cari, setCari] = useState('')
   const [kategori, setKategori] = useState('')
   const [hanyaCek, setHanyaCek] = useState(false)
-  const q = new URLSearchParams({ buku, bulan, cari }).toString()
+  const q = new URLSearchParams({ buku, bulan, cari, ...(perjalanan ? { perjalanan } : {}) }).toString()
+  const idPj = perjalanan && perjalanan !== 'lepas' ? perjalanan : ''
+  const { data: pj, error: errorPj, muat: muatPj } = useData<Perjalanan>(idPj ? `/perjalanan/${idPj}` : null)
+  const nav = useNavigate()
   const { data, error, muat } = useData<Pengeluaran[]>(`/pengeluaran?${q}`)
   const { data: status } = useData<Status>('/pengeluaran/status')
   const { beritahu, konfirmasi } = useNotifikasi()
@@ -178,9 +184,38 @@ export default function PengeluaranPage({ buku }: { buku: Buku }) {
   }
 
   const adaFilter = bulan || cari || kategori || hanyaCek
+  const catatBaru = `${info.path}/baru${perjalanan ? `?perjalanan=${perjalanan}` : ''}`
+
+  const hapusPerjalanan = async () => {
+    if (!pj) return
+    const ya = await konfirmasi({ judul: 'Hapus perjalanan?', pesan: <>Perjalanan <strong>{namaPerjalanan(pj)}</strong> akan dihapus. Hanya perjalanan tanpa pengeluaran yang bisa dihapus.</> })
+    if (!ya) return
+    setGagal('')
+    try {
+      await api.del(`/perjalanan/${pj.id}`)
+      beritahu('Perjalanan dihapus', namaPerjalanan(pj))
+      nav(info.path)
+    } catch (e) { setGagal((e as Error).message) }
+  }
+
+  if (errorPj) return <p className="pesan-error">{errorPj}</p>
 
   return (
     <section>
+      {perjalanan ? (
+        <header className="page-head">
+          <Link className="tautan-kembali" to={info.path}><Ikon nama="kembali" />{info.judul}</Link>
+          <h1>{perjalanan === 'lepas' ? 'Belum masuk perjalanan' : pj ? namaPerjalanan(pj) : 'Memuat…'}</h1>
+          <p>{perjalanan === 'lepas'
+            ? 'Pengeluaran vacation yang belum dimasukkan ke perjalanan. Buka pengeluarannya lalu pilih perjalanan.'
+            : pj ? [rentangPerjalanan(pj), pj.catatan].filter(Boolean).join(' · ') : ''}</p>
+          <div className="aksi-kepala aksi-sebaris">
+            {pj && bisa('pengeluaran.kelola') && <DialogPerjalanan ubah={pj} kelasTombol="btn-kedua" onSimpan={() => muatPj()} />}
+            {pj && bisa('pengeluaran.hapus') && <button type="button" className="btn-kedua btn-bahaya" onClick={hapusPerjalanan}><Ikon nama="hapus" />Hapus</button>}
+            {bisa('pengeluaran.kelola') && perjalanan !== 'lepas' && <Link to={catatBaru} className="btn-utama"><Ikon nama="tambah" />Catat pengeluaran</Link>}
+          </div>
+        </header>
+      ) : (
       <header className="page-head">
         <h1>{info.judul}</h1>
         <p>{sederhana
@@ -188,9 +223,10 @@ export default function PengeluaranPage({ buku }: { buku: Buku }) {
           : 'Belanja dan pembelian dari struk atau nota. Cukup foto strukmu, AI yang mencatat dan memasukkannya ke rekap.'}</p>
         <div className="aksi-kepala aksi-sebaris">
           <DialogEkspor menu={info.ekspor} judul={`rekap ${info.judul.toLowerCase()}`} bulanAwal={bulan} />
-          {bisa('pengeluaran.kelola') && <Link to={`${info.path}/baru`} className={sederhana ? 'btn-utama' : 'btn-kedua'}><Ikon nama="tambah" />{sederhana ? 'Catat pengeluaran' : 'Isi manual'}</Link>}
+          {bisa('pengeluaran.kelola') && <Link to={catatBaru} className={sederhana ? 'btn-utama' : 'btn-kedua'}><Ikon nama="tambah" />{sederhana ? 'Catat pengeluaran' : 'Isi manual'}</Link>}
         </div>
       </header>
+      )}
 
       {!sederhana && bisa('pengeluaran.kelola') && status && (status.ai
         ? <UnggahStruk buku={buku} onTersimpan={muat} bulan={bulan} keBulan={setBulan} />
@@ -204,7 +240,7 @@ export default function PengeluaranPage({ buku }: { buku: Buku }) {
         ))}
 
       <div className="stat-grid">
-        <KartuStat ikon={info.ikon} warna="merah" label={`Total ${info.judul.toLowerCase()} · ${data?.length ?? 0} ${satuan}`} nilai={rupiah(total)} />
+        <KartuStat ikon={info.ikon} warna="merah" label={`Total ${perjalanan ? 'perjalanan' : info.judul.toLowerCase()} · ${data?.length ?? 0} ${satuan}`} nilai={rupiah(total)} />
         <KartuStat ikon="dompet" warna="ungu" label={`Rata-rata per ${satuan}`} nilai={rupiah(data?.length ? Math.round(total / data.length) : 0)} />
         <KartuStat ikon="laba" warna="biru" label={perKategori[0] ? `Terbesar · ${perKategori[0].kategori}` : 'Kategori terbesar'} nilai={rupiah(perKategori[0]?.total ?? 0)} />
         {sederhana
@@ -232,7 +268,7 @@ export default function PengeluaranPage({ buku }: { buku: Buku }) {
 
       <div className="panel panel-daftar">
         <div className="form-baris form-baris-voucher">
-          <Field label="Bulan"><input type="month" value={bulan} onChange={(e) => setBulan(e.target.value)} /></Field>
+          <Field label={perjalanan ? 'Bulan (kosong = semua)' : 'Bulan'}><input type="month" value={bulan} onChange={(e) => setBulan(e.target.value)} /></Field>
           <Field label={sederhana ? 'Cari kebutuhan / catatan' : 'Cari penerima / barang'}><input type="search" value={cari} onChange={(e) => setCari(e.target.value)} /></Field>
           <Field label="Kategori">
             <select value={kategori} onChange={(e) => setKategori(e.target.value)}>
@@ -248,7 +284,7 @@ export default function PengeluaranPage({ buku }: { buku: Buku }) {
           <button type="button" className="chip" aria-pressed={hanyaCek} onClick={() => setHanyaCek(true)}>Perlu dicek<span className="chip-jumlah">{perluCek}</span></button>
         </div>}
         {(error || gagal) && <p className="pesan-error">{error || gagal}</p>}
-        {data && daftar.length === 0 ? <Kosong>{adaFilter ? 'Tidak ada pengeluaran yang cocok dengan filter.' : (sederhana ? 'Belum ada pengeluaran vacation. Klik "Catat pengeluaran" untuk mulai.' : 'Belum ada pengeluaran. Foto struk pertamamu di atas.')}</Kosong> : (
+        {data && daftar.length === 0 ? <Kosong>{adaFilter ? 'Tidak ada pengeluaran yang cocok dengan filter.' : (perjalanan === 'lepas' ? 'Semua pengeluaran vacation sudah masuk perjalanan.' : sederhana ? 'Belum ada pengeluaran di perjalanan ini. Klik "Catat pengeluaran" untuk mulai.' : 'Belum ada pengeluaran. Foto struk pertamamu di atas.')}</Kosong> : (
           <div className="tabel-wrap">
             <table className="tabel tabel-kartu tabel-pengeluaran">
               <thead>

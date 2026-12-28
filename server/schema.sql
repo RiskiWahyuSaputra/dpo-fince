@@ -108,7 +108,8 @@ CREATE TABLE IF NOT EXISTS tukar_voucher (
 -- Pengeluaran dari struk/nota pembelian (dibaca AI atau diisi manual)
 CREATE TABLE IF NOT EXISTS pengeluaran (
   id INT AUTO_INCREMENT PRIMARY KEY,
-  buku VARCHAR(20) NOT NULL DEFAULT 'lion', -- lion | universal: dua buku pengeluaran terpisah
+  buku VARCHAR(20) NOT NULL DEFAULT 'lion', -- lion | universal | vacation: buku pengeluaran terpisah
+  perjalanan_id INT NULL,             -- vacation: perjalanan (mis. Bandung -> Bali); NULL = belum masuk perjalanan
   tanggal DATE NOT NULL,
   toko VARCHAR(150) NOT NULL,
   kategori VARCHAR(40) NOT NULL,
@@ -124,8 +125,21 @@ CREATE TABLE IF NOT EXISTS pengeluaran (
   dibuat_oleh VARCHAR(100) NOT NULL DEFAULT '',
   dibuat_pada TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX (buku, tanggal),
+  INDEX perjalanan (perjalanan_id),
   INDEX (tanggal),
   INDEX (kategori)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Perjalanan vacation: pengeluaran vacation dikelompokkan per perjalanan
+CREATE TABLE IF NOT EXISTS perjalanan (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  asal VARCHAR(100) NOT NULL DEFAULT '',
+  tujuan VARCHAR(100) NOT NULL,
+  tanggal_mulai DATE NULL,
+  tanggal_selesai DATE NULL,
+  catatan VARCHAR(255) NOT NULL DEFAULT '',
+  dibuat_oleh VARCHAR(100) NOT NULL DEFAULT '',
+  dibuat_pada TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS pengeluaran_foto (

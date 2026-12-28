@@ -1,4 +1,5 @@
 // Pengeluaran dari struk. Kategori dan metode bayar: samakan dengan server/lib/bacaStruk.ts
+import { tanggalPendek } from './format'
 export const KATEGORI = [
   'Bahan & perlengkapan', 'Operasional kantor', 'Konsumsi', 'Transportasi & BBM', 'Perawatan & perbaikan', 'Lainnya',
 ] as const
@@ -27,7 +28,18 @@ export type Pengeluaran = {
   id: number; buku: Buku; tanggal: string; toko: string; kategori: string; metode_bayar: string
   item: ItemPengeluaran[]; diskon: number; pajak: number; total: number; catatan: string
   sumber: 'ai' | 'manual'; perlu_cek: boolean; catatan_ai: string; dibuat_oleh: string; dibuat_pada: string; ada_foto: boolean
+  /** Vacation: perjalanan tempat pengeluaran ini dicatat (null = belum masuk perjalanan) */
+  perjalanan_id: number | null; perjalanan_asal: string; perjalanan_tujuan: string
 }
+
+/** Perjalanan vacation, mis. Bandung -> Bali. awal/akhir = tanggal pengeluaran pertama/terakhir */
+export type Perjalanan = {
+  id: number; asal: string; tujuan: string; tanggal_mulai: string | null; tanggal_selesai: string | null; catatan: string
+  jumlah: number; total: number; awal: string | null; akhir: string | null; kategori: { kategori: string; total: number }[]
+}
+export const namaPerjalanan = (p: { asal: string; tujuan: string }) => (p.asal ? `${p.asal} → ${p.tujuan}` : p.tujuan)
+/** Alamat halaman isi satu perjalanan; 'lepas' = pengeluaran vacation yang belum masuk perjalanan */
+export const pathPerjalanan = (id: number | 'lepas' | null) => `/pengeluaran-vacation/tujuan/${id ?? 'lepas'}`
 
 /** Warna tetap per kategori (dipakai di label dan grafik); kategori lama di luar daftar dapat warna dari namanya */
 export const WARNA_KATEGORI: Record<string, string> = {
@@ -63,4 +75,12 @@ export async function kompresFoto(file: File, maks = 1600, mutu = 0.85): Promise
   ctx.drawImage(bmp, 0, 0, kanvas.width, kanvas.height)
   bmp.close()
   return new Promise((ok, gagal) => kanvas.toBlob((b) => (b ? ok(b) : gagal(new Error('Gagal memproses foto'))), 'image/jpeg', mutu))
+}
+
+/** "3 Jan 2027 – 6 Jan 2027"; tanpa tanggal berangkat diambil dari tanggal pengeluaran pertama/terakhir */
+export function rentangPerjalanan(p: Perjalanan): string {
+  const a = p.tanggal_mulai ?? p.awal
+  const b = p.tanggal_mulai ? p.tanggal_selesai : p.akhir
+  if (!a) return 'Tanggal belum diisi'
+  return !b || a === b ? tanggalPendek(a) : `${tanggalPendek(a)} – ${tanggalPendek(b)}`
 }

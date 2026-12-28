@@ -95,6 +95,10 @@ export async function pulihkan(req: Request, sampahId: number) {
         catatan = ` (nomor ${lama} sudah dipakai, diganti ${b.nomor})`
       }
     }
+    if (jenis === 'pengeluaran' && b.perjalanan_id) {
+      // Perjalanannya sudah dihapus: dipulihkan sebagai "belum masuk perjalanan"
+      if (!(await ambil(c, 'SELECT id FROM perjalanan WHERE id = ?', [b.perjalanan_id])).length) b.perjalanan_id = null
+    }
     if (jenis === 'kuitansi' && b.invoice_id) {
       // Invoice-nya ikut terhapus: kuitansi dipulihkan tanpa tautan invoice
       if (!(await ambil(c, 'SELECT id FROM invoice WHERE id = ?', [b.invoice_id])).length) b.invoice_id = null

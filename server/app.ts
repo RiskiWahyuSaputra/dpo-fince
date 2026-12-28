@@ -8,6 +8,7 @@ import { dokumenRouter } from './routes/dokumen.ts'
 import { eksporRouter } from './routes/ekspor.ts'
 import { masterRouter } from './routes/master.ts'
 import { pengeluaranRouter } from './routes/pengeluaran.ts'
+import { perjalananRouter } from './routes/perjalanan.ts'
 import { rekapRouter } from './routes/rekap.ts'
 import { voucherRouter } from './routes/voucher.ts'
 
@@ -29,6 +30,7 @@ export function buatApp() {
   api.use(eksporRouter)
   api.use(voucherRouter)
   api.use(pengeluaranRouter)
+  api.use(perjalananRouter)
   api.use(adminRouter)
   app.use('/api', api)
 

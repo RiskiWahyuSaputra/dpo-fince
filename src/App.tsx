@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useParams } from 'react-router-dom'
 import Layout from './components/Layout'
 import { useAuth } from './lib/auth'
 import type { Izin } from './lib/izin'
@@ -16,6 +16,7 @@ import PengaturanPage from './pages/PengaturanPage'
 import PenggunaPage from './pages/PenggunaPage'
 import PengeluaranForm from './pages/PengeluaranForm'
 import PengeluaranPage from './pages/PengeluaranPage'
+import PerjalananPage from './pages/PerjalananPage'
 import RiwayatPage from './pages/RiwayatPage'
 import TukarVoucherForm from './pages/TukarVoucherForm'
 import TukarVoucherPage from './pages/TukarVoucherPage'
@@ -56,7 +57,8 @@ export default function App() {
         <Route path="/pengeluaran-universal/baru" element={jaga(<PengeluaranForm key="universal" buku="universal" />, 'pengeluaran.kelola')} />
         <Route path="/pengeluaran-universal/:id" element={jaga(<PengeluaranForm key="universal" buku="universal" />, 'pengeluaran.lihat')} />
         <Route path="/pengeluaran-universal/:id/ubah" element={jaga(<PengeluaranForm key="universal" buku="universal" />, 'pengeluaran.lihat')} />
-        <Route path="/pengeluaran-vacation" element={jaga(<PengeluaranPage key="vacation" buku="vacation" />, 'pengeluaran.lihat')} />
+        <Route path="/pengeluaran-vacation" element={jaga(<PerjalananPage />, 'pengeluaran.lihat')} />
+        <Route path="/pengeluaran-vacation/tujuan/:pj" element={jaga(<IsiPerjalanan />, 'pengeluaran.lihat')} />
         <Route path="/pengeluaran-vacation/baru" element={jaga(<PengeluaranForm key="vacation" buku="vacation" />, 'pengeluaran.kelola')} />
         <Route path="/pengeluaran-vacation/:id" element={jaga(<PengeluaranForm key="vacation" buku="vacation" />, 'pengeluaran.lihat')} />
         <Route path="/pengeluaran-vacation/:id/ubah" element={jaga(<PengeluaranForm key="vacation" buku="vacation" />, 'pengeluaran.lihat')} />
@@ -70,6 +72,12 @@ export default function App() {
       </Route>
     </Routes>
   )
+}
+
+/** Pengeluaran satu perjalanan vacation; key per perjalanan agar filter mulai dari awal */
+function IsiPerjalanan() {
+  const { pj = 'lepas' } = useParams()
+  return <PengeluaranPage key={`vacation-${pj}`} buku="vacation" perjalanan={pj} />
 }
 
 declare global {

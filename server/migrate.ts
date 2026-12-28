@@ -31,6 +31,9 @@ await conn.query('ALTER TABLE pengguna ADD COLUMN IF NOT EXISTS aktif TINYINT(1)
 // Dua buku pengeluaran (Lion & Universal); data lama masuk buku Lion
 await conn.query("ALTER TABLE pengeluaran ADD COLUMN IF NOT EXISTS buku VARCHAR(20) NOT NULL DEFAULT 'lion' AFTER id")
 await conn.query('CREATE INDEX IF NOT EXISTS buku ON pengeluaran (buku, tanggal)')
+// Pengeluaran vacation dikelompokkan per perjalanan (tabel perjalanan dibuat di schema.sql)
+await conn.query('ALTER TABLE pengeluaran ADD COLUMN IF NOT EXISTS perjalanan_id INT NULL AFTER buku')
+await conn.query('CREATE INDEX IF NOT EXISTS perjalanan ON pengeluaran (perjalanan_id)')
 // Kolom lama "peran" (teks admin/staf) dipindah ke peran_id lalu dihapus
 const [kolomPeran] = await conn.query<mysql.RowDataPacket[]>(
   `SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'pengguna' AND COLUMN_NAME = 'peran'`, [config.database])

@@ -1,21 +1,21 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import Ikon from '../components/Ikon'
 import { Field, InputUang, KartuSet, useAksi } from '../components/ui'
 import { api } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { hariIni, rupiah } from '../lib/format'
 import { useNotifikasi } from '../lib/notifikasi'
-import { BUKU, bukuSederhana, KATEGORI_BUKU, kompresFoto, METODE_BAYAR, type Buku, type ItemPengeluaran, type Pengeluaran } from '../lib/pengeluaran'
+import { BUKU, bukuSederhana, KATEGORI_BUKU, kompresFoto, METODE_BAYAR, namaPerjalanan, pathPerjalanan, type Buku, type ItemPengeluaran, type Pengeluaran, type Perjalanan } from '../lib/pengeluaran'
 import { useData } from '../lib/useData'
 
 type Form = {
   tanggal: string; toko: string; kategori: string; metode_bayar: string
-  item: ItemPengeluaran[]; total: number; catatan: string
+  item: ItemPengeluaran[]; total: number; catatan: string; perjalanan_id: number | null
 }
 const formKosong = (): Form => ({
   tanggal: hariIni(), toko: '', kategori: '', metode_bayar: '', item: [{ nama: '', jumlah: 0 }],
-  total: 0, catatan: '',
+  total: 0, catatan: '', perjalanan_id: null,
 })
 
 export default function PengeluaranForm({ buku: bukuRute }: { buku: Buku }) {
@@ -32,7 +32,13 @@ export default function PengeluaranForm({ buku: bukuRute }: { buku: Buku }) {
   const label = sederhana
     ? { nama: 'Kebutuhan', contohNama: 'mis. Sewa mobil Bali 3 hari', foto: 'Bukti pembayaran', fotoKosong: 'Belum ada bukti pembayaran' }
     : { nama: 'Penerima', contohNama: 'mis. Toko Makmur', foto: 'Foto struk', fotoKosong: 'Belum ada foto struk' }
-  const [f, setF] = useState<Form>(() => (bukuSederhana(bukuRute) ? { ...formKosong(), item: [] } : formKosong()))
+  // Vacation: perjalanan dari ?perjalanan= (tombol Catat di halaman perjalanan)
+  const [param] = useSearchParams()
+  const pjAwal = /^\d+$/.test(param.get('perjalanan') ?? '') ? Number(param.get('perjalanan')) : null
+  const [f, setF] = useState<Form>(() => (bukuSederhana(bukuRute) ? { ...formKosong(), item: [], perjalanan_id: pjAwal } : formKosong()))
+  const { data: daftarPj } = useData<{ daftar: Perjalanan[] }>(sederhana ? '/perjalanan' : null)
+  // Kembali ke halaman perjalanan asalnya (data lama: perjalanannya sendiri)
+  const kembali = sederhana ? (id ? pathPerjalanan(lama?.perjalanan_id ?? null) : pjAwal ? pathPerjalanan(pjAwal) : info.path) : info.path
   const [bukti, setBukti] = useState<File | null>(null)
   const pratinjauBukti = useMemo(() => (bukti ? URL.createObjectURL(bukti) : ''), [bukti])
   useEffect(() => () => { if (pratinjauBukti) URL.revokeObjectURL(pratinjauBukti) }, [pratinjauBukti])
@@ -47,6 +53,7 @@ export default function PengeluaranForm({ buku: bukuRute }: { buku: Buku }) {
     setF({
       tanggal: lama.tanggal, toko: lama.toko, kategori: lama.kategori, metode_bayar: lama.metode_bayar,
       item: lama.item.map((x) => ({ nama: x.nama, jumlah: x.jumlah })), total: lama.total, catatan: lama.catatan,
+      perjalanan_id: lama.perjalanan_id,
     })
     // Total ikut rincian bila selama ini memang sama; bila beda (mis. ada diskon di struk), total dari struk dipertahankan
     const jumlahRincian = lama.item.reduce((s, x) => s + Number(x.jumlah), 0)
@@ -85,7 +92,8 @@ export default function PengeluaranForm({ buku: bukuRute }: { buku: Buku }) {
     beritahu(id ? (lama?.perlu_cek ? 'Sudah dicek dan disimpan' : 'Perubahan disimpan') : 'Pengeluaran dicatat', `${f.toko} · ${rupiah(totalTampil)}`)
     if (buktiGagal) beritahu('Bukti pembayaran belum tersimpan', `${buktiGagal} Buka datanya lalu tambahkan bukti lagi.`)
     if (id) await muat()
-    nav(`${info.path}?bulan=${f.tanggal.slice(0, 7)}`) // bulan sesuai tanggal struk, agar datanya langsung terlihat
+    if (sederhana) nav(pathPerjalanan(f.perjalanan_id)) // vacation: ke halaman perjalanannya
+    else nav(`${info.path}?bulan=${f.tanggal.slice(0, 7)}`) // bulan sesuai tanggal struk, agar datanya langsung terlihat
   }
 
   const gantiFoto = async (file: File | undefined) => {
@@ -104,7 +112,7 @@ export default function PengeluaranForm({ buku: bukuRute }: { buku: Buku }) {
     if (!ya) return
     if (await aksi.jalankan(() => api.del(`/pengeluaran/${lama.id}`))) {
       beritahu('Pengeluaran dihapus', `${lama.toko} · ${rupiah(lama.total)}`)
-      nav(`${info.path}?bulan=${lama.tanggal.slice(0, 7)}`)
+      nav(sederhana ? pathPerjalanan(lama.perjalanan_id) : `${info.path}?bulan=${lama.tanggal.slice(0, 7)}`)
     }
   }
 
@@ -116,7 +124,8 @@ export default function PengeluaranForm({ buku: bukuRute }: { buku: Buku }) {
   return (
     <section className={id ? undefined : 'halaman-tengah'}>
       <header className="page-head">
-        <Link className="tautan-kembali" to={info.path}><Ikon nama="kembali" />{info.judul}</Link>
+        <Link className="tautan-kembali" to={kembali}><Ikon nama="kembali" />{kembali === info.path ? info.judul
+          : (() => { const pj = daftarPj?.daftar.find((x) => x.id === (lama?.perjalanan_id ?? pjAwal)); return pj ? namaPerjalanan(pj) : info.judul })()}</Link>
         <h1>{!id ? `Catat ${info.judul.toLowerCase()}` : lama?.perlu_cek ? 'Cek hasil baca AI' : lama?.toko}</h1>
         <p>{!id ? (sederhana ? 'Catat biaya liburan beserta bukti pembayarannya.' : 'Isi manual untuk pembelian tanpa struk.') : lama?.perlu_cek
           ? 'Cocokkan dengan foto struk, betulkan bila ada yang salah, lalu simpan.'
@@ -153,6 +162,14 @@ export default function PengeluaranForm({ buku: bukuRute }: { buku: Buku }) {
           <fieldset disabled={!boleh} className="tanpa-bingkai">
             <KartuSet judul={sederhana ? 'Pengeluaran' : 'Struk'}>
               <div className="isian-grid">
+                {sederhana && (
+                  <Field label="Perjalanan" lebar bantuan={daftarPj && !daftarPj.daftar.length ? 'Belum ada perjalanan. Tambahkan dulu di halaman Pengeluaran Vacation.' : undefined}>
+                    <select value={f.perjalanan_id ?? ''} onChange={(e) => ubah('perjalanan_id', e.target.value ? Number(e.target.value) : null)}>
+                      <option value="">Belum masuk perjalanan</option>
+                      {daftarPj?.daftar.map((p) => <option key={p.id} value={p.id}>{namaPerjalanan(p)}</option>)}
+                    </select>
+                  </Field>
+                )}
                 <Field label={label.nama} lebar={sederhana}><input value={f.toko} onChange={(e) => ubah('toko', e.target.value)} required maxLength={150} placeholder={label.contohNama} /></Field>
                 <Field label="Tanggal"><input type="date" value={f.tanggal} onChange={(e) => ubah('tanggal', e.target.value)} required max={hariIni()} /></Field>
                 <Field label="Kategori">
