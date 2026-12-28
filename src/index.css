@@ -1443,3 +1443,9 @@ html.splash-tampil #root * { animation-play-state: paused !important; }
   .kartu-perjalanan { transition: none; }
   .kartu-perjalanan:hover { transform: none; }
 }
+/* Kepala halaman satu perjalanan di ponsel: Catat pengeluaran selebar layar di atas, Ubah + Hapus berdampingan di bawahnya */
+@media (max-width: 719px) {
+  .aksi-kepala.aksi-perjalanan { display: flex; flex-wrap: wrap; gap: 10px; }
+  .aksi-perjalanan > * { flex: 1 1 0; min-width: 0; justify-content: center; }
+  .aksi-perjalanan > .btn-utama { order: -1; flex-basis: 100%; }
+}

@@ -209,7 +209,7 @@ export default function PengeluaranPage({ buku, perjalanan }: { buku: Buku; perj
           <p>{perjalanan === 'lepas'
             ? 'Pengeluaran vacation yang belum dimasukkan ke perjalanan. Buka pengeluarannya lalu pilih perjalanan.'
             : pj ? [rentangPerjalanan(pj), pj.catatan].filter(Boolean).join(' · ') : ''}</p>
-          <div className="aksi-kepala aksi-sebaris">
+          <div className="aksi-kepala aksi-perjalanan">
             {pj && bisa('pengeluaran.kelola') && <DialogPerjalanan ubah={pj} kelasTombol="btn-kedua" onSimpan={() => muatPj()} />}
             {pj && bisa('pengeluaran.hapus') && <button type="button" className="btn-kedua btn-bahaya" onClick={hapusPerjalanan}><Ikon nama="hapus" />Hapus</button>}
             {bisa('pengeluaran.kelola') && perjalanan !== 'lepas' && <Link to={catatBaru} className="btn-utama"><Ikon nama="tambah" />Catat pengeluaran</Link>}
@@ -240,7 +240,7 @@ export default function PengeluaranPage({ buku, perjalanan }: { buku: Buku; perj
         ))}
 
       <div className="stat-grid">
-        <KartuStat ikon={info.ikon} warna="merah" label={`Total ${perjalanan ? 'perjalanan' : info.judul.toLowerCase()} · ${data?.length ?? 0} ${satuan}`} nilai={rupiah(total)} />
+        <KartuStat ikon={info.ikon} warna="merah" label={`Total${perjalanan ? '' : ` ${info.judul.toLowerCase()}`} · ${data?.length ?? 0} ${satuan}`} nilai={rupiah(total)} />
         <KartuStat ikon="dompet" warna="ungu" label={`Rata-rata per ${satuan}`} nilai={rupiah(data?.length ? Math.round(total / data.length) : 0)} />
         <KartuStat ikon="laba" warna="biru" label={perKategori[0] ? `Terbesar · ${perKategori[0].kategori}` : 'Kategori terbesar'} nilai={rupiah(perKategori[0]?.total ?? 0)} />
         {sederhana
