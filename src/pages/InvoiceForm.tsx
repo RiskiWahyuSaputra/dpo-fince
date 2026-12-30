@@ -16,7 +16,7 @@ const formKosong = (): Form => ({
   ttd_digital: true, item: [{ ...itemKosong }], angsuran_kali: null, angsuran_mulai: null,
 })
 
-const PILIHAN_KALI = [3, 6, 10, 12]
+const PILIHAN_KALI = [2, 3, 6, 10, 12]
 
 export default function InvoiceForm() {
   const { id } = useParams()
