@@ -1448,7 +1448,29 @@ html.splash-tampil #root * { animation-play-state: paused !important; }
 /* Pesan tukar voucher untuk mitra */
 .kirim-voucher { display: grid; gap: 8px; }
 .kirim-voucher h3 { margin: 0; font-size: .9rem; color: var(--heading); }
-.pesan-pratinjau { margin: 0; padding: 12px 14px; border: 1px dashed var(--line); border-radius: var(--radius-kecil); font: inherit; font-size: .85rem; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text); }
+/* Pratinjau bergaya chat WhatsApp */
+.wa-chat { --wa-kepala: #008069; --wa-latar: #efeae2; --wa-motif: rgb(0 0 0 / 0.05); --wa-gelembung: #d9fdd3; --wa-teks: #111b21; --wa-waktu: #667781; --wa-centang: #53bdeb;
+  border-radius: var(--radius-kecil); overflow: hidden; border: 1px solid var(--line); }
+:root[data-theme='dark'] .wa-chat { --wa-kepala: #202c33; --wa-latar: #0b141a; --wa-motif: rgb(255 255 255 / 0.04); --wa-gelembung: #005c4b; --wa-teks: #e9edef; --wa-waktu: rgb(233 237 239 / 0.6); }
+.wa-kepala { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--wa-kepala); color: #fff; }
+.wa-kepala > .bi { font-size: 1.05rem; opacity: 0.9; }
+.wa-avatar { width: 32px; height: 32px; flex: none; border-radius: 50%; display: grid; place-items: center; background: #dfe5e7; color: #54656f; font-size: 0.78rem; font-weight: 700; }
+.wa-nama { flex: 1; min-width: 0; display: grid; line-height: 1.2; }
+.wa-nama strong { font-size: 0.9rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wa-nama small { font-size: 0.72rem; opacity: 0.8; }
+.wa-isi { padding: 14px 12px 14px 40px; display: flex; justify-content: flex-end;
+  background-color: var(--wa-latar);
+  background-image: radial-gradient(var(--wa-motif) 1.2px, transparent 1.3px), radial-gradient(var(--wa-motif) 1.2px, transparent 1.3px);
+  background-size: 22px 22px; background-position: 0 0, 11px 11px; }
+.wa-gelembung { position: relative; max-width: 100%; padding: 7px 9px 6px 10px; border-radius: 8px 0 8px 8px; background: var(--wa-gelembung); color: var(--wa-teks);
+  box-shadow: 0 1px 0.5px rgb(11 20 26 / 0.13); animation: wa-kirim 0.35s cubic-bezier(0.16, 1, 0.3, 1) 0.15s backwards; }
+.wa-gelembung::after { content: ''; position: absolute; top: 0; right: -8px; border-width: 0 0 10px 8px; border-style: solid; border-color: transparent transparent transparent var(--wa-gelembung); }
+.wa-teks { margin: 0; font-size: 0.84rem; line-height: 1.42; white-space: pre-wrap; overflow-wrap: anywhere; }
+.wa-teks strong { font-weight: 700; }
+.wa-waktu { float: right; display: inline-flex; align-items: center; gap: 3px; margin: 6px 0 -2px 12px; font-size: 0.68rem; color: var(--wa-waktu); }
+.wa-waktu .bi { font-size: 0.95rem; color: var(--wa-centang); }
+@keyframes wa-kirim { from { opacity: 0; transform: translateY(8px) scale(0.96); transform-origin: right bottom; } }
+@media (prefers-reduced-motion: reduce) { .wa-gelembung { animation: none; } }
 .kirim-voucher-aksi { display: flex; gap: 10px; }
 .kirim-voucher-aksi > * { flex: 1 1 0; justify-content: center; }
 .dialog-berhasil .kirim-voucher { text-align: left; margin-top: 12px; }
