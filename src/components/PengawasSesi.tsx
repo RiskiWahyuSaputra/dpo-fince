@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from '../lib/api'
 import { useAuth } from '../lib/auth'
+import { useIsiTetap } from '../lib/useIsiTetap'
 import Ikon from './Ikon'
 
 const KUNCI = 'dpo_aktif_terakhir'
@@ -15,6 +16,7 @@ export default function PengawasSesi() {
   const { pengguna, logout } = useAuth()
   const menit = pengguna?.diam_menit ?? 0
   const [sisa, setSisa] = useState<number | null>(null)
+  const sisaTampil = useIsiTetap(sisa)
   const dialog = useRef<HTMLDialogElement>(null)
   const kirimTerakhir = useRef(0)
   const peringatan = useRef(false)
@@ -81,11 +83,11 @@ export default function PengawasSesi() {
   if (!menit) return null
   return (
     <dialog ref={dialog} className="dialog-konfirmasi" aria-labelledby="judul-sesi" onCancel={(e) => { e.preventDefault(); tetap() }}>
-      {sisa !== null && (
+      {sisaTampil !== null && (
         <div className="dialog-isi">
           <span className="dialog-ikon dialog-ikon-info"><Ikon nama="kunci" /></span>
           <h2 id="judul-sesi">Masih di sana?</h2>
-          <p>Demi keamanan, Anda akan keluar otomatis dalam <strong>{sisa} detik</strong> karena tidak ada aktivitas.</p>
+          <p>Demi keamanan, Anda akan keluar otomatis dalam <strong>{sisaTampil} detik</strong> karena tidak ada aktivitas.</p>
           <div className="dialog-aksi">
             <button type="button" className="btn-kedua" onClick={() => logout()}>Keluar</button>
             <button type="button" className="btn-utama" onClick={tetap} autoFocus>Tetap masuk</button>

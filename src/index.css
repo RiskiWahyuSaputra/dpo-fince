@@ -670,8 +670,6 @@ html.tema-berganti, html.tema-berganti * {
   border: 0; padding: 0; border-radius: 1rem; background: var(--panel); color: var(--text);
   width: min(380px, calc(100vw - 32px)); box-shadow: 0 24px 60px rgb(0 0 0 / 0.22);
 }
-.dialog-konfirmasi[open] { animation: dialog-masuk 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.15); }
-.dialog-konfirmasi::backdrop { background: var(--tirai); backdrop-filter: blur(3px); }
 .dialog-isi { padding: 28px 24px 22px; display: grid; justify-items: center; gap: 8px; text-align: center; }
 .dialog-ikon { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 6px; background: var(--bahaya-soft); color: var(--bahaya-text); font-size: 1.45rem; box-shadow: 0 0 0 8px color-mix(in srgb, var(--bahaya-soft) 45%, transparent); }
 .dialog-isi h2 { font-size: 1.15rem; }
@@ -682,8 +680,7 @@ html.tema-berganti, html.tema-berganti * {
 .dialog-aksi > button { justify-content: center; }
 .btn-utama-bahaya { background: var(--bahaya); border-color: var(--bahaya); }
 .btn-utama-bahaya:hover { background: #bb2d3b; border-color: #bb2d3b; }
-@keyframes dialog-masuk { from { opacity: 0; transform: translateY(8px) scale(0.96); } }
-@media (prefers-reduced-motion: reduce) { .notif, .dialog-konfirmasi[open] { animation: none; } .notif-waktu { display: none; } }
+@media (prefers-reduced-motion: reduce) { .notif { animation: none; } .notif-waktu { display: none; } }
 
 /* Pilihan bank yang bisa dicari */
 .pilih-bank { position: relative; }
@@ -866,8 +863,7 @@ html.tema-berganti, html.tema-berganti * {
   max-width: none; max-height: none; border-radius: var(--radius); background: var(--bg); color: var(--text);
   box-shadow: 0 24px 60px rgb(0 0 0 / 0.25); overflow: hidden;
 }
-.dialog-dok[open] { display: flex; flex-direction: column; animation: dialog-masuk 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.15); }
-.dialog-dok::backdrop { background: var(--tirai); backdrop-filter: blur(3px); }
+.dialog-dok[open] { display: flex; flex-direction: column; }
 .dok-kepala { display: flex; align-items: center; gap: 12px; padding: 14px 16px 14px 22px; background: var(--panel); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
 .dok-judul { flex: 1 1 260px; min-width: 0; }
 .dok-judul h2 { font-size: 1.1rem; overflow-wrap: anywhere; }
@@ -880,7 +876,6 @@ html.tema-berganti, html.tema-berganti * {
 .dok-isi { flex: 1; overflow-y: auto; padding: 20px; overscroll-behavior: contain; }
 .dok-isi > .pratinjau { max-width: 794px; margin-inline: auto; }
 .dok-isi > .panel { max-width: 794px; margin-inline: auto; }
-@media (prefers-reduced-motion: reduce) { .dialog-dok[open] { animation: none; } }
 @media (max-width: 719px) {
   .dialog-dok { width: 100vw; height: 100dvh; border-radius: 0; }
   .dok-kepala { padding: 10px 8px 12px 14px; gap: 8px; }
@@ -1457,3 +1452,27 @@ html.splash-tampil #root * { animation-play-state: paused !important; }
 .kirim-voucher-aksi { display: flex; gap: 10px; }
 .kirim-voucher-aksi > * { flex: 1 1 0; justify-content: center; }
 .dialog-berhasil .kirim-voucher { text-align: left; margin-top: 12px; }
+
+/* Animasi semua pop-up (<dialog>): muncul halus, tutup juga beranimasi, latar gelap ikut memudar.
+   display/overlay allow-discrete menahan dialog tetap tampil sampai animasi tutup selesai. */
+.dialog-konfirmasi, .dialog-dok {
+  opacity: 0; transform: translateY(10px) scale(0.97);
+  transition: opacity 0.18s ease-in, transform 0.18s ease-in, overlay 0.18s allow-discrete, display 0.18s allow-discrete;
+}
+.dialog-konfirmasi[open], .dialog-dok[open] {
+  opacity: 1; transform: none;
+  transition: opacity 0.22s ease-out, transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), overlay 0.32s allow-discrete, display 0.32s allow-discrete;
+}
+.dialog-konfirmasi::backdrop, .dialog-dok::backdrop {
+  background: var(--tirai); backdrop-filter: blur(3px); opacity: 0;
+  transition: opacity 0.18s ease-in, overlay 0.18s allow-discrete, display 0.18s allow-discrete;
+}
+.dialog-konfirmasi[open]::backdrop, .dialog-dok[open]::backdrop { opacity: 1; transition: opacity 0.25s ease-out, overlay 0.25s allow-discrete, display 0.25s allow-discrete; }
+@starting-style {
+  .dialog-konfirmasi[open], .dialog-dok[open] { opacity: 0; transform: translateY(10px) scale(0.97); }
+  .dialog-konfirmasi[open]::backdrop, .dialog-dok[open]::backdrop { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dialog-konfirmasi, .dialog-konfirmasi[open], .dialog-dok, .dialog-dok[open] { transform: none; transition: none; }
+  .dialog-konfirmasi::backdrop, .dialog-konfirmasi[open]::backdrop, .dialog-dok::backdrop, .dialog-dok[open]::backdrop { transition: none; }
+}

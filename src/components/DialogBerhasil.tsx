@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { labaVoucher, rupiah } from '../lib/format'
+import { useIsiTetap } from '../lib/useIsiTetap'
 import Ikon from './Ikon'
 import KirimVoucher from './KirimVoucher'
 import RincianVoucher from './RincianVoucher'
@@ -7,12 +8,13 @@ import RincianVoucher from './RincianVoucher'
 export type DataBerhasil = { ubah: boolean; tanggal: string; nama: string; bank: string; no_rekening: string; jumlah: number; fee: number }
 
 /** Pop-up setelah tukar voucher tersimpan: ringkasan + pilihan tambah lagi atau ke daftar */
-export default function DialogBerhasil({ d, onTambahLagi, onKeDaftar }: { d: DataBerhasil | null; onTambahLagi: () => void; onKeDaftar: () => void }) {
+export default function DialogBerhasil({ d: aktif, onTambahLagi, onKeDaftar }: { d: DataBerhasil | null; onTambahLagi: () => void; onKeDaftar: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
+  const d = useIsiTetap(aktif)
   useEffect(() => {
-    if (d && !ref.current?.open) ref.current?.showModal()
-    if (!d && ref.current?.open) ref.current.close()
-  }, [d])
+    if (aktif && !ref.current?.open) ref.current?.showModal()
+    if (!aktif && ref.current?.open) ref.current.close()
+  }, [aktif])
 
   return (
     // Esc atau klik di luar = ke daftar, karena data sudah tersimpan

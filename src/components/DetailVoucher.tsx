@@ -4,19 +4,21 @@ import { Link } from 'react-router-dom'
 import { tanggalIndo } from '../lib/format'
 import type { TukarVoucher } from '../lib/types'
 import { useAuth } from '../lib/auth'
+import { useIsiTetap } from '../lib/useIsiTetap'
 import Ikon from './Ikon'
 import KirimVoucher from './KirimVoucher'
 import RincianVoucher from './RincianVoucher'
 import TombolSalin from './TombolSalin'
 
 /** Pop-up detail satu tukar voucher, dibuka dari tombol Lihat di tabel */
-export default function DetailVoucher({ v, onTutup, onHapus }: { v: TukarVoucher | null; onTutup: () => void; onHapus: (v: TukarVoucher) => void }) {
+export default function DetailVoucher({ v: aktif, onTutup, onHapus }: { v: TukarVoucher | null; onTutup: () => void; onHapus: (v: TukarVoucher) => void }) {
   const ref = useRef<HTMLDialogElement>(null)
+  const v = useIsiTetap(aktif)
   const { bisa } = useAuth()
   useEffect(() => {
-    if (v && !ref.current?.open) ref.current?.showModal()
-    if (!v && ref.current?.open) ref.current.close()
-  }, [v])
+    if (aktif && !ref.current?.open) ref.current?.showModal()
+    if (!aktif && ref.current?.open) ref.current.close()
+  }, [aktif])
 
   return (
     <dialog ref={ref} className="dialog-konfirmasi dialog-detail" aria-labelledby="judul-detail"

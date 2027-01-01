@@ -1,5 +1,6 @@
 // Notifikasi singkat (pojok kanan bawah, hilang sendiri) dan dialog konfirmasi pengganti confirm().
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useIsiTetap } from './useIsiTetap'
 import Ikon from '../components/Ikon'
 
 type Konfirmasi = { judul: string; pesan: ReactNode; tombol: string; selesai: (ya: boolean) => void }
@@ -15,6 +16,7 @@ const LAMA_TAMPIL = 3000
 export function NotifikasiProvider({ children }: { children: ReactNode }) {
   const [notif, setNotif] = useState<Notif | null>(null)
   const [dialog, setDialog] = useState<Konfirmasi | null>(null)
+  const isiDialog = useIsiTetap(dialog)
   const ref = useRef<HTMLDialogElement>(null)
 
   const beritahu = useCallback((judul: string, pesan?: string) => setNotif({ id: Date.now(), judul, pesan }), [])
@@ -43,14 +45,14 @@ export function NotifikasiProvider({ children }: { children: ReactNode }) {
       <dialog ref={ref} className="dialog-konfirmasi" aria-labelledby="judul-konfirmasi"
         onCancel={(e) => { e.preventDefault(); tutup(false) }}
         onClick={(e) => e.target === ref.current && tutup(false)}>
-        {dialog && (
+        {isiDialog && (
           <div className="dialog-isi">
             <span className="dialog-ikon"><Ikon nama="hapus" /></span>
-            <h2 id="judul-konfirmasi">{dialog.judul}</h2>
-            <p>{dialog.pesan}</p>
+            <h2 id="judul-konfirmasi">{isiDialog.judul}</h2>
+            <p>{isiDialog.pesan}</p>
             <div className="dialog-aksi">
               <button type="button" className="btn-kedua" onClick={() => tutup(false)} autoFocus>Batal</button>
-              <button type="button" className="btn-utama btn-utama-bahaya" onClick={() => tutup(true)}>{dialog.tombol}</button>
+              <button type="button" className="btn-utama btn-utama-bahaya" onClick={() => tutup(true)}>{isiDialog.tombol}</button>
             </div>
           </div>
         )}

@@ -1,18 +1,20 @@
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
+import { useIsiTetap } from '../lib/useIsiTetap'
 import { rupiah, tanggalIndo } from '../lib/format'
 import { BUKU, bukuSederhana, namaPerjalanan, warnaKategori, type Pengeluaran } from '../lib/pengeluaran'
 import Ikon from './Ikon'
 
 /** Pop-up detail satu pengeluaran, dibuka dari tombol Lihat di tabel */
-export default function DetailPengeluaran({ p, onTutup, onHapus }: { p: Pengeluaran | null; onTutup: () => void; onHapus: (p: Pengeluaran) => void }) {
+export default function DetailPengeluaran({ p: aktif, onTutup, onHapus }: { p: Pengeluaran | null; onTutup: () => void; onHapus: (p: Pengeluaran) => void }) {
   const ref = useRef<HTMLDialogElement>(null)
+  const p = useIsiTetap(aktif)
   const { bisa } = useAuth()
   useEffect(() => {
-    if (p && !ref.current?.open) ref.current?.showModal()
-    if (!p && ref.current?.open) ref.current.close()
-  }, [p])
+    if (aktif && !ref.current?.open) ref.current?.showModal()
+    if (!aktif && ref.current?.open) ref.current.close()
+  }, [aktif])
 
   const foto = p?.ada_foto ? `/api/pengeluaran/${p.id}/foto` : ''
   const sederhana = p ? bukuSederhana(p.buku) : false
