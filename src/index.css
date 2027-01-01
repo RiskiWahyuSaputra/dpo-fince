@@ -1449,3 +1449,11 @@ html.splash-tampil #root * { animation-play-state: paused !important; }
   .aksi-perjalanan > * { flex: 1 1 0; min-width: 0; justify-content: center; }
   .aksi-perjalanan > .btn-utama { order: -1; flex-basis: 100%; }
 }
+
+/* Pesan tukar voucher untuk mitra */
+.kirim-voucher { display: grid; gap: 8px; }
+.kirim-voucher h3 { margin: 0; font-size: .9rem; color: var(--heading); }
+.pesan-pratinjau { margin: 0; padding: 12px 14px; border: 1px dashed var(--line); border-radius: var(--radius-kecil); font: inherit; font-size: .85rem; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text); }
+.kirim-voucher-aksi { display: flex; gap: 10px; }
+.kirim-voucher-aksi > * { flex: 1 1 0; justify-content: center; }
+.dialog-berhasil .kirim-voucher { text-align: left; margin-top: 12px; }

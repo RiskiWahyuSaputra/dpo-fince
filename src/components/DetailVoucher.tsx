@@ -5,6 +5,7 @@ import { tanggalIndo } from '../lib/format'
 import type { TukarVoucher } from '../lib/types'
 import { useAuth } from '../lib/auth'
 import Ikon from './Ikon'
+import KirimVoucher from './KirimVoucher'
 import RincianVoucher from './RincianVoucher'
 import TombolSalin from './TombolSalin'
 
@@ -38,6 +39,8 @@ export default function DetailVoucher({ v, onTutup, onHapus }: { v: TukarVoucher
           </dl>
 
           <RincianVoucher jumlah={Number(v.jumlah)} fee={Number(v.admin_fee_persen)} nama={v.nama} />
+
+          <KirimVoucher v={{ tanggal: v.tanggal, nama: v.nama, bank: v.bank, no_rekening: v.no_rekening, jumlah: Number(v.jumlah), fee: Number(v.admin_fee_persen) }} />
 
           <div className="detail-aksi">
             {bisa('voucher.hapus') ? <button type="button" className="btn-teks-bahaya" onClick={() => onHapus(v)}><Ikon nama="hapus" />Hapus</button> : <span />}

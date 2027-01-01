@@ -48,7 +48,7 @@ export default function TukarVoucherForm() {
       else await api.post('/tukar-voucher', f)
     })
     if (!ok) return
-    setBerhasil({ ubah: Boolean(id), nama: f.nama, bank: f.bank, no_rekening: f.no_rekening, jumlah: f.jumlah, fee: f.admin_fee_persen })
+    setBerhasil({ ubah: Boolean(id), tanggal: f.tanggal, nama: f.nama, bank: f.bank, no_rekening: f.no_rekening, jumlah: f.jumlah, fee: f.admin_fee_persen })
   }
 
   if (error) return <p className="pesan-error">{error}</p>

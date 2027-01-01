@@ -1,6 +1,7 @@
 // Pesan WhatsApp siap kirim (tautan wa.me): kirim invoice, pengingat tagihan, dan konfirmasi kuitansi.
 // Tanpa nomor, WhatsApp membuka daftar kontak untuk memilih penerima.
-import { rupiah, tanggalIndo } from './format'
+import { isEwallet } from './bank'
+import { labaVoucher, persen, rupiah, tanggalIndo } from './format'
 import type { InfoTagihan } from './tagihan'
 import type { Invoice, Kuitansi, Pengaturan } from './types'
 
@@ -65,4 +66,16 @@ export function pesanKuitansi(k: Kuitansi, set: Pengaturan) {
     `Kuitansi nomor *${k.nomor}*${k.nomor_invoice ? ` (invoice ${k.nomor_invoice})` : ''} kami lampirkan sebagai bukti pembayaran.`,
     penutup(set),
   )
+}
+
+/** Pemberitahuan ke mitra bahwa saldo voucher sudah ditransfer */
+export function pesanTukarVoucher(v: { tanggal: string; nama: string; bank: string; no_rekening: string; jumlah: number; fee: number }) {
+  const ewallet = isEwallet(v.bank)
+  const fee = labaVoucher(v.jumlah, v.fee)
+  return [
+    `*TUKAR SALDO VOUCHER*\n${tanggalIndo(v.tanggal).toUpperCase()}`,
+    `🏦 ${ewallet ? 'E-wallet' : 'Bank'}: ${v.bank}\nA/N: ${v.nama.toUpperCase()}\n${ewallet ? 'No. HP' : 'No. Rekening'}: ${v.no_rekening}`,
+    `💰 Nominal TF: ${rupiah(v.jumlah)}\nAdmin Fee ${persen(v.fee)}: ${rupiah(fee)}`,
+    `✅ Total Transfer: ${rupiah(v.jumlah - fee)}`,
+  ].join('\n\n')
 }

@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react'
 import { labaVoucher, rupiah } from '../lib/format'
 import Ikon from './Ikon'
+import KirimVoucher from './KirimVoucher'
 import RincianVoucher from './RincianVoucher'
 
-export type DataBerhasil = { ubah: boolean; nama: string; bank: string; no_rekening: string; jumlah: number; fee: number }
+export type DataBerhasil = { ubah: boolean; tanggal: string; nama: string; bank: string; no_rekening: string; jumlah: number; fee: number }
 
 /** Pop-up setelah tukar voucher tersimpan: ringkasan + pilihan tambah lagi atau ke daftar */
 export default function DialogBerhasil({ d, onTambahLagi, onKeDaftar }: { d: DataBerhasil | null; onTambahLagi: () => void; onKeDaftar: () => void }) {
@@ -25,6 +26,7 @@ export default function DialogBerhasil({ d, onTambahLagi, onKeDaftar }: { d: Dat
           <p>Transfer <strong>{rupiah(d.jumlah - labaVoucher(d.jumlah, d.fee))}</strong> ke <strong>{d.nama}</strong><br />
             <span className="sub">{d.bank} · <span className="mono">{d.no_rekening}</span></span></p>
           <div className="berhasil-rincian"><RincianVoucher jumlah={d.jumlah} fee={d.fee} nama={d.nama} /></div>
+          <KirimVoucher v={d} />
           <div className="dialog-aksi">
             {d.ubah
               ? <button type="button" className="btn-utama kolom-penuh" onClick={onKeDaftar} autoFocus>Kembali ke daftar</button>

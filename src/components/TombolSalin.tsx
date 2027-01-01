@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Ikon from './Ikon'
 import { useNotifikasi } from '../lib/notifikasi'
+import { salinTeks } from '../lib/salin'
 
 /** Salin teks (mis. nomor rekening) ke clipboard; ikon berubah sebentar sebagai tanda berhasil */
 export default function TombolSalin({ teks, label }: { teks: string; label: string }) {
@@ -8,17 +9,7 @@ export default function TombolSalin({ teks, label }: { teks: string; label: stri
   const { beritahu } = useNotifikasi()
   const salin = async (e: React.MouseEvent) => {
     e.stopPropagation()
-    try {
-      await navigator.clipboard.writeText(teks)
-    } catch {
-      // Cadangan untuk browser tanpa izin clipboard
-      const t = document.createElement('textarea')
-      t.value = teks
-      document.body.append(t)
-      t.select()
-      document.execCommand('copy')
-      t.remove()
-    }
+    await salinTeks(teks)
     setTersalin(true)
     setTimeout(() => setTersalin(false), 1500)
     beritahu(`${label} disalin`, teks)
